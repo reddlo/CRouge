@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel likes the level 1 items on your shelf and wants to trade for one.",
+  "stage": "Parcel, a package nobody ever opened, wants to trade for one of your light items.",
   "bind": {
     "t": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "没拆",
-      "text": "Yesterday somebody said I'm \"easy to carry\". I thought about it all night. Which part of me is that praising?"
+      "text": "Somebody told me I'm \"easy to carry\". That's a nice thing to say, right? I thought about it all night."
     },
     {
       "who": "没拆",
-      "text": "Your items are easy to carry too. Easy-to-carry things look nice. Look at me. ...Want to trade?"
+      "text": "Your level 1 items are easy to carry, too! We're the same! Do you want to trade one for a wrapped one?"
     }
   ],
   "choices": [
     {
-      "text": "Compare weight, loser pays",
+      "text": "See who weighs more",
       "need": [],
       "now": [
         {
@@ -60,12 +60,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "We weigh about the same. ...So I lose. My shop is cheaper for you for two days."
+        "text": "You weigh zero, and I weigh... also zero? It's a tie! Lower prices for you for two days!"
       },
       "later": []
     },
     {
-      "text": "Trade {t} for a wrapped item",
+      "text": "Pay 2 coins to trade {t}",
       "need": [
         {
           "money": 2
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "I wrapped up the one you gave me. Wrapped, nobody can tell its weight. This wrapped one is yours."
+        "text": "Here's your wrapped one! And I'll wrap yours. Everybody looks great in paper."
       },
       "later": []
     },
@@ -98,7 +98,7 @@
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "Easy-to-carry things walk with no sound. You make no sound, too."
+        "text": "You make no sound when you walk! So you're easy to carry, too! It's a club now!"
       },
       "later": [
         {
@@ -106,7 +106,7 @@
           "until": "once",
           "say": {
             "who": "没拆",
-            "text": "I said yesterday that your steps make no sound. I thought about it all night. That was praise, right?"
+            "text": "Yesterday I said you're easy to carry. Did you stay awake all night, too? It IS a nice thing to say, right?"
           }
         }
       ]

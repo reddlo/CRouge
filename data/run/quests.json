@@ -70,7 +70,7 @@
     "days": 2,
     "inside": "It doesn't want to skip ahead, so it passes every skip to the item on the right.",
     "dent": "小声",
-    "story": "A little wood sign that Doc made for Jar's door. It says just one word: \"FULL\".",
+    "story": "Doc sends Jar a new sign for its door that says \"FULL\", because the old one is worn out.",
     "switch": {},
     "needs_rule": "缺“灌给宿主的水不收、转推给外侧邻居”的开关",
     "rivals": [
@@ -173,7 +173,7 @@
     "days": 2,
     "inside": "Each time it triggers, it also drops a small ball.",
     "dent": "贴着",
-    "story": "Net found one that looks about right for the Beans. Even it says it's not the missing bean.",
+    "story": "Net sends the Beans a little round thing to replace their missing bean, but it says it's not a bean.",
     "switch": {},
     "needs_rule": "缺“每响一次额外滚出一小颗圆块”的开关",
     "rivals": []
@@ -205,7 +205,7 @@
     "days": 2,
     "inside": "It starts each fight with 2s on its timer, but it drops nothing the first time it triggers.",
     "dent": "空响",
-    "story": "A message Pipe carries from the Boxes' kids. Not one word of it ever changes.",
+    "story": "Pipe sends the Boxes a message from their kids, with the same two words as every day.",
     "switch": {},
     "needs_rule": "缺“头一次响是空响、不落块但算响过”的开关",
     "rivals": [
@@ -333,7 +333,7 @@
     "days": 2,
     "inside": "This delivery takes no room, so you can still put a small item inside.",
     "dent": "不算",
-    "story": "A note from Doc for Parcel. \"Empty\" sounded bad, so it says \"room left\".",
+    "story": "Doc sends Parcel a note that says \"room left\", because \"empty\" sounds too sad.",
     "switch": {},
     "needs_rule": "缺“肚里有托付也算空着”的开关（肚子规则在第 17 节写死“肚里占着”）",
     "rivals": [
@@ -365,7 +365,7 @@
     "days": 4,
     "inside": "Its pieces take the shape the item on the right uses.",
     "dent": "贴着",
-    "story": "Water smudged the label that says whose Parcel is. It wants to ask if a neighbor ever fell down the gap.",
+    "story": "Parcel sends Net its wet label, to find out if somebody down there is waiting for a package.",
     "switch": {},
     "needs_rule": "tags 是固定加标签，缺“形状标签随外侧邻居”的开关",
     "rivals": []
@@ -395,7 +395,7 @@
     "days": 3,
     "inside": "40% of each block it drops turns into mud, and balls stick to it.",
     "dent": "服软",
-    "story": "Hoop owes Balloon a \"sorry\" and worked on it for many nights. Once it gets it, Balloon calms down, goes home, and closes its shop for this run.",
+    "story": "Hoop sends Balloon a \"sorry\" about the rope. If Balloon gets it, it calms down and closes its shop for this run.",
     "switch": {},
     "needs_rule": "缺“落的方块带软、会粘”的开关",
     "rivals": [
@@ -411,7 +411,7 @@
     "days": 2,
     "inside": "Before it triggers, the items next to it skip ahead a little.",
     "dent": "空响",
-    "story": "Bell's ringer has been locked up at Pawn's so long that even Pawn feels bad about it.",
+    "story": "Pawn sends Bell its ringer back, because even Pawn feels bad about keeping it this long.",
     "switch": {},
     "needs_rule": "缺“响之前从自己肚里震两小口水给两侧”的开关",
     "rivals": [
@@ -447,7 +447,7 @@
     "days": 3,
     "inside": "It drops nothing the first 2 times it triggers. The 3rd time, it drops it all.",
     "dent": "赊",
-    "story": "Hoop once took a bit of Balloon's rope on loan and wants to give it back.",
+    "story": "Hoop sends Balloon the bit of rope it borrowed long ago and never gave back.",
     "switch": {},
     "needs_rule": "缺“头两次响不落，第三次一起落”的开关",
     "rivals": [
@@ -496,7 +496,7 @@
     "days": 2,
     "inside": "Each time it triggers, it pushes the heaviest pile below one zone out. From the outer zone, that means into the water.",
     "dent": "带小",
-    "story": "A round lump in Pawn's cabinet that nobody owns. It bumps the door all night.",
+    "story": "Pawn sends Net a round lump that nobody owns, because it bumps the cabinet door all night.",
     "switch": {},
     "needs_rule": "缺“块落下后自己往外挪一段”的开关",
     "rivals": [
@@ -530,7 +530,7 @@
     "days": 4,
     "inside": "When it's ready, it waits until the item across from it drops a piece. Then it triggers and freezes that item for 1s. If nothing is across, it just triggers.",
     "dent": "赊",
-    "story": "The first half of a message, stuck in Pipe. It's for Flip.",
+    "story": "Pipe sends Flip half of a very old message that got stuck in its bend.",
     "switch": {},
     "needs_rule": "缺“接满先噎住，等正对面那件响了再响，响时盖住它一小会儿”的开关",
     "rivals": [
@@ -562,7 +562,7 @@
     "days": 2,
     "inside": "Before it triggers, it uses 20% of its power to make the item on the right skip ahead.",
     "dent": "急",
-    "story": "The clear top layer of Bottle's water, for Drip.",
+    "story": "Bottle sends Drip some of its cleanest water, because it makes Drip happy, even if it leaks right out.",
     "switch": {
       "speed": 20,
       "belly": -15
@@ -582,7 +582,7 @@
     "days": 4,
     "inside": "Its first piece is lighter, but each one after that is heavier, up to the 6th.",
     "dent": "添头",
-    "story": "The mud from Bottle's bottom. Once it's poured out, Bottle will be clear all the way down.",
+    "story": "Bottle sends Net all of its mud, because it wants to forget one awful night.",
     "switch": {},
     "needs_rule": "缺“块一块比一块重、头一块最轻”的递增开关（boost_all 是动作）",
     "rivals": [
@@ -599,7 +599,7 @@
     "days": 3,
     "inside": "Its pieces can't be pushed or cut.",
     "dent": "站住",
-    "story": "Two iron cups that Net found. The Boxes will know which kid they came from as soon as they see them.",
+    "story": "Net sends the Boxes two old iron cups that once held the handle of one of their kids.",
     "switch": {
       "nailed": true
     },
@@ -713,7 +713,7 @@
     "days": 3,
     "inside": "After its own effect, it does the first item's effect too, at 50% power.",
     "dent": "原来那道",
-    "story": "A delivery that you kept and never made, back in a past run. The one waiting for it still remembers.",
+    "story": "You never made this delivery in a past run, so now the old you asks you to do it, very late.",
     "switch": {},
     "needs_rule": "效果随原来那件而定，缺“照抄某件托付开关并减半”的规则",
     "rivals": []
@@ -759,7 +759,7 @@
     "days": 2,
     "inside": "Each time it triggers, its later pieces get heavier, up to 5 times.",
     "dent": "添头",
-    "story": "Medicine from Doc for Bell. One scoop a day adds a little weight.",
+    "story": "Doc sends Bell a scoop of medicine, to make it a bit heavier and maybe a bit quieter.",
     "switch": {},
     "needs_rule": "缺“每响一次多重一点”的递增开关（boost_all 是动作）",
     "rivals": []
@@ -773,7 +773,7 @@
     "days": 3,
     "inside": "It stops for the first 3s of a fight, then it's sped up for a while.",
     "dent": "赊",
-    "story": "One extra night of sleep from Bottle, for Mat, who hasn't slept in over 2000 nights.",
+    "story": "Bottle sends Mat one night of sleep, because Mat has worked for over 2000 nights without one.",
     "switch": {},
     "needs_rule": "缺“开场头几秒不接雨，醒了敞开一阵”的开关",
     "rivals": [

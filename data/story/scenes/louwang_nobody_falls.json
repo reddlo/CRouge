@@ -21,20 +21,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Net lives under the planks and catches what falls. Nothing fell last night, and it's worried.",
+  "stage": "Net, an old net under the planks, catches everything that falls. Last night nothing fell, and now it can't relax.",
   "bind": {},
   "lines": [
     {
       "who": "漏网",
-      "text": "Nothing fell all last night. Did something go wrong up there? You walk up there, so tell me."
+      "text": "Nothing fell on me last night. Not even a crumb. Is everybody okay up there?"
     },
     {
       "who": "漏网",
-      "text": "Things used to crash on me every day, and I hated it. Last night I just listened to steps."
+      "text": "I always wanted a quiet night. Then I got one. It was horrible."
     },
     {
       "who": "漏网",
-      "text": "Nobody comes here to see me. They all just pass through on the way down. You too, right?"
+      "text": "Nobody comes down here just to see me. They only come because they fell. Did you fall?"
     }
   ],
   "choices": [
@@ -63,12 +63,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Got it. ...This one jumped down by itself, right? Right?"
+        "text": "Something fell! What a surprise! Take two coins off the next thing you buy from me."
       },
       "later": []
     },
     {
-      "text": "Help flip its net back over",
+      "text": "Help Net roll over",
       "need": [],
       "now": [
         {
@@ -82,12 +82,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "It's empty this way up, too. When I hold nothing, I think I leaked."
+        "text": "Thanks. Hey, I was lying on this! That's one more thing to sell today."
       },
       "later": []
     },
     {
-      "text": "Walk back and forth above it",
+      "text": "Walk back and forth above Net",
       "need": [],
       "now": [
         {
@@ -99,13 +99,13 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Somebody walking up there makes me feel better. ...Why don't you make a sound?"
+        "text": "Somebody's up there! I can't hear you, but I can see you. That's nice. Keep going."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Net's bag is turned inside out to dry again.",
+    "stage": "Net, the old net under the planks, had another quiet night and turned itself inside out, just to check.",
     "lines": [],
     "keep_choices": true
   },
@@ -116,15 +116,15 @@
       "last": [
         0
       ],
-      "stage": "Net is empty again. Only the coin that jumped down last time lies at the bottom.",
+      "stage": "Nothing fell into Net again. Only your coin from last time is still there. Net talks to it now.",
       "lines": [
         {
           "who": "漏网",
-          "text": "Nothing fell again. I kept the one that jumped down by itself, to have a friend."
+          "text": "Nothing fell again. But I still have your coin. We talk a lot. It's a good listener."
         },
         {
           "who": "漏网",
-          "text": "Is that coin of yours going to jump again today?"
+          "text": "I think it's a bit lonely, though. You don't have another one, do you? For the coin?"
         }
       ]
     },
@@ -133,15 +133,15 @@
         1,
         2
       ],
-      "stage": "Net is empty again, and it keeps looking up.",
+      "stage": "Nothing fell into Net again last night. It lies under the planks, looks up, and hopes.",
       "lines": [
         {
           "who": "漏网",
-          "text": "Nothing fell down all night."
+          "text": "Nothing again. I even moved a bit to the left, in case that helps. That was a lot of work."
         },
         {
           "who": "漏网",
-          "text": "Did something go wrong up there? You're up there. You tell me."
+          "text": "You live up there. Could you bump into somebody for me? Just a little?"
         }
       ]
     }

@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pawn has a ringer and a round lump locked in its cabinet. It wants one taken away.",
+  "stage": "Pawn, a counter with a lock, will give back one thing: Bell's ringer or a lump.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "I've kept the ringer too long, so Bell can have it back. Or take the lump. It bumps my door all night."
+      "text": "Bell cries about its ringer, so I feel bad. And the lump bumps my door all night, so I can't sleep."
     },
     {
       "who": "先押着",
-      "text": "I don't dare keep this lock open. There's only time to let one thing out. You pick."
+      "text": "I'll open the lock once. ONCE. I'm shaking already. So pick one of them, and be quick!"
     }
   ],
   "choices": [
     {
-      "text": "Take the ringer to Bell",
+      "text": "Bring the ringer to Bell",
       "need": [
         {
           "belly_empty": 1
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "Hold it tight and don't let it hit a thing. One ring and all of Main Street knows I opened my lock."
+        "text": "Don't let it ring on the way, please! If they hear I gave something back, they'll all come!"
       },
       "later": []
     },
     {
-      "text": "Take the lump to the gap",
+      "text": "Bring the lump to Net",
       "need": [
         {
           "belly_empty": 1
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "It can walk by itself. Don't run after it, or it'll think you want it."
+        "text": "It can walk by itself. Nobody knows why. Just go to Net, and it'll follow you."
       },
       "later": []
     },
@@ -88,7 +88,7 @@
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "No? Good. They're here. Look, all here."
+        "text": "Neither one? Oh, thank you! I was being so brave, and now I don't have to be!"
       },
       "later": [
         {
@@ -96,7 +96,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "You didn't make me open the lock yesterday. Good. Nothing bumped the door all night."
+            "text": "You let me keep the ringer and the lump yesterday. The lump bumped all night. I still love it."
           }
         }
       ]

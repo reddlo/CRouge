@@ -1,6 +1,6 @@
 {
   "id": "guotang_douhao",
-  "title": "All Good",
+  "title": "Same Message Again",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pipe, the bent pipe that carries messages, wants you to carry one to the Boxes.",
+  "stage": "Pipe, a bent pipe that carries messages, has one for the Boxes, from their kids.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "I have a message for the Boxes: \"All good.\" It's from their three kids. It's the same every time, word for word."
+      "text": "It's from all three of their kids. It says, \"All good.\" It said that yesterday, too. And every day before that."
     },
     {
       "who": "过堂",
-      "text": "The Boxes wait at their door every day. You take it this once. ...I'm tired of carrying it."
+      "text": "The Boxes wait at the door for it every single day. They get so happy. I can't watch it anymore. You go."
     }
   ],
   "choices": [
     {
-      "text": "Take the message to the Boxes",
+      "text": "Bring it to the Boxes",
       "need": [
         {
           "belly_empty": 1
@@ -49,7 +49,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "\"All good.\" Don't change a word. If you change one, the Boxes will know."
+        "text": "Say it just like this: \"All good.\" Not \"all okay\". The Boxes notice everything."
       },
       "later": []
     },
@@ -59,7 +59,7 @@
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "It's gone. ...So what do I bring the Boxes tomorrow?"
+        "text": "You dropped it? Fine. I'll just write a new one. I mean, GET a new one!"
       },
       "later": [
         {
@@ -67,13 +67,13 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "Pipe didn't come today. So they must be busy, and busy is good."
+            "text": "No message from our kids today! So they must be very, very busy. Busy kids! We're so proud!"
           }
         }
       ]
     },
     {
-      "text": "Ask who said those words",
+      "text": "Ask who wrote the message",
       "need": [],
       "now": [
         {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Who said it? ...I did. I mean, I said it out loud. That's my job."
+        "text": "The kids! Who else? Why would it be me? ...Oh, I think somebody is calling me. Bye!"
       },
       "later": []
     }

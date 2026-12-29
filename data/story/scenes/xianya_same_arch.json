@@ -1,6 +1,6 @@
 {
   "id": "xianya_same_arch",
-  "title": "Bent the Same Way",
+  "title": "It Looks Like You",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pawn is a thick wood counter with a lock. In its little window you can see a handle at the bottom, bent just like you.",
+  "stage": "An old handle lies in the cabinet of Pawn, a shop counter with a lock. It's bent just like you.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "It's here. Look. The Boxes left it. They'd come for it when times got better. Times never did."
+      "text": "The Boxes left it here, long ago. They wanted to buy it back when times got better. They never came."
     },
     {
       "who": "先押着",
-      "text": "Don't stand next to it. With you two side by side, I can't tell which one is locked up."
+      "text": "Please don't stand next to it. You two look the same, and I might lock up the wrong one."
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Pawn shuts its lock tighter and pushes a coin out the window: \"Take it. Stand back.\""
+        "aside": "Pawn looks left. Pawn looks right. It pushes a coin out and shuts the window: \"Go home!\""
       },
       "later": []
     },
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "No coins. I want the Boxes to say it out loud: \"Times are good now.\""
+        "text": "It's free, if they say, \"We miss it.\" They won't. ...You're kind. You pay less here."
       },
       "later": [
         {
@@ -77,7 +77,7 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "Buy it back? We're doing great, we don't need to. Pawn doesn't have to ask how our times are."
+            "text": "That handle at Pawn's shop? We don't miss it! We're doing great! Who said we miss it? Did Pawn say that?"
           }
         }
       ]
@@ -89,7 +89,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The handle in the cabinet doesn't move at all. You stand outside, and you don't move either."
+        "aside": "You can leave. The old handle can't. Pawn looks at it, then at you, and says nothing."
       },
       "later": [
         {
@@ -97,7 +97,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "That handle in the cabinet moved once after you left yesterday. I didn't see it. I was locked."
+            "text": "After you left yesterday, that old handle moved a little. I told it you'll come back. Will you?"
           }
         }
       ]

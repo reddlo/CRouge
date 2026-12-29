@@ -30,7 +30,7 @@
     }
   },
   "weight": 3,
-  "stage": "The old handle Under the Planks is a past you. It wants you to finish a delivery.",
+  "stage": "An old handle sits here. It's you from a past run, with a delivery you never made.",
   "bind": {
     "old": {
       "pick": "first",
@@ -45,16 +45,16 @@
   "lines": [
     {
       "who": "旧提手",
-      "text": "I never delivered this one. It was for {old.quest_to}, in run {old.run}. It was stuck in me until now."
+      "text": "This was for {old.quest_to}, back in run {old.run}. I was on my way! Then I lost, and then I sat down."
     },
     {
       "who": "旧提手",
-      "text": "The one waiting for it still remembers every bit. I can't go up there. You take it. Your steps make no sound."
+      "text": "I can't go up there now. I'm too heavy, and it's so embarrassing. Can you bring it? You're me, so it counts."
     }
   ],
   "choices": [
     {
-      "text": "Take the delivery for it",
+      "text": "Take the old delivery",
       "need": [
         {
           "belly_empty": 1
@@ -70,7 +70,7 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "Lighter. ...So that's how lighter feels. I forgot."
+        "text": "Thank you! If they're mad, say it was the other handle. That's not even a lie."
       },
       "later": []
     },
@@ -90,7 +90,7 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "You can't sit still. You're empty. ...Here, take this part. It'll hold you down a little."
+        "text": "You just want to sit with me? That's nice. Here, take this part. I've been sitting on it."
       },
       "later": []
     },
@@ -105,13 +105,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The neighbor stands at the gap and looks down. It doesn't come down, and it doesn't leave."
+        "aside": "They look at each other for a long time. \"You're late,\" says the neighbor. It doesn't sound mad."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The delivery stuck in the old handle is a little darker now.",
+    "stage": "The old you still sits Under the Planks with its old delivery, and they're both a bit dusty now.",
     "lines": [],
     "keep_choices": true
   },

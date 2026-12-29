@@ -26,7 +26,7 @@
     }
   },
   "weight": 3,
-  "stage": "An old handle sits Under the Planks. It's you, from run {old.run}.",
+  "stage": "An old handle sits here. It's you, from run {old.run}. It ate too much to move.",
   "bind": {
     "old": {
       "pick": "first",
@@ -40,11 +40,11 @@
   "lines": [
     {
       "who": "旧提手",
-      "text": "You're still empty! Your steps make no sound. That's so nice. I swallowed {old.ate}, and now I'm too full to walk."
+      "text": "Hey, it's me! I mean, you! Look how light we were! Then I ate {old.ate}, and now I can't get up."
     },
     {
       "who": "旧提手",
-      "text": "I lost to {old.lost_to} on night {old.lost_night}, and I still think about it. Did you ever change your outer item?"
+      "text": "I lost to {old.lost_to} on night {old.lost_night}. I'm over it. I only think about it in the morning. And all day."
     }
   ],
   "choices": [
@@ -65,8 +65,8 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "...Lighter.",
-        "aside": "It stands up and takes two steps with no sound, just like you. It says, \"Oh no.\""
+        "text": "Bleh! ...Hey, I'm so light!",
+        "aside": "It takes two steps with no sound. \"Oh no. I have to fight again!\""
       },
       "later": []
     },
@@ -80,7 +80,7 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "Sure, let's fight. You weren't this good at hanging items back then."
+        "text": "Fight you? Sure! I know all your mistakes. I made them first."
       },
       "later": []
     },
@@ -100,13 +100,13 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "...A bit heavier again. Good. I'll just sit here. I'm not going anywhere."
+        "text": "Mmm. Now I really can't get up. This is the best day of my life. Our life."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The old handle sits Under the Planks again, a little heavier than before.",
+    "stage": "The old you still sits Under the Planks, a bit heavier than last time and very happy about it.",
     "lines": [],
     "keep_choices": true
   },

@@ -21,20 +21,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel, a parcel nobody ever opened, stands on Main Street and counts how many neighbors stop to look.",
+  "stage": "Parcel, a package nobody ever opened, counts the neighbors who stop to look at it.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "11 neighbors walked by today. Nine stopped for a moment and said, \"All good.\""
+      "text": "11 neighbors came by, and nine stopped to look! They said, \"All good!\" and left very fast."
     },
     {
       "who": "没拆",
-      "text": "The other two didn't stop because they didn't see me."
+      "text": "The other two didn't see me. I asked them. They said, \"What package?\""
     },
     {
       "who": "没拆",
-      "text": "Stopping is a good thing, right? You only stop for something good."
+      "text": "You only stop for something nice, right? Or for something strange. But I'm not strange, right?"
     }
   ],
   "choices": [
@@ -44,12 +44,12 @@
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "You didn't stop! ...Maybe you didn't see me? Yes. You just didn't see me."
+        "text": "You didn't stop! ...You just didn't see me! I'll stand a bit more to the left!"
       },
       "later": []
     },
     {
-      "text": "Stop for a long time",
+      "text": "Stop and look for a long time",
       "need": [],
       "now": [
         {
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "That's too long. Too long doesn't feel like praise. Here's a coin. Stay away for two days."
+        "text": "That's a very long look. Here's one coin. Please go look at Sack."
       },
       "later": []
     },
@@ -91,7 +91,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The next neighbor stops, and even sits down a little closer. Parcel counts that one twice."
+        "aside": "A neighbor stops to fix its lid. Parcel counts it twice and puts out one more item."
       },
       "later": []
     }
@@ -108,15 +108,15 @@
       "last": [
         0
       ],
-      "stage": "Parcel is counting neighbors on Main Street again. When it sees you, it takes half a step back.",
+      "stage": "Parcel, the unopened package, counts who stops to look at it again. It sees you and stands up very straight.",
       "lines": [
         {
           "who": "没拆",
-          "text": "You didn't stop last time. I wrote down: didn't see me."
+          "text": "You walked right past me last time! I wrote down, \"It was in a hurry.\" You were, right?"
         },
         {
           "who": "没拆",
-          "text": "Do you see me today?"
+          "text": "You have time today, right? Look, I folded my corners again!"
         }
       ]
     },
@@ -125,15 +125,15 @@
         1,
         2
       ],
-      "stage": "Parcel is counting neighbors on Main Street again. It makes a mark each time one stops.",
+      "stage": "Parcel, the unopened package, counts who stops to look at it again. It makes a mark for each one.",
       "lines": [
         {
           "who": "没拆",
-          "text": "You're the one who stopped last time. I keep those on their own page."
+          "text": "It's you! You looked at me longer than anybody! I drew a little heart next to your mark."
         },
         {
           "who": "没拆",
-          "text": "11 walked by today, and nine stopped."
+          "text": "Today it's nine out of 11 again! And they all said the same nice thing again! I'm so popular!"
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "id": "diandian_spoon",
-  "title": "One Extra Scoop",
+  "title": "Medicine for Bell",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc made up a scoop of medicine for Bell in the Yard and wants you to take it there.",
+  "stage": "Doc, the street's doctor, has medicine for Bell, the loud one in the Yard.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -29,16 +29,16 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "Bell is empty inside, and that's why it's so loud. This scoop adds a little weight at the bottom. Take it over for me."
+      "text": "Bell is empty inside, so everything it says comes out LOUD. One scoop of this makes it a bit heavier."
     },
     {
       "who": "掂掂",
-      "text": "Don't eat it in one bite. Don't yell about it after. ...Bell can't follow either rule."
+      "text": "It has to eat slowly and then be quiet for a day. ...I know. It's Bell. But a doctor has to try."
     }
   ],
   "choices": [
     {
-      "text": "Take the scoop to Bell",
+      "text": "Bring the scoop to Bell",
       "need": [
         {
           "belly_empty": 1
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "Don't shake it on the way, and don't taste it. One shake and it's half a scoop."
+        "text": "Don't spill it, and don't taste it. It tastes like old spoon."
       },
       "later": []
     },
     {
-      "text": "Add a scoop to one item",
+      "text": "Pay 3 coins to feed 1 item",
       "need": [
         {
           "money": 3
@@ -80,17 +80,17 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "You can give it to an item, too. Just don't say it's from me, or they'll all line up for a scoop."
+        "text": "Open wide! Good. It's heavier now. Tell the others it tasted bad, or they'll all want some."
       },
       "later": []
     },
     {
-      "text": "Ask how many scoops quiet Bell",
+      "text": "Ask when Bell will be quiet",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "That's not a sickness. Bell is empty, so of course it's loud. I just wrote \"big voice\"."
+        "text": "After about 900 scoops. I told Bell that. It yelled, \"THAT'S GREAT!\""
       },
       "later": []
     }

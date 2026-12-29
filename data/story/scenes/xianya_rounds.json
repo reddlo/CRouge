@@ -1,6 +1,6 @@
 {
   "id": "xianya_rounds",
-  "title": "It Hears Its Kind",
+  "title": "Bump, Bump, Bump",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The round lump locked in Pawn's cabinet hears your round items and bumps the door.",
+  "stage": "Pawn, a shop counter, has a round lump locked up. It hears your round items.",
   "bind": {
     "round": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "先押着",
-      "text": "It hears its own kind. Don't come too close. If I open the lock, it will run right to you."
+      "text": "Bump, bump, bump! It hears your round items, and it wants to play. Could they be a little less round?"
     },
     {
       "who": "先押着",
-      "text": "And whose is it then? ...Yours. I'm fine with that. It's bumped for over 2000 nights, and I want some sleep."
+      "text": "It's been like this for over 2000 nights. I love it, but I also love sleep. If it runs to you, it's yours."
     }
   ],
   "choices": [
     {
-      "text": "Open up and let it out",
+      "text": "Let the lump out",
       "need": [],
       "now": [
         {
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "It ran. ...Where did it go? It's yours now. I'm locking up again right away."
+        "text": "There it goes! It jumped right in with your round items. They'll go wild tonight!"
       },
       "later": []
     },
@@ -75,12 +75,12 @@
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "Quiet again. The quiet ones are the ones I can keep."
+        "text": "It stopped. Thank you. Two more steps? And two more? Perfect. Now stay there forever."
       },
       "later": []
     },
     {
-      "text": "Trade a round item for it",
+      "text": "Sell a round item for 4 coins",
       "need": [],
       "now": [
         {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "One more comes in. Here are four coins. ...With two of them bumping, I'll sleep even less."
+        "text": "Here are four coins. Now the lump has a friend! ...They're both bumping. What have I done?"
       },
       "later": []
     }

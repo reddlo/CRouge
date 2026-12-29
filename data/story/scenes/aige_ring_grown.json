@@ -1,6 +1,6 @@
 {
   "id": "aige_ring_grown",
-  "title": "One More Tag",
+  "title": "Hear That Rattle?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,7 +20,7 @@
     "debt": "grown"
   },
   "weight": 3,
-  "stage": "Hoop stops at your shelf. Your payment is due, and its tag rattles inside your outer item.",
+  "stage": "You owe Hoop, the iron ring full of tags. Its tag rattles inside your outer item, and Hoop came to listen.",
   "bind": {
     "owed": {
       "pick": "outermost",
@@ -30,11 +30,11 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "I'm not pushing. I just come by every day to look at it."
+      "text": "I'm not here about what you owe me. I was just walking by. 11 times today."
     },
     {
       "who": "挨个儿",
-      "text": "Pay, and the tag comes off. Don't pay, and it stays in your item until it turns the same color."
+      "text": "If you pay, my tag comes out. If you don't, it stays and rattles. It only knows one song."
     }
   ],
   "choices": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "Paid. Listen, no more rattle. ...It's so quiet now."
+        "text": "Paid. The rattle stops. You pay one coin less here for two days. I like you. That's all."
       },
       "later": []
     },
@@ -74,17 +74,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "I'll take the item with the tag still in it. Those two are stuck together now."
+        "text": "I'll take it. My tag is still inside, so I'll keep them both. Now you owe me nothing."
       },
       "later": []
     },
     {
-      "text": "Keep the tag for now",
+      "text": "Don't pay yet",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "That's fine. I'll come look again tomorrow. I'm not pushing."
+        "text": "Not today? Fine. I'm not angry. Tomorrow I'll come back and not be angry again."
       },
       "later": [
         {
@@ -92,14 +92,14 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "The tag spent one more night in your item. Listen. It rattles louder than yesterday."
+            "text": "You still owe me, so my tag is still in your item. It's louder today. I think it likes it there."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Hoop stands at your shelf again and listens to the tag rattle.",
+    "stage": "You still owe Hoop, so it's at your shelf again, and it says it only came to hear the tag rattle.",
     "lines": [],
     "keep_choices": true
   },

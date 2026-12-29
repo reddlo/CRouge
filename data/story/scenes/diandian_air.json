@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc weighs things in a small pan on a long stick. Nobody came today, so it's weighing the air.",
+  "stage": "Doc is a little scale and the doctor of the street. No patients came today, so it's weighing the air.",
   "bind": {},
   "lines": [
     {
       "who": "掂掂",
-      "text": "The air is a little lighter than yesterday. Lighter is not good. It needs a note."
+      "text": "The air weighs less than yesterday. It isn't eating enough. I told it so. It doesn't listen."
     },
     {
       "who": "掂掂",
-      "text": "Don't eat too much at once. Don't listen to praise. Don't weigh yourself at night. ...I'm talking to the air."
+      "text": "Eat a big breakfast, air. And stand up straight. ...Oh, a real patient! Are you sick? Please be sick."
     }
   ],
   "choices": [
     {
-      "text": "Put 1 coin in the pan",
+      "text": "Put 1 coin on Doc's pan",
       "need": [
         {
           "money": 1
@@ -51,22 +51,22 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "One coin is just right to hold the pan down. Don't praise it, or it'll weigh wrong."
+        "text": "One coin. Round, shiny, very healthy. I'd like to keep it here for a few days."
       },
       "later": []
     },
     {
-      "text": "Step on the pan to be weighed",
+      "text": "Step on the pan",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "Zero. ...\"Empty\" sounds bad, so I'll write \"room left\" for you."
+        "text": "Zero. That's less than the air! I'll write \"room to grow\". It sounds nicer."
       },
       "later": []
     },
     {
-      "text": "Ask how heavy Doc is",
+      "text": "Ask how much Doc weighs",
       "need": [],
       "now": [
         {
@@ -79,7 +79,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "A doctor doesn't weigh itself. ...My pan wore through once and got a new bottom. Enough."
+        "text": "You never ask a doctor that! The doctor is out today. All day. Goodbye."
       },
       "later": []
     }
@@ -96,15 +96,15 @@
       "last": [
         0
       ],
-      "stage": "Nobody came to Doc again today. The coin you left last time is still in the pan.",
+      "stage": "Doc, the little scale, has no patients again today. Your coin from last time is still on its pan.",
       "lines": [
         {
           "who": "掂掂",
-          "text": "That coin is still here. It holds the pan down, so I can weigh the air better."
+          "text": "Your coin is doing very well. I check it every morning. It's my best patient."
         },
         {
           "who": "掂掂",
-          "text": "The air is a little lighter again today."
+          "text": "The air is still too light. It never does what I say."
         }
       ]
     },
@@ -113,15 +113,15 @@
         1,
         2
       ],
-      "stage": "Nobody came to Doc again today, so it's weighing the air.",
+      "stage": "Doc, the little scale, has no patients again today. It's still weighing the air.",
       "lines": [
         {
           "who": "掂掂",
-          "text": "You again. You put nothing in the pan last time."
+          "text": "You again! Are you sick today? Not even a little?"
         },
         {
           "who": "掂掂",
-          "text": "Then I'll keep weighing the air. It's a little lighter today."
+          "text": "Fine. Then I'll go back to the air. It lost weight again."
         }
       ]
     }

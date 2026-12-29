@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "别晃",
-      "text": "This is my bottom layer. When it's poured out, I won't remember a thing. Give it to Net."
+      "text": "This is all my mud. That awful night is in there. When it's gone, I'll forget it. Please give it to Net."
     }
   ],
   "carry": [
     {
       "who": "别晃",
-      "text": "Is the mud still with you? ...Don't shake it. One shake and it all comes up."
+      "text": "Is my mud okay? Please don't shake it. It gets upset, and then it remembers things."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Net holds the mud in its bottom. The mud slowly drips through the holes, and Net doesn't stop it."
+      "text": "Net takes the mud. It drips slowly through the holes. Net just lies there and lets it."
     },
     {
       "who": "漏网",
-      "text": "That night is somewhere in this mud. I won't look. What drips through, somebody below will catch."
+      "text": "Somebody's bad night is in this mud. I won't look. It's all dripping down now. Sorry, whoever's below me!"
     }
   ],
   "expire": [
     {
       "who": "别晃",
-      "text": "It didn't get delivered. That night is still in me. Come back tomorrow."
+      "text": "My mud never got to Net, so I still remember that night. It's okay. We're used to each other."
     }
   ],
   "on_deliver": [

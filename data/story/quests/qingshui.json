@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "别晃",
-      "text": "This is my top layer. It's so clear that you can see my bottom. Give it to Drip. It weighs nothing anyway."
+      "text": "This is my cleanest water, from the very top. It's for Drip. Please walk slowly. It's never been outside."
     }
   ],
   "carry": [
     {
       "who": "别晃",
-      "text": "Are you keeping that water level? One shake and it's cloudy."
+      "text": "Is my clean water okay? Are you walking or jumping? Please say walking."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Drip pours the clear water in its dish. It lies flat and shows the sky, and then it leaks out the low side."
+      "text": "Drip takes the clear water. For a moment, you can see the whole sky in its dish. Then it leaks out."
     },
     {
       "who": "浅浅",
-      "text": "Clear water! I'll keep this one! ...Oh, it leaked. I mean, I let it go, because it was too clear."
+      "text": "It's so clear! I'll keep it forever! ...It's gone. But that was the best forever I ever had!"
     }
   ],
   "expire": [
     {
       "who": "别晃",
-      "text": "Not delivered? Then my top is still clear. Don't touch me."
+      "text": "Drip never got my clean water? Then I'll take it back. Slowly, please. Very slowly."
     }
   ],
   "on_deliver": [],

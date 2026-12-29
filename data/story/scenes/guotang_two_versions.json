@@ -1,6 +1,6 @@
 {
   "id": "guotang_two_versions",
-  "title": "Two Messages",
+  "title": "Hurry! No Hurry!",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,21 +30,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pipe is the bent pipe that carries messages. It knows if your delivery is in a hurry, and it will sell you the answer.",
+  "stage": "Pipe, a bent pipe that carries messages, has news about your delivery. Is it in a hurry or not? Pipe isn't sure.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "Two days ago they said, \"Hurry.\" Yesterday they said, \"No hurry.\""
+      "text": "About your delivery: first they said, \"Hurry!\" Then they said, \"No hurry!\" Or was it the other way around?"
     },
     {
       "who": "过堂",
-      "text": "Both are word for word. Which one counts? I have no opinion. For one coin, I'll go ask."
+      "text": "I have no opinion. I only carry the words. But for one coin, I'll go back and ask them."
     }
   ],
   "choices": [
     {
-      "text": "Pay 1 coin for the newest word",
+      "text": "Pay 1 coin to find out",
       "need": [
         {
           "money": 1
@@ -65,17 +65,17 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "I asked. \"No hurry\" is the new one. So don't worry about it tonight. Just fight well."
+        "text": "They say there's no hurry with the delivery! So save your speed for the fight tonight."
       },
       "later": []
     },
     {
-      "text": "Skip it and just deliver",
+      "text": "Don't ask, just deliver it",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "\"It won't ask.\" I'll carry that, too. Will it get there? I have no opinion."
+        "text": "Just... deliver it? Without asking anybody? Wow. Can you do that?"
       },
       "later": [
         {
@@ -83,13 +83,13 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "They sent one more this morning: \"So is it coming or not?\" Word for word, and I copied the tone, too."
+            "text": "They asked about your delivery this morning: \"Is it coming or not?\" I said yes. Please don't make me a liar."
           }
         }
       ]
     },
     {
-      "text": "Send Pipe to ask again",
+      "text": "Wait while Pipe asks again",
       "need": [],
       "now": [
         {
@@ -106,7 +106,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "I asked. They said, \"Stop asking.\" ...And they said to keep your mind on tonight's fight."
+        "text": "They said, \"Stop asking us!\" Then they said, \"And good luck tonight!\" So it went well."
       },
       "later": [
         {
@@ -114,7 +114,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "I went and asked again. They said, \"That's three times now.\" Word for word."
+            "text": "I asked about your delivery one more time, just to be sure. Now they hide when they see me."
           }
         }
       ]

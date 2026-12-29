@@ -1,6 +1,6 @@
 {
   "id": "aige_in_line",
-  "title": "In Order",
+  "title": "Never Late",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Hoop is an iron hoop hung with wood tags. For one coin, it will keep track of when your delivery is due.",
+  "stage": "Hoop, an iron ring full of tags, sees that you carry a delivery. For one coin, it will warn you before it's due.",
   "bind": {
     "q": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "This item is carrying a delivery for somebody else. In my order, their business comes before yours."
+      "text": "You're carrying a delivery for somebody. Do you know what day it's due? No? That hurts me."
     },
     {
       "who": "挨个儿",
-      "text": "I'll keep the day for you. I forget things, but I have tags, and tags don't forget."
+      "text": "I can write you a tag and warn you the day before. I'm never late. I tried it once. I couldn't."
     }
   ],
   "choices": [
     {
-      "text": "Let Hoop track {q}",
+      "text": "Pay 1 coin to tag {q}",
       "need": [
         {
           "money": 1
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "It's on a tag. I'll call you the day before it's due. Next time, this one coin counts as two here."
+        "text": "It's on a tag now. Next time you shop here, you get two coins off. That's on a tag, too."
       },
       "later": [
         {
@@ -86,13 +86,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "The delivery in {q} is due tomorrow. So, in order, I'm telling you today."
+            "text": "You paid me to warn you, so here it is: the delivery in your {q} is due tomorrow. Why are you still here?"
           }
         }
       ]
     },
     {
-      "text": "Help move its tags",
+      "text": "Help Hoop sort its tags",
       "need": [],
       "now": [
         {
@@ -106,17 +106,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "All moved. Your tag is now outside Drip's. In my order, that's not cutting the line."
+        "text": "By size? No! By color? NO! Oldest first. ...Good. You pay one coin less here for two days."
       },
       "later": []
     },
     {
-      "text": "Ask whose tag is the oldest",
+      "text": "Ask who has the oldest tag",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "The oldest? I go in order. Yesterday's first, then the day before... Oh, it's getting dark."
+        "text": "I can't say. But it's somebody very tidy. Somebody round. With tags. That's all I can say!"
       },
       "later": []
     }

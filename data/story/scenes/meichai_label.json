@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel's label got wet and smudged. It wants you to take the label and ask Net about it.",
+  "stage": "Parcel, a package nobody ever opened, has a wet label. It can't read who it's for.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "I can't read who I'm for. Ask Net, under the planks, if a neighbor waiting for a parcel ever fell down there."
+      "text": "My label says who I'm for, but it got wet. Ask Net if somebody fell down there who's waiting for a package."
     },
     {
       "who": "没拆",
-      "text": "A smudged label is no big deal. Only rush parcels can't wait. I'm sure I'm the kind that keeps."
+      "text": "There's no rush! Somebody has only been waiting for me my whole life! They must be so worried! All good!"
     }
   ],
   "choices": [
     {
-      "text": "Take the label to Net",
+      "text": "Bring the label to Net",
       "need": [
         {
           "belly_empty": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "Ask Net this for me: did it ever see somebody who waited a very long time for something?"
+        "text": "Tell Net it's for a very nice package. With great corners. Net will know who's waiting!"
       },
       "later": []
     },
     {
-      "text": "Rub the label with something",
+      "text": "Try to clean the label",
       "need": [],
       "now": [
         {
@@ -66,7 +66,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "It's more smudged? ...Good. The worse the smudge, the more I look like a rush parcel."
+        "text": "Is it better? Oh. Now it's one big blue spot. It's a pretty spot! Thanks for trying!"
       },
       "later": []
     },
@@ -77,7 +77,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Only one word is left: \"To\". Parcel turns the label back around."
+        "aside": "There's only one word left: \"To\". Parcel says, \"That's my favorite part.\""
       },
       "later": []
     }

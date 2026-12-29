@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "掂掂",
-      "text": "Take this scoop of medicine to Bell. It should eat it slowly, not in one bite."
+      "text": "Take this medicine to Bell. It should eat it slowly, in a quiet place. Yes, I know who Bell is."
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "Don't spill that scoop. If half spills, Bell gets even louder."
+      "text": "Don't spill Bell's medicine. Half a scoop makes it twice as loud. We tried that once."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Bell eats the scoop in one bite. Something clanks inside it, and neighbors three planks away turn to look."
+      "text": "Bell eats the whole scoop in one bite. CLANK! Three neighbors look up. One falls over."
     },
     {
       "who": "响得很",
-      "text": "ONE SCOOP! I ate it! ...Am I quieter now? No?"
+      "text": "THANK YOU! I feel so much QUIETER! Am I whispering? I THINK I'M WHISPERING!"
     }
   ],
   "expire": [
     {
       "who": "掂掂",
-      "text": "It never got its medicine. Its only sickness is being empty. So it's still empty."
+      "text": "Bell never got its medicine. I know, because I can hear it from here."
     }
   ],
   "on_deliver": [],

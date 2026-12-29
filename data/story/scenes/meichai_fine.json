@@ -23,7 +23,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel, a parcel nobody ever opened, wants a look from you. It's clearly empty.",
+  "stage": "Parcel, a package nobody ever opened, asks how it looks. It's clearly empty.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -36,15 +36,15 @@
   "lines": [
     {
       "who": "没拆",
-      "text": "Look at me. Don't say a word."
+      "text": "Look at me. What do you think? Take your time. But not too much time!"
     },
     {
       "who": "没拆",
-      "text": "...You stopped for a moment. The others stopped for a moment too. Then they all said, \"All good.\""
+      "text": "Everybody stops, looks, and says, \"All good.\" Then they walk away very fast."
     },
     {
       "who": "没拆",
-      "text": "Am I so fine that none of you dare to say it?"
+      "text": "I must be so beautiful that they don't know what to say! Right? ...Right?"
     }
   ],
   "choices": [
@@ -54,8 +54,8 @@
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "Shake it once more. ...Okay, stop.",
-        "aside": "There's no sound. The three neighbors nearby all turn away."
+        "text": "Go on, shake me! Hear that? No? ...Okay, stop.",
+        "aside": "No sound at all. Three neighbors look away."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           ],
           "say": {
             "who": "没拆",
-            "text": "I opened myself up and cut myself into wrapping cloths to sell. Each cloth is a plank, and you pick where it goes."
+            "text": "You shook me, remember? So I opened myself. Empty! Now I sell my wrapping cloth as planks. Come and see!"
           }
         }
       ]
     },
     {
-      "text": "Walk all around it",
+      "text": "Look at it from all sides",
       "need": [],
       "now": [
         {
@@ -83,8 +83,8 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "See? I told you.",
-        "aside": "It holds one corner up even straighter."
+        "text": "See? All my sides are good! Here, two coins!",
+        "aside": "Parcel turns around again, in case you missed one."
       },
       "later": [
         {
@@ -103,7 +103,7 @@
           ],
           "say": {
             "who": "封口",
-            "text": "One gift, taken in. The label is smudged. It was taken in all the same."
+            "text": "One package was taken in today. The label is smudged. I was full before. I am still full."
           }
         }
       ]
@@ -127,7 +127,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "It rattled! Did you hear that? Did you? I had something in me all along!"
+        "text": "I rattled! Did you hear that? There's something in me! I KNEW there was something in me!"
       },
       "later": [
         {

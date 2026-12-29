@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "You left an item at Pawn's too long, and now it hangs on Pawn's shelf. To get it back, you fight for it.",
+  "stage": "You left an item with Pawn, the counter with a lock, for too long. Now it's part of Pawn's collection.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "The fee never came, so it stays with me now. It's here, look. See how straight it hangs?"
+      "text": "You never paid the fee, so it's mine now. Look how straight it hangs! I call it Number 313."
     },
     {
       "who": "先押着",
-      "text": "Want it back? Fight it tonight. It listens to me now. Don't be mad at it. It can't help it."
+      "text": "You want it back? But we're so happy! Fine. Fight me for it tonight. It'll be hanging on MY side."
     }
   ],
   "choices": [
     {
-      "text": "Fight it tonight",
+      "text": "Fight for it tonight",
       "need": [],
       "now": [
         {
@@ -44,12 +44,12 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "If you win, it goes home with you. If you lose, I lock it up tighter."
+        "text": "If you win, it goes home with you. If I win, please stop looking at it like that."
       },
       "later": []
     },
     {
-      "text": "Pay double to get it back",
+      "text": "Buy it back for 8 coins",
       "need": [
         {
           "money": 8
@@ -74,7 +74,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "Double. ...Fine. Just open the lock fast. An open lock scares me."
+        "text": "Eight? That's double! ...Why did I say yes? Take it, quick, before I look at it again!"
       },
       "later": []
     },
@@ -85,13 +85,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The handle at the bottom is still locked in, right next to your item. Neither one makes a sound."
+        "aside": "An old handle lies under your item. It looks just like you. Pawn quickly closes the window."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Your item still hangs on Pawn's shelf, nice and straight.",
+    "stage": "Your item still hangs in Pawn's cabinet, and now it has its own little name sign.",
     "lines": [],
     "keep_choices": true
   },

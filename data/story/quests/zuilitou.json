@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "挨个儿",
-      "text": "This is the real thing, the bit of rope I took on loan. Just get it there. You don't have to say a word."
+      "text": "This is the rope I borrowed from Balloon. Just give it back. If Balloon yells, that's normal."
     }
   ],
   "carry": [
     {
       "who": "挨个儿",
-      "text": "Do you still have that rope? Don't tell Balloon it's mine. It never was mine."
+      "text": "Do you still have Balloon's rope? Please hurry. I've been waiting to do this for over 2000 nights."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Balloon stares at the bit of rope and swells, and swells, until its own rope lifts off the plank."
+      "text": "Balloon looks at the bit of rope. It gets bigger. And redder. Then it starts to float."
     },
     {
       "who": "一肚子",
-      "text": "That's MY rope! Who took it! ...I remember now! Good!"
+      "text": "That's MY rope! Somebody took it! I KNEW I was angry about something! I feel GREAT!"
     }
   ],
   "expire": [
     {
       "who": "挨个儿",
-      "text": "Not delivered. Then its tag stays at the very back. ...Oh, it's getting dark."
+      "text": "Balloon never got its rope, so I still owe it. My oldest tag stays on. I'll go and look at it for a while."
     }
   ],
   "on_deliver": [

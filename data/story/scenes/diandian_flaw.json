@@ -1,6 +1,6 @@
 {
   "id": "diandian_flaw",
-  "title": "A Flaw You Can See",
+  "title": "Your Item Is Sick",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc holds out its little pan and stops at your item with a flaw. It wants to take a look.",
+  "stage": "Doc, a little scale and the doctor of the street, sees an item with a flaw on your shelf. It wants to treat it.",
   "bind": {
     "f": {
       "pick": "first",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "A flaw you can see is easy to treat. The ones you can't see are hard to write a note for."
+      "text": "Oh, a flaw! Don't tell me where. I'm a doctor. I'll find it. ...Okay, where is it?"
     },
     {
       "who": "掂掂",
-      "text": "For this one, I'll write \"has a temper\". \"Has a flaw\" sounds bad, and hearing it makes the flaw worse."
+      "text": "I won't write \"has a flaw\". It would cry. I'll write \"is special\". They all love that one."
     }
   ],
   "choices": [
@@ -72,17 +72,17 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "It's treated. Its blocks are 10% heavier now. It still has its temper, though. That's grown in."
+        "text": "Done. Its blocks are 10% heavier now. The flaw is still there, but it feels loved."
       },
       "later": []
     },
     {
-      "text": "Ask who could hold a flaw",
+      "text": "Ask where a flaw can go",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "When a flaw comes off, somebody has to hold it. I wrote notes for all who can. Don't ask for names."
+        "text": "If it comes off, somebody else has to take it. Do you want it? No? See? Nobody does."
       },
       "later": []
     },
@@ -96,7 +96,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "Let it rest one night. Don't hang it, and don't rush it. By morning it'll want to go."
+        "text": "Good. Bed rest and warm soup. It can't eat soup, but it's nice to be asked."
       },
       "later": [
         {

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "薄的",
-      "text": "Take it to Thick. Two days. Walk around a bit first, so I don't look like I'm in a hurry."
+      "text": "Take this to Thick within two days. If it asks who it's from, say, \"Somebody thin.\""
     }
   ],
   "carry": [
     {
       "who": "厚的",
-      "text": "You're still holding its pack? Good, hold on to it. Wait until mine gets there."
+      "text": "Is that my pack? From Thin? Don't give it to me yet! I'm not ready! How do I look?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Thick takes the little pack and doesn't open it. It tucks it into the gap and loosens up just a tiny bit."
+      "text": "Thick opens the little pack very slowly. There's a note in it. Thick reads it and stops pushing."
     },
     {
       "who": "厚的",
-      "text": "Thin wrote: \"You let go first.\" ...So Thin spoke first. Then I'll let go a little."
+      "text": "It says, \"You let go first.\" Thin wrote to me! So Thin talked first! I win! ...Okay, I'll let go a little."
     }
   ],
   "expire": [
     {
       "who": "薄的",
-      "text": "Not delivered? Then there's still one sheet of paper between us."
+      "text": "Thick never got my pack? Good. It was a silly idea. ...Did it ask about it?"
     }
   ],
   "on_deliver": [],

@@ -1,6 +1,6 @@
 {
   "id": "liangpian_what",
-  "title": "What's in There?",
+  "title": "What Is That Lump?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,31 +19,31 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Thin & Thick, two tied boards that don't talk, hold a dried-up lump between them. Thick wants you to ask a question.",
+  "stage": "Thin & Thick, two boards tied together, have always held an old dry lump between them. Thick has a question.",
   "bind": {},
   "lines": [
     {
       "who": "厚的",
-      "text": "Ask Thin for me: who put this lump in here?"
+      "text": "Ask Thin who put this lump here. Say it's for a friend."
     },
     {
       "who": "薄的",
-      "text": "Tell Thick it wasn't me. It wasn't Thick either. Nobody put it in. It was just there."
+      "text": "Tell Thick I don't know. It was here when I got here. I thought it was Thick's!"
     },
     {
       "who": "厚的",
-      "text": "Then ask it this: we held it for over 2000 nights, so what is it?"
+      "text": "I thought it was THIN'S! We've been holding it for over 2000 nights! So what IS it?"
     }
   ],
   "choices": [
     {
-      "text": "Look once and leave",
+      "text": "Look at it closely",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The lump is all dried up, and you can't tell what it was. Both boards wait for you to speak."
+        "aside": "You look at it for a long time. It's a lump. \"We know,\" say both boards together."
       },
       "later": [
         {
@@ -51,7 +51,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "The lump between Thin & Thick? It's older than the mud at my bottom."
+            "text": "You looked at that lump between Thin & Thick, right? It was here before me. Even my mud is younger."
           }
         }
       ]
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "Don't you dare! ...If it's gone, what do we hold? Tell Thick it let go first."
+        "text": "You took it! What do we hold now? ...Each other? Tell Thick we're closed today!"
       },
       "later": []
     },
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "Good, the message got there. Don't tell us what it said. We don't want to know."
+        "text": "Here are two coins. You say it just like Thin, but nicer. Can you do all our talking?"
       },
       "later": []
     }
@@ -112,15 +112,15 @@
       "last": [
         0
       ],
-      "stage": "Thick wants you to ask Thin again who put the lump in. You took a close look last time.",
+      "stage": "Thin & Thick, the two tied boards, still hold that old dry lump. You looked at it last time. It's still a lump.",
       "lines": [
         {
           "who": "厚的",
-          "text": "Ask Thin for me: that lump you saw last time, who put it there?"
+          "text": "You saw our lump up close. Be honest. Is it pretty? Ask Thin if it thinks so, too."
         },
         {
           "who": "薄的",
-          "text": "Tell Thick it's all dried up and you can't tell. If you can't tell, it wasn't me."
+          "text": "Tell Thick it's a lump. ...Fine. It's OUR lump. It's a little bit pretty."
         }
       ]
     },
@@ -129,15 +129,15 @@
         1,
         2
       ],
-      "stage": "Thick wants you to ask Thin again who put the lump in.",
+      "stage": "Thin & Thick, the two tied boards, still hold that old dry lump. Thick still wants to know who put it there.",
       "lines": [
         {
           "who": "厚的",
-          "text": "Did you pass on what I said last time? Ask again for me: who put that lump in?"
+          "text": "Ask Thin one more time who put this lump here. Maybe it remembers today!"
         },
         {
           "who": "薄的",
-          "text": "Tell Thick that asking once is fine. Asking twice is blaming."
+          "text": "Tell Thick I still don't know. And tell it to ask me again tomorrow. I don't mind."
         }
       ]
     }

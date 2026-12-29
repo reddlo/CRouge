@@ -1,6 +1,6 @@
 {
   "id": "biehuang_heavy",
-  "title": "Heavy Makes It Clear",
+  "title": "A Heavy Friend",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Clear water shows Bottle tomorrow night. Heavy things keep it still, so it wants your level 4 item for a night.",
+  "stage": "Bottle, clear water with mud at the bottom, shakes at night and can't sleep. It likes your heavy level 4 item.",
   "bind": {
     "heavy": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "别晃",
-      "text": "It's strange. With a heavy thing next to me, I get clear. It holds things down, so I don't shake."
+      "text": "That heavy item of yours is so calm. When it's next to me, I don't shake at all. Could it stay for one night?"
     },
     {
       "who": "别晃",
-      "text": "It would be nice if you came often. ...I said that to one other, too. It never came back."
+      "text": "And please visit more often. I said that to somebody once, a long time ago. It never came back."
     }
   ],
   "choices": [
     {
-      "text": "Leave {heavy} by Bottle tonight",
+      "text": "Leave {heavy} here tonight",
       "need": [],
       "now": [
         {
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Good. With that here, I can sleep all night."
+        "text": "Oh, that's nice. So heavy. So calm. Good night. Yes, I know it's still early."
       },
       "later": [
         {
@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "Ask who the other one was",
+      "text": "Ask who never came back",
       "need": [],
       "now": [
         {
@@ -90,7 +90,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "A handle, just like you. ...Don't ask more. I'm clear now, and tomorrow night it's {next_foe}."
+        "text": "A handle. It looked just like you. ...Let's talk about tomorrow. You fight {next_foe}."
       },
       "later": []
     },
@@ -100,7 +100,7 @@
       "now": [],
       "reply": {
         "who": "别晃",
-        "text": "Mm. When you go, my mud comes up a little. It's not your fault."
+        "text": "Okay. Bye. Please don't slam the door. I don't have a door, but still."
       },
       "later": [
         {
@@ -108,7 +108,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "After you left yesterday, my mud was up all night. I'm clear today. Don't ask about yesterday."
+            "text": "You took your heavy item home yesterday, so I shook all night. It's okay. At least all my dust fell off."
           }
         }
       ]

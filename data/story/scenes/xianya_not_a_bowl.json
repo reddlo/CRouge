@@ -21,20 +21,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pawn is a thick wood counter with a lock, and all it takes in is locked inside. It hates being called a box.",
+  "stage": "Pawn is a wooden shop counter with a lock. Somebody called it a box, and it's very upset.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "Who said box? I have a window and a lock. I'm a counter."
+      "text": "A box! Me! Does a box have a window? Does a box have a lock? ...Okay, some do. But still!"
     },
     {
       "who": "先押着",
-      "text": "A box is for putting things in. A locked counter is for looking at things."
+      "text": "You put things in a box and forget them. I say good night to every spoon."
     },
     {
       "who": "先押着",
-      "text": "I never opened this lock. If I open it, I really am just a box."
+      "text": "And I never open my lock. Boxes open for everybody. I open for nobody!"
     }
   ],
   "choices": [
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "My top is not a way in. ...But if you put it there, I'll keep it for now, too."
+        "text": "You put a coin on me, like on a real counter! Finally! I'll put out one more item for you."
       },
       "later": []
     },
@@ -74,7 +74,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Knock. Something in the cabinet answers with a ring, like a bell."
+        "aside": "Knock, knock. Something inside answers: DING! \"That was me,\" Pawn says quickly."
       },
       "later": []
     },
@@ -93,7 +93,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "It shines. Now anybody who sees this lock knows I'm a counter."
+        "text": "Ooh, look at me! No box was ever this shiny. You pay one coin less here for two days!"
       },
       "later": []
     }
@@ -110,15 +110,15 @@
       "last": [
         0
       ],
-      "stage": "Somebody called Pawn a \"box\" again. It shut its lock tighter. The coin you left last time is still on top.",
+      "stage": "Somebody called Pawn, the counter with a lock, a box again. Your coin from last time still lies on its top.",
       "lines": [
         {
           "who": "先押着",
-          "text": "Who said box? That coin on top is safe with me. It's here, look."
+          "text": "They said \"box\" again! But look, your coin is still on my top. A box has no top. A box has a lid!"
         },
         {
           "who": "先押着",
-          "text": "A box is for putting things in. A locked counter is for looking at things."
+          "text": "I showed them the coin. They said, \"Nice box.\" I need to lie down."
         }
       ]
     },
@@ -127,15 +127,15 @@
         1,
         2
       ],
-      "stage": "Somebody called Pawn a \"box\" again. It shut its little window, and the lock went click.",
+      "stage": "Somebody called Pawn, the counter with a lock, a box again. It has shut its window and talks through the lock.",
       "lines": [
         {
           "who": "先押着",
-          "text": "Who said box? I have a window and a lock. I'm a counter."
+          "text": "Who said \"box\"? Was it you? You look like somebody who says \"box\"."
         },
         {
           "who": "先押着",
-          "text": "A box is for putting things in. A locked counter is for looking at things."
+          "text": "I'm a COUNTER. I have a lock, a window and feelings. Go on, find a box with feelings!"
         }
       ]
     }

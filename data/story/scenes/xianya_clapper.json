@@ -1,6 +1,6 @@
 {
   "id": "xianya_clapper",
-  "title": "The Ringer Inside",
+  "title": "Bell Wants It Back",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -25,16 +25,16 @@
     ]
   },
   "weight": 3,
-  "stage": "Bell's ringer is locked in Pawn's counter. Bell wants it back but can't pay the fee, so it just circles around.",
+  "stage": "Bell's ringer is locked up in Pawn, a wooden shop counter that never gives anything back. Bell can't pay the fee.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "MY RINGER! Listen! When I move, it answers from in there! ...Don't tell anybody I was here!"
+      "text": "THAT'S MY RINGER IN THERE! Hello, ringer! It's ME! ...Shh. Nobody knows I'm here."
     },
     {
       "who": "先押着",
-      "text": "It's here. Listen, right here. How much is the fee? I haven't decided. So let's keep it here for now."
+      "text": "Yes, I have it, and it's very safe. The fee? I haven't picked a number yet. I may never pick one."
     }
   ],
   "choices": [
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "Two coins? ...Fine, let's say that's the fee. As for the ringer, let's keep it here for now."
+        "text": "Two coins? That's enough! I mean, no! It's not! I need to think! For a long, long time!"
       },
       "later": []
     },
@@ -85,7 +85,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The ringer rings inside the cabinet, and all of Main Street hears it. Bell shakes with joy."
+        "aside": "DING! The ringer answers from inside, and Pawn hides. Bell is so happy that it shakes."
       },
       "later": []
     },
@@ -110,7 +110,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "FINE, I'M GOING! ...Did it hear me go? Did it answer?"
+        "text": "OKAY, I'm going! BYE, RINGER! ...Now I'm upset. Tonight I'll go and yell at your rival!"
       },
       "later": []
     }
@@ -127,15 +127,15 @@
       "last": [
         0
       ],
-      "stage": "Bell is circling Pawn again to get its ringer back. You paid the fee for it last time.",
+      "stage": "Bell is walking around Pawn, the locked counter, again. You paid its fee last time, but Pawn still has the ringer.",
       "lines": [
         {
           "who": "响得很",
-          "text": "The fee got paid last time! And the ringer is still in there! Listen!"
+          "text": "You PAID, and it's still in there! I can hear it! It says HI!"
         },
         {
           "who": "先押着",
-          "text": "It's here. Listen, right here. The fee was paid once. Let's keep the thing here for now."
+          "text": "Yes, somebody paid. I was going to open the lock, I really was. Then the ringer looked so nice in there."
         }
       ]
     },
@@ -144,15 +144,15 @@
         1,
         2
       ],
-      "stage": "Bell is circling Pawn again to get its ringer back. A dull ring answers from inside the cabinet.",
+      "stage": "Bell is walking around Pawn, the locked counter, again. Its ringer is still inside, and it rings back.",
       "lines": [
         {
           "who": "响得很",
-          "text": "I'm back! When I left last time, did it hear me?"
+          "text": "I'm back! Did my ringer miss me? I say GOOD NIGHT to it from the Yard every evening!"
         },
         {
           "who": "先押着",
-          "text": "It's here. Listen, right here. I still haven't decided on the fee."
+          "text": "Yes, the whole street hears you. The ringer is fine. The fee is still a secret. I don't know it either."
         }
       ]
     }

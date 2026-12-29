@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "别晃",
-      "text": "I sleep a lot, so I'm giving Mat one night of it. Take it over. Don't shake it on the way."
+      "text": "This is a whole night of sleep for Mat. It's very soft. Please don't wake it up on the way."
     }
   ],
   "carry": [
     {
       "who": "别晃",
-      "text": "Do you still have that night of sleep? Don't shake it. One shake and it wakes up."
+      "text": "Do you still have that night of sleep? Is it still asleep? Shh. Don't answer. You'll wake it up."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Mat takes the night of sleep and sets it on its back. It doesn't move."
+      "text": "Mat takes the night of sleep and puts it on its back, very carefully. It stops counting for a moment."
     },
     {
       "who": "垫子",
-      "text": "Got it. I'll keep this night. Which night I'll use it, I can't say yet."
+      "text": "For me? I don't sleep. Nights off: zero. ...But I'll keep this one. Just to have it."
     }
   ],
   "expire": [
     {
       "who": "别晃",
-      "text": "Not delivered. Then I slept that night myself, and now I'm cloudy again."
+      "text": "Mat never got that night of sleep, so I slept it myself. It was very good. I feel terrible about it."
     }
   ],
   "on_deliver": [
@@ -54,7 +54,7 @@
       "until": "once",
       "say": {
         "who": null,
-        "text": "Mat counted more slowly than usual last night."
+        "text": "Mat counted slowly last night. The night of sleep you brought still lies on its back."
       }
     }
   ]

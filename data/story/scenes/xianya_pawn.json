@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pawn, a locked wood counter, will pay you now to keep your 3-slot item three nights. Getting it back costs one coin.",
+  "stage": "Pawn, a counter with a lock, wants your 3-slot item for three nights. It pays five coins now. You pay six back.",
   "bind": {
     "big": {
       "pick": "first",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "先押着",
-      "text": "Leave it with me for three nights. You get it back on the fourth morning, and it costs you one extra coin."
+      "text": "What a big, beautiful item! Can I keep it for three nights? I'll give you five coins. I won't even hug it."
     },
     {
       "who": "先押着",
-      "text": "Can't pay? Then it stays with me. Don't worry, I'll take good care of it."
+      "text": "On the fourth morning, you pay me six coins and get it back. No coins, no item. Feel free to forget."
     }
   ],
   "choices": [
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "It's locked up now. You can see it but you can't touch it. If you can see it, it isn't lost."
+        "text": "It's locked up and safe. I'll only look at it in the morning. And in the evening."
       },
       "later": [
         {
@@ -80,7 +80,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "It's here, look, right here. Take it. ...And open the lock fast, because an open lock scares me."
+            "text": "The three nights are over. Here's your big item. Take it fast. The lock is open, and I hate this part."
           }
         }
       ]
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "That handle at the bottom? It's not for sale. Funny, you're the first one to ask."
+        "text": "That handle at the bottom? It came off a box. Not for sale. Look at my spoons instead!"
       },
       "later": []
     },
@@ -113,7 +113,7 @@
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "Nothing? Fine. Looking is free. Today."
+        "text": "Nothing? Not even a small one? Okay. Can I look at your big one a bit longer, then?"
       },
       "later": [
         {
@@ -121,14 +121,14 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "You left nothing yesterday, but I liked the visit. Come by again. Looking is still free."
+            "text": "You didn't leave your big item with me yesterday. I made a spot for it. It's empty. I look at it a lot."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Pawn slides its little window open a bit more.",
+    "stage": "Pawn, the counter with a lock, opens its little window, looks at your biggest item again, and says, \"Wow.\"",
     "lines": [],
     "keep_choices": true
   },

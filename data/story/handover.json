@@ -52,35 +52,35 @@
     },
     "漏网": {
       "who": "漏网",
-      "text": "It came to me, so it's mine. Got it. Now we fight."
+      "text": "Thanks for bringing it. Now I have to get up and fight."
     },
     "别晃": {
       "who": "别晃",
-      "text": "Got it, and I stayed clear. Let's fight. Don't shake me."
+      "text": "Thank you. I'll put it down gently. Now, the fight."
     },
     "两片": {
       "who": "薄的",
-      "text": "Tell it I got the thing. We still fight."
+      "text": "Thin: Give it! Thick: Thank you! Thin: Now fight!"
     },
     "挨个儿": {
       "who": "挨个儿",
-      "text": "One at a time: first I take it, then we fight."
+      "text": "Delivery: done. Next: the fight. I love a list."
     },
     "先押着": {
       "who": "先押着",
-      "text": "It's here. Look, right here. Now let's fight."
+      "text": "For me? I'll lock it up. Wait here. Then we fight!"
     },
     "过堂": {
       "who": "过堂",
-      "text": "Got it. \"Thanks.\" That one is mine. Let's fight."
+      "text": "A delivery! I'll tell everybody! After the fight!"
     },
     "没拆": {
       "who": "没拆",
-      "text": "For me? All good. I'll take it. Let's fight."
+      "text": "A package for a package! Okay, let's fight!"
     },
     "掂掂": {
       "who": "掂掂",
-      "text": "Got it. Don't go easy on me now. Let's start."
+      "text": "Thanks. You look tired from carrying it. Let's fight."
     }
   }
 }

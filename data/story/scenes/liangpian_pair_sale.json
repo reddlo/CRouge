@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Thin & Thick are two boards tied together that don't talk. They want to sell you two items tied as a pair.",
+  "stage": "Thin & Thick, two boards tied together, sell two items tied together. They really don't want to split them up.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "Two for one price, and we don't split them. Ask Thick why not."
+      "text": "Two items, five coins. We don't like to split them. Tell Thick to stop saying goodbye to them."
     },
     {
       "who": "厚的",
-      "text": "Tell Thin they wouldn't be a pair then. In a pair, nobody gets to leave first."
+      "text": "But they do everything together! Tell Thin I'm not crying. I'm just a little wet."
     }
   ],
   "choices": [
     {
-      "text": "Buy the pair",
+      "text": "Buy both for 5 coins",
       "need": [
         {
           "money": 5
@@ -66,12 +66,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "Hang them side by side. Don't split them up. And if you do, don't tell us."
+        "text": "Hang them next to each other, okay? They get lonely. And tell us how they're doing!"
       },
       "later": []
     },
     {
-      "text": "Pay 3 coins for just one",
+      "text": "Buy just 1 for 3 coins",
       "need": [
         {
           "money": 3
@@ -102,7 +102,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "Tell Thick this one wants to split them. ...Fine, sold. But it costs more next time."
+        "text": "You split them up! Now Thick will be sad for days. Our prices just went up."
       },
       "later": []
     },
@@ -113,13 +113,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The two items shake a little and move closer together. So do Thin & Thick."
+        "aside": "The two items get to stay together. Thick is so happy that the whole plank shakes."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Two items tied together sit in front of Thin & Thick again.",
+    "stage": "Thin & Thick, the two tied boards, sell two new tied items, and Thick already gave them names.",
     "lines": [],
     "keep_choices": true
   },
@@ -130,15 +130,15 @@
       "last": [
         0
       ],
-      "stage": "Thin & Thick want to sell you two tied items again. The knot is the same as last time.",
+      "stage": "Thin & Thick, the two tied boards, sell two tied items again. Thick wants to hear about the last pair first.",
       "lines": [
         {
           "who": "薄的",
-          "text": "Did you hang the last pair side by side? Ask Thick."
+          "text": "Hello. Before you buy, Thick has questions about the last pair. It practiced them all morning."
         },
         {
           "who": "厚的",
-          "text": "Tell Thin it's only a pair if they hang side by side."
+          "text": "Are they happy? Do they hang next to each other? Do they ever ask about me?"
         }
       ]
     },
@@ -147,15 +147,15 @@
         1,
         2
       ],
-      "stage": "Thin & Thick want to sell you two tied items again. This time there's a tight knot at each end.",
+      "stage": "Thin & Thick, the two tied boards, sell two tied items again. This time, the knot is very, very tight.",
       "lines": [
         {
           "who": "薄的",
-          "text": "Two for one price, and we don't split them. Somebody wanted to last time. Ask Thick who."
+          "text": "Two items, one price. Last time, somebody bought only one of them. Tell Thick I won't say who."
         },
         {
           "who": "厚的",
-          "text": "Tell Thin I didn't see. ...I saw."
+          "text": "Tell Thin I know who. I'm looking right at it."
         }
       ]
     }

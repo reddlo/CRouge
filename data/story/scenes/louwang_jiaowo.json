@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Net kept two rusty little iron cups. It wants you to take them to the Boxes.",
+  "stage": "Net, an old net under the planks, caught two iron cups. They belong to the Boxes.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -29,16 +29,16 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "They fell down over 2000 nights ago. They look like they were nailed to a lid, to hold the two feet of a handle."
+      "text": "They fell on me over 2000 nights ago. They once held a handle on a lid. Then somebody pulled the handle off."
     },
     {
       "who": "漏网",
-      "text": "The Boxes walked over me once and stared at them for a long time, and said nothing. Take them over for me."
+      "text": "The Boxes saw them once, and they got very quiet. The BOXES. Quiet! So please take them over."
     }
   ],
   "choices": [
     {
-      "text": "Take them to the Boxes",
+      "text": "Bring them to the Boxes",
       "need": [
         {
           "belly_empty": 1
@@ -57,18 +57,18 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Say you found them. Don't say the Boxes looked, and don't say I saw them look."
+        "text": "Just put them down and don't ask questions. That's how I do everything."
       },
       "later": []
     },
     {
-      "text": "Try your 2 feet in them",
+      "text": "See if they fit you",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You step in with both feet, and they fit just right. Net pulls the iron cups back a little."
+        "aside": "Click! They fit you perfectly. Net looks at you, looks at the cups, and takes them back."
       },
       "later": [
         {
@@ -76,7 +76,7 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "I put those iron cups away. It's not to keep them from you. I'm afraid they'd know you."
+            "text": "Those iron cups fit you so well. I asked around about it. They all said, \"It's okay. It's just a handle.\""
           }
         }
       ]
@@ -96,7 +96,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "One night, and back in the morning. ...They don't know you. That's good."
+        "text": "Sure, borrow them for one night. Bring them back in the morning. Or drop them. I'm right here."
       },
       "later": [
         {
@@ -104,7 +104,7 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "I have the iron cups back. They didn't know your item. Good."
+            "text": "You borrowed my iron cups last night. They're back. They fell on me, just like the first time. I like that."
           }
         }
       ]

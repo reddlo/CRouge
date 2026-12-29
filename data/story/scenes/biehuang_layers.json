@@ -1,6 +1,6 @@
 {
   "id": "biehuang_layers",
-  "title": "Which Layer?",
+  "title": "Top, Middle, Mud",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,25 +19,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Bottle's water sits in three layers. When it's clear, it can tell you about tomorrow night.",
+  "stage": "Bottle, clear water with mud at the bottom, has three layers. Each knows something different.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "You walked up and I stayed clear. Nobody else in this gap does that. Sit. But not on me."
+      "text": "Hello. You walk so softly! Look, I'm still clear."
     },
     {
       "who": "别晃",
-      "text": "When I'm clear, I see tomorrow night. The top layer is free. The middle costs one coin."
+      "text": "My top layer knows who you fight tomorrow. That's free. The middle one knows the plan. That's one coin."
     },
     {
       "who": "别晃",
-      "text": "Don't ask the bottom layer. Back when I remembered everything, I was cloudy every day."
+      "text": "The bottom is mud. It remembers one night, long ago. Please don't ask the mud."
     }
   ],
   "choices": [
     {
-      "text": "Ask the top: who's next",
+      "text": "Ask the top: who's next?",
       "need": [],
       "now": [
         {
@@ -46,12 +46,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Tomorrow night it's {next_foe}. That's all. See? Still clear."
+        "text": "Tomorrow night it's {next_foe}. I'm never wrong about tomorrow. Only about yesterday."
       },
       "later": []
     },
     {
-      "text": "Ask the middle: its plan",
+      "text": "Pay 1 coin for the plan",
       "need": [
         {
           "money": 1
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "{next_foe} will do this: \"{next_trick}\" ...I'm getting cloudy now."
+        "text": "{next_foe} has a plan: \"{next_trick}\" Please act surprised tomorrow."
       },
       "later": []
     },
     {
-      "text": "Ask the bottom: that night",
+      "text": "Ask the mud about that night",
       "need": [],
       "now": [
         {
@@ -88,13 +88,13 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "That night the plank shook hard, again and again. Then it never shook. ...Come back tomorrow."
+        "text": "That night the big plank shook and shook. Then it never moved again. ...I'm closing now."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Bottle's top layer is clear again, and it's waiting for your question.",
+    "stage": "Bottle is clear again, all three layers, and it waits for your question without moving.",
     "lines": [],
     "keep_choices": true
   },

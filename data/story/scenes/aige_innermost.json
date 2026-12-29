@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Hoop wants to show you its oldest tag. It's the biggest, worn white, at the very back.",
+  "stage": "Hoop, an iron ring full of tags, shows you its oldest tag. It's at the very back.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -32,16 +32,16 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "That one is mine. It's what I owe. To take it off, I have to take off the 19 tags in front of it."
+      "text": "The one at the back is mine. Yes, I owe somebody, too. Please don't tell Drip. It would be so happy."
     },
     {
       "who": "挨个儿",
-      "text": "And if I take those off, 19 houses stop owing me. So the old one stays where it is."
+      "text": "To reach it, I'd have to take off the 19 tags in front. Then 19 neighbors would owe me nothing! So it stays."
     }
   ],
   "choices": [
     {
-      "text": "Take tags off one by one",
+      "text": "Help take the tags off",
       "need": [],
       "now": [
         {
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "That's three tags off. ...Stop. Don't come tomorrow. I have to hang them all back."
+        "text": "One, two, three... Stop! I feel so light! I'm closing for a day to hang them back."
       },
       "later": [
         {
@@ -62,13 +62,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "I hung those three tags back last night. I hung them in order."
+            "text": "You took three tags off me yesterday. I hung them all back in the night. In order. I feel like myself again."
           }
         }
       ]
     },
     {
-      "text": "Give a 1-slot item as a tag",
+      "text": "Sell a 1-slot item for 4 coins",
       "need": [
         {
           "has": {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "New tags go in front, so I'll pay four coins for it. Now my old tag is one more tag away."
+        "text": "Four coins. I'll hang it in front. Now I really can't reach my own tag. Perfect."
       },
       "later": []
     },
@@ -96,7 +96,7 @@
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "20 tags. For 19 of them, somebody owes me. And the last one... It's getting dark."
+        "text": "20 tags. 19 neighbors owe me, and I owe one. You counted right! Nobody ever does."
       },
       "later": []
     }

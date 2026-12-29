@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "过堂",
-      "text": "It's the same message again: \"All good.\" ...You carry it this once. I'm tired of it."
+      "text": "It's for the Boxes, from their kids: \"All good.\" It's so short that even I can't lose half of it."
     }
   ],
   "carry": [
     {
       "who": "过堂",
-      "text": "Is the message still with you? Don't change it. If you do, the Boxes will know."
+      "text": "Say the message in a happy voice, like a kid. Not like me! Why would it sound like me?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The Boxes stick the message on their outer step. They step back to look for a long time, then push it in a bit."
+      "text": "The Boxes put the message next to all the old ones. They all say the same two words."
     },
     {
       "who": "隔代",
-      "text": "All good! Hear that? All good."
+      "text": "All good! Did you hear that? They're all good! And they write so beautifully!"
     },
     {
       "who": "小的",
-      "text": "Same message again."
+      "text": "That's what it said yesterday, too."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "No message today. ...They're busy."
+      "text": "No message from the kids today. They're busy! Very busy! ...Maybe tomorrow."
     }
   ],
   "on_deliver": [],

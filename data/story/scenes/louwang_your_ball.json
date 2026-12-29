@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Net keeps all that falls under the planks. It caught a ball of yours and wants to sell it back.",
+  "stage": "Net, an old net under the planks, caught a ball of yours. It will sell it back to you.",
   "bind": {
     "round": {
       "pick": "first",
@@ -44,15 +44,15 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "Your ball says it didn't roll, the plank tipped. Everything that falls says that."
+      "text": "This is your ball, right? It says it didn't fall. It says the plank moved. They all say that."
     },
     {
       "who": "漏网",
-      "text": "Up there it's yours. Down here, I found it. Two coins and you get it back."
+      "text": "Up there, it was yours. Down here, it's mine. Two coins, and it's yours again. Easy."
     },
     {
       "who": "漏网",
-      "text": "I catch the big ones. The small ones slip through. Who catches them below? I never asked."
+      "text": "I only catch the big ones. The small ones go right through. Where do they land? I never looked."
     }
   ],
   "choices": [
@@ -78,12 +78,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Take it. It won't sit still here. It keeps saying the plank tipped."
+        "text": "Here. It's really angry about falling. It wants to show everybody tonight."
       },
       "later": []
     },
     {
-      "text": "Let it stay in the net",
+      "text": "Let it stay with Net",
       "need": [],
       "now": [
         {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "It wants to stay? Huh. Nobody ever wants to stay."
+        "text": "It wants to stay? With ME? Nobody ever stays! Quick, how do I look?"
       },
       "later": [
         {
@@ -100,7 +100,7 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "That ball is still here. I counted twice in the night, and it didn't slip down."
+            "text": "You let your ball stay with me. I woke up twice to check, and it was still here. I think we're friends."
           }
         }
       ]
@@ -112,13 +112,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "It's pitch black down there. Things keep falling deeper, and you never hear them land."
+        "aside": "It's dark. A small ball falls past you. You wait to hear it land. You never do."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Another ball from your side lies in Net, and Net doesn't look up.",
+    "stage": "Net, the old net under the planks, has another one of your balls, and it isn't even surprised.",
     "lines": [],
     "keep_choices": true
   },
@@ -133,15 +133,15 @@
       "last": [
         0
       ],
-      "stage": "Net caught another ball from your side and wants to sell it back.",
+      "stage": "Net, the old net under the planks, caught another one of your balls. It wants to sell you this one, too.",
       "lines": [
         {
           "who": "漏网",
-          "text": "Another one. You paid for one last time, and this one wants that too."
+          "text": "You paid for the last ball, and it told all its friends. Now this one wants to be saved, too."
         },
         {
           "who": "漏网",
-          "text": "Same price as ever."
+          "text": "Same price. You're my best customer. You're also my only customer."
         }
       ]
     },
@@ -150,15 +150,15 @@
         1,
         2
       ],
-      "stage": "Net caught another ball from your side. The one from last time is still in the net.",
+      "stage": "Net, the old net under the planks, caught another one of your balls. The last one is still there, too.",
       "lines": [
         {
           "who": "漏网",
-          "text": "This one is new, and it's from your side too."
+          "text": "Look who fell in! Now the ball you left here has a friend. They're already rolling around."
         },
         {
           "who": "漏网",
-          "text": "That's two. Up there they're yours, down here they're mine. In the air? I'm still thinking."
+          "text": "Do you want this one back? Or can I keep both? Take your time. I always do."
         }
       ]
     }

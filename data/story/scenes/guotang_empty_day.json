@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pipe is the bent pipe that carries messages. Nobody gave it one today, so it wants one from you.",
+  "stage": "Pipe, a bent pipe that carries messages, has nothing to carry today. It's so bored that it wants one from you.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "Nobody gave me a message today, and with no message I'm just empty. Give me one. It can be for anybody."
+      "text": "No news! Not one word all day! It's so quiet in here that I can hear my own bend!"
     },
     {
       "who": "过堂",
-      "text": "In my whole life I only made up one message myself: \"All good.\" ...Please don't pass that on."
+      "text": "Give me something to carry! Anything! I never make up messages. ...Okay, one. \"All good.\" Forget I said that!"
     }
   ],
   "choices": [
     {
-      "text": "Put 1 coin in its high end",
+      "text": "Drop 1 coin into Pipe",
       "need": [
         {
           "money": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "A coin isn't a message, so I can't carry it. ...Here's one I heard: tomorrow night it's {next_foe}."
+        "text": "Clink! That's not a message, but I like it. Here's one for you: tomorrow night it's {next_foe}!"
       },
       "later": []
     },
     {
-      "text": "Cover both its ends today",
+      "text": "Cover both its ends for a day",
       "need": [],
       "now": [
         {
@@ -74,17 +74,17 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The pipe goes quiet. One coin rolls out of the bend as a thank-you."
+        "aside": "It's quiet. Pipe has never had a day off before. One coin rolls out as a thank-you."
       },
       "later": []
     },
     {
-      "text": "Stand a while, then go",
+      "text": "Stand there and say nothing",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "\"It stood a while and left.\" See? Now I have a message to carry again."
+        "text": "You said nothing! That's news! \"The handle has nothing to say!\" I'll tell everybody!"
       },
       "later": []
     }

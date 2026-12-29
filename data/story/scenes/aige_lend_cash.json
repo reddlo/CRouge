@@ -1,6 +1,6 @@
 {
   "id": "aige_lend_cash",
-  "title": "A Loan from Hoop",
+  "title": "Need Some Coins?",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -22,25 +22,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Hoop, the iron hoop of tags, has one empty tag. It will lend you six coins, and you pay back eight in three nights.",
+  "stage": "Hoop, an iron ring full of tags, will give you six coins now. In three nights, you pay back eight.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "Short on coins? Take these. The tag keeps track for me, and I won't push."
+      "text": "You look like you need coins. Take six now, and bring me eight later. That's not mean. It's math."
     },
     {
       "who": "浅浅",
-      "text": "Take them, take them! I do it all the time! Spend them fast. If you spend a coin, it can't leak away!"
+      "text": "Do it! I borrow from Hoop all the time! Coins, coins, coins! ...Where did they go?"
     },
     {
       "who": "挨个儿",
-      "text": "Drip has the biggest tag. Don't be like Drip. ...Or do. I have lots of tags."
+      "text": "That was Drip. Drip owes me more than anybody. Don't take advice from Drip."
     }
   ],
   "choices": [
     {
-      "text": "Take the 6 coins",
+      "text": "Take 6 coins, pay back 8",
       "need": [
         {
           "no_debt": true
@@ -57,7 +57,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "It's on a tag. Each step you take, the tag rattles. That's not me pushing. That's the tag."
+        "text": "Six coins. Count them. Now count them again. Good. See you in three nights."
       },
       "later": [
         {
@@ -65,13 +65,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "Did the tag grow into your item? Mine did too. After a while you can't pull them apart."
+            "text": "You didn't pay Hoop back, so now the tag rattles inside your item? Mine does that, too! We match!"
           }
         }
       ]
     },
     {
-      "text": "Pay some for Drip",
+      "text": "Pay 2 coins for Drip",
       "need": [
         {
           "money": 2
@@ -87,7 +87,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Paying for me? ...Then watch the coins, so they don't leak out of me on the way!"
+        "text": "For me? Thank you! Give them right to Hoop! If I touch them, they're gone!"
       },
       "later": []
     },
@@ -97,13 +97,13 @@
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "That's fine too. But I only remember the ones who owe me."
+        "text": "No? Very smart. Drip, look, that's how you say no. ...Drip isn't looking."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Hoop's front tag is empty again.",
+    "stage": "Hoop, the iron ring full of tags, has six coins to lend again, and Drip is already saying yes for you.",
     "lines": [],
     "keep_choices": true
   },

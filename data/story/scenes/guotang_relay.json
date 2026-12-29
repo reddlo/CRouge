@@ -25,21 +25,21 @@
     ]
   },
   "weight": 3,
-  "stage": "Pipe carries messages back and forth between the Waterside and the Yard. It wants you to take one trip.",
+  "stage": "Pipe, a bent pipe that carries messages, runs back and forth between Sack and Pole. It wants you to do one trip.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "Sack says, \"Come eat.\" Pole says, \"Not hungry.\" This is trip five, and each one is more polite."
+      "text": "Sack says, \"Come to dinner!\" Pole says, \"I'm not hungry.\" That's trip five today. And Pole IS hungry."
     },
     {
       "who": "过堂",
-      "text": "They live a few steps apart and haven't talked face to face in 2000 nights. ...You take the next trip."
+      "text": "They live a few steps apart, but they haven't talked for over 2000 nights. Can you take the next one?"
     }
   ],
   "choices": [
     {
-      "text": "Take one trip for Pipe",
+      "text": "Do one trip for Pipe",
       "need": [],
       "now": [
         {
@@ -51,7 +51,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "You're faster than me. Sack says, \"Some other day, then.\" Pole says, \"Not hungry then.\""
+        "text": "Back already? Pole said, \"No, thank you\"? It never said \"thank you\" before! That's huge!"
       },
       "later": [
         {
@@ -59,7 +59,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "Sack says, \"Today?\" Pole says, \"Not hungry today, either.\" It's always some other day."
+            "text": "You did a dinner trip for me, remember? Today Pole said, \"Maybe.\" Then it said it was talking to the wind."
           }
         }
       ]
@@ -82,12 +82,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Pipe holds it in for a while. Then a coin squeezes out of its bend: \"Unplug me. Please.\""
+        "aside": "Pipe holds it in for a while. Then a coin pops out, and a tiny voice says, \"Let me talk.\""
       },
       "later": []
     },
     {
-      "text": "Go stand at Pole's end",
+      "text": "Go and stand next to Pole",
       "need": [],
       "now": [
         {
@@ -101,7 +101,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Pole asks, \"What's it doing here?\" ...Then it pushes its items a bit closer to you."
+        "text": "Pole asks, \"Why is it standing here?\" But it made its prices lower. It likes you!"
       },
       "later": []
     }
@@ -118,15 +118,15 @@
       "last": [
         0
       ],
-      "stage": "Sack is still asking Pole to dinner, and Pipe is still running between them, slower than last time.",
+      "stage": "Sack is still asking Pole to dinner, and Pipe still carries the messages. It's slower than last time.",
       "lines": [
         {
           "who": "过堂",
-          "text": "\"Come eat.\" \"Not hungry.\" This is trip nine."
+          "text": "\"Come to dinner!\" \"I'm not hungry!\" That's trip nine today. My bend hurts."
         },
         {
           "who": "过堂",
-          "text": "You took one trip for me last time. That was the most polite one."
+          "text": "You did a trip for me last time. They both liked you. They said you don't add your own jokes."
         }
       ]
     },
@@ -135,15 +135,15 @@
         1,
         2
       ],
-      "stage": "Sack is still asking Pole to dinner. Neither one will walk over, so Pipe runs between them.",
+      "stage": "Sack is still asking Pole to dinner, and Pole still says no. Pipe runs between them with the messages.",
       "lines": [
         {
           "who": "过堂",
-          "text": "\"Come eat.\" \"Not hungry.\""
+          "text": "\"Come to dinner!\" \"I'm not hungry!\" I can do this in my sleep now. Last night I did."
         },
         {
           "who": "过堂",
-          "text": "Half a message got stuck in me from the last trip: \"Some other day.\""
+          "text": "Half of Pole's last answer got stuck in me: \"Not today, but...\" But WHAT? I have to know!"
         }
       ]
     }

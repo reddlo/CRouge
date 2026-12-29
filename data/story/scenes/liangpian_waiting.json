@@ -1,6 +1,6 @@
 {
   "id": "liangpian_waiting",
-  "title": "Net Waits Below",
+  "title": "Net Can Wait",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,20 +23,20 @@
     ]
   },
   "weight": 3,
-  "stage": "Thin & Thick hold a lump of something between them. Net hangs below and waits for it to drop.",
+  "stage": "Thin & Thick, two boards tied together, hold a lump between them. Net, the old net below, hopes they drop it.",
   "bind": {},
   "lines": [
     {
       "who": "漏网",
-      "text": "When one of them lets go, that lump falls and it's mine. I've waited over 2000 nights."
+      "text": "If it falls, it's mine. I've waited over 2000 nights. Best job ever."
     },
     {
       "who": "薄的",
-      "text": "Tell Thick I won't let go, so it better not."
+      "text": "Tell Thick I'm not letting go. If this lump falls, it was Thick."
     },
     {
       "who": "厚的",
-      "text": "Tell Thin I never let go. ...And tell the one below to stop waiting. It scares me."
+      "text": "Tell Thin I'd never let go! And tell Net to stop saying \"any day now\". It makes me nervous."
     }
   ],
   "choices": [
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Did this fall, or is it a gift? ...A gift. I don't sell gifts back to you."
+        "text": "Hey, something fell! Not the lump, but I'm not picky. I'll put out one more item for you."
       },
       "later": []
     },
@@ -87,7 +87,7 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "Is it tight? Tell Thin it was my idea."
+        "text": "It's not going anywhere now! You're so strong today! Tell Thin how strong you are!"
       },
       "later": [
         {
@@ -95,18 +95,18 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "The lump is tight again. I moved half a plank over. I'll keep waiting from there."
+            "text": "You pushed that lump back in tight. So that's 2000 more nights for me. It's okay. I brought a pillow."
           }
         }
       ]
     },
     {
-      "text": "Ask Net how long it waited",
+      "text": "Ask Net if it's bored",
       "need": [],
       "now": [],
       "reply": {
         "who": "漏网",
-        "text": "Over 2000 nights. Don't tell those two. If they know, they'll hold on even tighter."
+        "text": "Bored? I lie down all day and wait for presents. What do YOU do all day?"
       },
       "later": []
     }

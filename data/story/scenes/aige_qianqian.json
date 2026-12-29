@@ -1,6 +1,6 @@
 {
   "id": "aige_qianqian",
-  "title": "I Have It All",
+  "title": "Quick, It's Leaking",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,20 +20,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip runs with the coins it owes, leaking all the way. It wants you to carry them.",
+  "stage": "Drip, a leaky little dish, wants to pay Hoop back, but it's losing all the coins.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "Hoop is an iron hoop of wood tags, and Drip's tag is the biggest."
+      "text": "Hoop is an iron ring full of tags. The biggest tag says \"Drip\"."
     },
     {
       "who": "浅浅",
-      "text": "I'm paying! I have it all! ...I did a moment ago. Quick, take it before it's even less!"
+      "text": "I can pay! I have all of it! Well, most of it. Some of it. Quick, take it before it's none of it!"
     },
     {
       "who": "挨个儿",
-      "text": "You came to pay yesterday too. By the time you got here, it had leaked away. The day before, too."
+      "text": "Drip came to pay yesterday, too. It left home with ten coins and got here with one. The coin was wet."
     }
   ],
   "choices": [
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Go fast, and don't look back at the coins. Each time you look, there are fewer."
+        "text": "You don't leak, right? Show me. No leak at all? Wow. Okay! Go, go, go!"
       },
       "later": []
     },
@@ -65,7 +65,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Drip runs up to Hoop with just a few coins left. Hoop makes a tag for that little bit, too."
+        "aside": "Drip runs to Hoop and gets there with two coins. Hoop writes a tag for them, too."
       },
       "later": [
         {
@@ -73,13 +73,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "I paid that little bit myself yesterday! A little bit still counts! ...Did it get its own tag?"
+            "text": "I paid Hoop all by myself yesterday! Only two coins made it, but they were very brave!"
           }
         }
       ]
     },
     {
-      "text": "Add 2 coins to make it all",
+      "text": "Add the 2 missing coins",
       "need": [
         {
           "money": 2
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "That's all of it, so this tag comes off in two days. Drip never paid in full before."
+        "text": "All of it? From Drip? I've never taken this tag off before. I'll need two days."
       },
       "later": []
     }

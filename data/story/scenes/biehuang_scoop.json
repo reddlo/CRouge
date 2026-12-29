@@ -1,6 +1,6 @@
 {
   "id": "biehuang_scoop",
-  "title": "Which Layer to Take",
+  "title": "Water or Mud?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Bottle's water is in three layers. It wants you to take one: the clean top or the mud.",
+  "stage": "Bottle, water with mud at the bottom, wants to give a bit of itself away. You carry it.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "The clean water is for Drip. It will leak right out, but Drip will like it. The mud is for Net, who takes anything."
+      "text": "My clean water is for Drip. It'll leak right out again, but Drip will be so happy for a moment."
     },
     {
       "who": "别晃",
-      "text": "You can only take one. If the mud goes, I forget that night. ...I can't decide. You pick for me."
+      "text": "Or bring my mud to Net. Then I'd forget that awful night. And maybe my name. And you. ...You pick."
     }
   ],
   "choices": [
     {
-      "text": "Take the top layer to Drip",
+      "text": "Bring clean water to Drip",
       "need": [
         {
           "belly_empty": 1
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Slowly. ...Good, I'm not cloudy. The mud is still here, so I still remember."
+        "text": "Walk slowly, please. Slower. ...You haven't moved yet? Perfect. Just like that."
       },
       "later": []
     },
     {
-      "text": "Take the mud to Net",
+      "text": "Bring the mud to Net",
       "need": [
         {
           "belly_empty": 1
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Pour it out. When it's all gone, I won't know you. Don't be mad at me."
+        "text": "Goodbye, mud. If I don't know you tomorrow, please say hello anyway."
       },
       "later": []
     },
@@ -82,7 +82,7 @@
       "now": [],
       "reply": {
         "who": "别晃",
-        "text": "That's fine too. Then sit a while. But not on me."
+        "text": "Nothing? That's okay. I wasn't ready. I've only been thinking about it for 80 nights."
       },
       "later": [
         {
@@ -90,7 +90,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "You sat there yesterday, and not on me. Sit there again today."
+            "text": "You didn't take my mud, and I thought about it all night. I'm glad. It's old and brown, but it's mine."
           }
         }
       ]

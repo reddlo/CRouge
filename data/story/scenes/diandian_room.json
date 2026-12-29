@@ -1,6 +1,6 @@
 {
   "id": "diandian_room",
-  "title": "Room Left",
+  "title": "A Nicer Word",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc wrote a note for Parcel and wants it delivered. Parcel is really empty inside.",
+  "stage": "Doc, the street's doctor, wrote a note for Parcel, a package that's empty inside.",
   "bind": {},
   "lines": [
     {
       "who": "掂掂",
-      "text": "\"Empty\" sounds bad. So I wrote \"room left\" for it."
+      "text": "I can't just write \"empty\". Parcel would cry, and then its paper gets wet. So I wrote \"room left\"."
     },
     {
       "who": "掂掂",
-      "text": "Parcel can read the word \"room\". A patient who can read just one word is the easiest to treat."
+      "text": "And it's true! Parcel has a lot of room left. Parcel has nothing BUT room left."
     }
   ],
   "choices": [
     {
-      "text": "Take the note to Parcel",
+      "text": "Bring the note to Parcel",
       "need": [
         {
           "belly_empty": 1
@@ -49,7 +49,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "Tell it not to read it out loud. If you say \"room left\" out loud, the room gets smaller."
+        "text": "Give it the note, and then run. Parcel reads slowly, so you'll get pretty far."
       },
       "later": []
     },
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "You want a blank one? ...Blank is one way to write it, too. Mind your own business."
+        "text": "A blank one? Who told you about my blank notes? ...The doctor is out today!"
       },
       "later": []
     },
     {
-      "text": "Pay Doc's fee for Parcel",
+      "text": "Pay 2 coins for Parcel",
       "need": [
         {
           "money": 2
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "Paid. I'll write one less problem on its note."
+        "text": "You're paying for Parcel? Then I'll add \"has a good friend\" to the note."
       },
       "later": []
     }

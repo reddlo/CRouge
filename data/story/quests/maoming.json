@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "漏网",
-      "text": "I found one that looks about right. Give it to the Beans as a good deed. It's not the one, and it says so too."
+      "text": "Take this little one to the Beans. It says it's not a bean. Don't listen. It's had a long day."
     }
   ],
   "carry": [
     {
       "who": "漏网",
-      "text": "Did it say anything to you? It told me it's not the one."
+      "text": "Is it still saying it's not a bean? It told me that all night. That's just what a shy bean would say."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The Beans circle the little thing and each one bumps it once. Then they back off into two rows."
+      "text": "The Beans roll around the little thing and look at it from all sides. Then they go off to vote."
     },
     {
       "who": "一堆",
-      "text": "It says it's not one of us. Let's vote. It's {vote:23}, so it is."
+      "text": "It says it's not a bean, so we voted. It's {vote:23}. So it IS a bean! Welcome home!"
     }
   ],
   "expire": [
     {
       "who": "漏网",
-      "text": "Not delivered? Then I still found it. And what I find costs one coin more."
+      "text": "The Beans never got it? Okay, then it can live with me. It says it's not a net, either."
     }
   ],
   "on_deliver": [],

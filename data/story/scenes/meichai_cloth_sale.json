@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel opened itself, lay flat, and cut itself into wrapping cloths to sell. Each cloth works as a plank.",
+  "stage": "Parcel, the package nobody ever opened, opened itself. Now it sells its wrapping cloth in pieces, as planks.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "I sell them one by one. Lay one on a zone, and the empty items in that zone drop heavier blocks."
+      "text": "Put one on a zone of your shelf, and empty items there drop heavier blocks. Empty is good now!"
     },
     {
       "who": "没拆",
-      "text": "They all said I was packed tight. Now I'm open, and the only tight thing was this cloth. ...The cloth is nice too."
+      "text": "I opened myself, and there was nothing in me. Nothing! I cried a bit. Then I found the scissors."
     }
   ],
   "choices": [
     {
-      "text": "Buy one and pick its spot",
+      "text": "Buy 1 cloth for 3 coins",
       "need": [
         {
           "money": 3
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "Take it. I'm the same inside and out now. Nobody needs to stop and look."
+        "text": "You want a piece of me? Even now that you know I was empty? Thank you!"
       },
       "later": []
     },
@@ -75,7 +75,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "The one with the smudged label? ...Sure. It never knew who it was for anyway."
+        "text": "That's the piece with my label. You can't read who I'm for. So let's say I'm for you."
       },
       "later": []
     },
@@ -85,13 +85,13 @@
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "It stays flat with you on it. An empty thing on an empty thing can't make a dent."
+        "text": "Nothing happens! You weigh nothing, and I weigh nothing. We'd be a great team!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Parcel cut a few more cloths and laid them out on Main Street.",
+    "stage": "Parcel has cut a few more cloths and put them out on Main Street, and it looks happier than ever.",
     "lines": [],
     "keep_choices": true
   },

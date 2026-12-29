@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "掂掂",
-      "text": "The wood sign on Jar's door is old, so I made a new one. Take it over. It says \"FULL\". Look at it closely."
+      "text": "This sign is for Jar's door. It says \"FULL\". I didn't check if that's true. I checked the spelling."
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "Don't turn the sign over. If you do, the word falls off."
+      "text": "Is Jar's sign still dry? And don't show it to Sack. Sack will want one, too."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "A gap opens under the edge of Jar's lid. The sign goes in, and the gap closes without a sound."
+      "text": "Jar's lid opens just a tiny bit. The sign goes in, and the lid shuts. Then the sign is on the door."
     },
     {
       "who": "封口",
-      "text": "Sign received. Full. Same as ever."
+      "text": "Sign received. It is correct. I am full. Please do not ask the sign any questions."
     },
     {
       "who": null,
-      "text": "The old sign stays up. A new one hangs under it, cut in Doc's writing."
+      "text": "The old sign is still there, too, so now the door says \"FULL\" twice. It makes you wonder a bit."
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "The sign is late. I am full all the same."
+      "text": "The sign is late. I am full. I was full without it. Nobody needs to check."
     }
   ],
   "on_deliver": [

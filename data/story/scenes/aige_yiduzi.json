@@ -1,6 +1,6 @@
 {
   "id": "aige_yiduzi",
-  "title": "Step on It",
+  "title": "What Was It Again?",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,20 +25,20 @@
     ]
   },
   "weight": 3,
-  "stage": "Balloon blocks Hoop's way. It says Hoop owes it something, but it can't remember what.",
+  "stage": "Angry Balloon won't let Hoop, the iron ring full of tags, go by. Hoop owes it something, but what?",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "It owes me! What does it owe me... Step on my rope! When I'm mad, I remember things!"
+      "text": "You owe me! I'm SO angry! About... what was it? Quick, step on my rope! Being mad helps me think!"
     },
     {
       "who": "挨个儿",
-      "text": "Balloon came yesterday too and couldn't remember then, either. I won't help it remember."
+      "text": "It forgot yesterday, too. Yes, I know what I owe it. No, I won't help."
     },
     {
       "who": "一肚子",
-      "text": "Look at it! It knows for sure!"
+      "text": "See? It KNOWS! Now I'm even madder!"
     }
   ],
   "choices": [
@@ -52,7 +52,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "I remember! It's... I forgot again! But good step! My shop is cheaper for you for two days!"
+        "text": "OW! It was a... no, it's gone. Good step, though! My shop is cheaper for you for two days!"
       },
       "later": []
     },
@@ -70,7 +70,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "Don't. ...It would know the oldest tag as soon as it saw it."
+        "text": "Not the tags! It could read the oldest one! ...I'm closed today. Goodbye."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You walk away. They both step aside at the same time, and neither looks at the other."
+        "aside": "You leave. Behind you, Balloon yells, \"And another thing!\" Then it goes quiet and thinks."
       },
       "later": []
     }

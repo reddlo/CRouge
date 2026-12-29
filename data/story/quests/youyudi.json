@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "掂掂",
-      "text": "This note is for Parcel. \"Empty\" sounds bad, so I wrote \"room left\". Take it over."
+      "text": "This note is for Parcel. It says \"room left\". That means \"empty\", but with good manners."
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "If Parcel asks about the note, say it's good news. It is good news."
+      "text": "If Parcel asks about the note, say it's good news. If it asks twice, say it's VERY good news."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Parcel tucks the note under its knot. The knot sticks up higher, and Parcel holds one corner straight."
+      "text": "Parcel reads the note, reads it again, and puts it on its front, where everybody can see it."
     },
     {
       "who": "没拆",
-      "text": "Room left. \"Room\", I can read that. ...Room means extra, right? The good kind of extra."
+      "text": "\"Room left!\" So there's room for MORE! So there must be a lot in me already! I knew it!"
     }
   ],
   "expire": [
     {
       "who": "没拆",
-      "text": "The note didn't come. No note means I'm not sick. I told you."
+      "text": "No note from Doc? Then I'm so healthy that there's nothing to write! All good!"
     }
   ],
   "on_deliver": [],

@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel was never opened, and it's empty inside. It sees your empty items and feels it found its own kind.",
+  "stage": "Parcel, a package nobody ever opened, looks at your empty items. It's empty inside, too, but it won't say so.",
   "bind": {
     "e": {
       "pick": "first",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "没拆",
-      "text": "They're empty inside too? And they still hang there looking so nice."
+      "text": "Those items are empty? And you hang them up where everybody can see? And nobody laughs at them?"
     },
     {
       "who": "没拆",
-      "text": "That's one more bit of proof. ...I'm not saying I'm empty. I'm saving up proof for them."
+      "text": "I'm asking for a friend. The friend is a package, too. No, you don't know it. Next question!"
     }
   ],
   "choices": [
@@ -72,12 +72,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "You put one in? Is it different now? ...Shake it. Let me hear."
+        "text": "Now it's not empty! It only took one coin? Just one? That's all?"
       },
       "later": []
     },
     {
-      "text": "Take down {e} to show it",
+      "text": "Take {e} down for Parcel",
       "need": [],
       "now": [
         {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "It looks nice down here, too. They say I'm packed tight, and tight things don't mind a look."
+        "text": "Hello there! You're empty, and you still look so nice! I'll tell my friend about you!"
       },
       "later": [
         {
@@ -109,7 +109,7 @@
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "You make no sound when you walk. ...I mean, you walk so nicely."
+        "text": "You walk so quietly! Are you empty, too? ...Sorry! That was too personal!"
       },
       "later": [
         {
@@ -117,7 +117,7 @@
           "until": "once",
           "say": {
             "who": "没拆",
-            "text": "I tried walking like you today, with no sound. ...Nobody stopped to look at me. So I must walk nicely too."
+            "text": "You walk without a sound, so I tried it, too. It was easy. It was way too easy. All good!"
           }
         }
       ]
@@ -135,15 +135,15 @@
       "last": [
         0
       ],
-      "stage": "Parcel stands by your shelf again for a while. It stops the longest at {e}.",
+      "stage": "Parcel, the unopened package, is back to see your empty items. It looks at {e} the longest.",
       "lines": [
         {
           "who": "没拆",
-          "text": "You put a coin in an empty item last time. That changes things."
+          "text": "You put a coin in an empty item last time. How is it? Is it happy? Does it rattle?"
         },
         {
           "who": "没拆",
-          "text": "These are still empty? And they still hang there looking so nice."
+          "text": "The others are still empty, and they still hang there for everybody to see! They're so brave!"
         }
       ]
     },
@@ -152,15 +152,15 @@
         1,
         2
       ],
-      "stage": "Parcel stands by your shelf again and looks at your empty items one by one.",
+      "stage": "Parcel, the unopened package, is back to see your empty items. It looks at them one by one.",
       "lines": [
         {
           "who": "没拆",
-          "text": "They're still empty? They were last time, too."
+          "text": "They're still empty? And you still like them? All of them? Even on a bad day?"
         },
         {
           "who": "没拆",
-          "text": "Empty ones can hang there all along. That's one more bit of proof."
+          "text": "I have to tell my friend, the one who's empty. It'll be so happy! It's not me, by the way."
         }
       ]
     }

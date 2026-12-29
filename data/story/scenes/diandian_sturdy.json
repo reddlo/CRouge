@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc's pan sinks as soon as it gets near your shelf. It wants to write a note for your heaviest item.",
+  "stage": "Doc, a little scale and the doctor of the street, sees how heavy your shelf is. It wants to write your best item a note.",
   "bind": {
     "h": {
       "pick": "heaviest",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "Your shelf is heavy. Don't listen to praise, and don't count it at night."
+      "text": "Your shelf is so heavy that my pan went down, and I'm way over here! Well done."
     },
     {
       "who": "掂掂",
-      "text": "Heavy is good, but it looks bad on a note. I'll write \"solid\". That's two coins."
+      "text": "I don't write \"heavy\" on a note. That's rude. I write \"solid\". It's two coins, and items love it."
     }
   ],
   "choices": [
     {
-      "text": "Have Doc write solid",
+      "text": "Pay 2 coins for a note",
       "need": [
         {
           "money": 2
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "The note is on {h}. Don't tear it off. It'd be just as heavy, but it wouldn't feel as good."
+        "text": "There. Look at {h}! It read the note, and now it stands up so straight!"
       },
       "later": []
     },
     {
-      "text": "Ask which house is heaviest",
+      "text": "Ask who's the heaviest",
       "need": [],
       "now": [
         {
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "The heaviest house? I can't reach it. ...But I did weigh {next_foe}, your rival tomorrow."
+        "text": "Jar says it's Jar. But nobody may lift it. I only weighed {next_foe}, your rival tomorrow."
       },
       "later": []
     },
@@ -94,7 +94,7 @@
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "Go on. And don't look back. If you look back, I get your true weight."
+        "text": "Good walk! Straight back, nice swing. You're a very healthy handle. Light, but healthy."
       },
       "later": [
         {
@@ -102,7 +102,7 @@
           "until": "once",
           "say": {
             "who": "掂掂",
-            "text": "You didn't look back yesterday. Good. Now look back once today. Let me see."
+            "text": "You walked away from my pan yesterday, and I watched. Great walk. Do it every day. Doctor's orders."
           }
         }
       ]

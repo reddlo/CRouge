@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "漏网",
-      "text": "These two iron cups held a handle's feet on a box lid. I found them long ago. Take them to the Boxes. They'll know."
+      "text": "These iron cups held a handle on a box once. I bet the Boxes know which box. Take them over, nice and slow."
     }
   ],
   "carry": [
     {
       "who": "漏网",
-      "text": "Do you still have the iron cups? They're used to falling, so hang them up high."
+      "text": "Do you still have the iron cups? If you drop them, don't worry. They know the way to me."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The Boxes set the two iron cups on their inner step, as far apart as one lid is wide."
+      "text": "The Boxes put the two cups down very carefully, just as far apart as on a lid. They don't say a word."
     },
     {
       "who": "隔代",
-      "text": "These are Middle Box's. Its lid had these on it."
+      "text": "These are from Middle Box's lid. It was so proud of its handle! ...It's doing great. They're all doing great."
     },
     {
       "who": "小的",
-      "text": "Where's the lid?"
+      "text": "Then where's the rest of Middle Box?"
     }
   ],
   "expire": [
     {
       "who": "漏网",
-      "text": "Not delivered. Then they keep going down."
+      "text": "You still have those iron cups? Okay. Drop them on me when you're done. I'll be here."
     }
   ],
   "on_deliver": [],

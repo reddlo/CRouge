@@ -24,20 +24,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel, a parcel nobody ever opened, has stood at Jar's door all day, waiting to be taken in.",
+  "stage": "Parcel, a package nobody ever opened, stands at Jar's door. It hopes that Jar will take it in.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "I hear Jar only takes full ones. I make no sound when I walk, so I must be packed tight."
+      "text": "Jar only takes full things. So if it takes me, I'm full! I AM full! All good!"
     },
     {
       "who": "封口",
-      "text": "For pickup, please pass items through the gap below. Weight does not matter."
+      "text": "Please push packages through the gap below. We do not check their weight."
     },
     {
       "who": "没拆",
-      "text": "Hear that? Weight does not matter. They only say that about fine things."
+      "text": "It doesn't check? Phew! I mean, what a pity! It won't find out how heavy I am!"
     }
   ],
   "choices": [
@@ -58,12 +58,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The gap pulls Parcel in without a sound. Only its label is left outside."
+        "aside": "Parcel slides in without a sound. Its label stays outside. Jar says, \"Same as ever.\""
       },
       "later": []
     },
     {
-      "text": "Lead Parcel away from the door",
+      "text": "Lead Parcel away",
       "need": [],
       "now": [
         {
@@ -72,12 +72,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "If it won't take me today, it's just busy. Busy is good. I'll stand here again tomorrow."
+        "text": "You're right, it's busy today. I'm not sad! I'm just folded!"
       },
       "later": []
     },
     {
-      "text": "Knock on the lid for Parcel",
+      "text": "Knock on Jar for Parcel",
       "need": [],
       "now": [
         {
@@ -93,8 +93,8 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Please do not knock.",
-        "aside": "Parcel takes half a step back for you."
+        "text": "Please do not knock. You did not hear an echo.",
+        "aside": "Parcel steps back. \"I heard an echo,\" it says."
       },
       "later": []
     }

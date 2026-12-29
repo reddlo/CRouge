@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "没拆",
-      "text": "My label says whose I am, but water smudged it. Ask Net if a neighbor waiting for a parcel ever fell down the gap."
+      "text": "This label says who I'm for, but it got wet. Ask Net if somebody down there is waiting for a package."
     }
   ],
   "carry": [
     {
       "who": "没拆",
-      "text": "Did you ask yet? No rush. Only the ones that go bad are in a rush. I keep just fine."
+      "text": "Did you ask Net about my label yet? No rush! I'm not nervous! I only folded myself four times today!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Net holds the label up to the patch on its bottom to compare. Then it tucks the patch in a little deeper."
+      "text": "Net holds the label next to its patch and looks at both of them. Then it quickly covers the patch."
     },
     {
       "who": "漏网",
-      "text": "Neighbors waiting for parcels? Lots fell down here. Their names fell off too. I'll keep this label."
+      "text": "Waiting for a package? Lots of neighbors fall down here. They never leave a name. I'll keep the label safe."
     }
   ],
   "expire": [
     {
       "who": "没拆",
-      "text": "You never asked. Then I could still be for anybody."
+      "text": "You didn't ask Net about my label? That's okay! So I could still be for anybody! Maybe somebody great!"
     }
   ],
   "on_deliver": [],

@@ -29,21 +29,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Hoop sees many level 3 items on your shelf. It will give you a level 4 item now, and you pay in three nights.",
+  "stage": "Hoop, an iron ring full of tags, likes your level 3 items. You can have a level 4 item now and pay later.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "You went up one level at a time, and I like that. Low first, then high, all in order. I trust that."
+      "text": "You went up one level at a time. No jumping. I watched you do it. It was beautiful."
     },
     {
       "who": "挨个儿",
-      "text": "I don't lend to the ones who jump to the top in one step. Their tags don't stay on. They just drop off."
+      "text": "So I trust you. Take a level 4 item now and pay me ten coins in three nights. I'd never offer this to Drip."
     }
   ],
   "choices": [
     {
-      "text": "Take a level 4 item now",
+      "text": "Take a level 4 item, owe 10 coins",
       "need": [
         {
           "free_cell": 1
@@ -70,7 +70,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "It's on a tag. Come pay in three nights. I won't push. The tag will."
+        "text": "Here's your tag. Ten coins, three nights. I've never felt so calm about a tag."
       },
       "later": [
         {
@@ -78,7 +78,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Three nights are up. In order: first you took an item, and now you pay. That's all of it."
+            "text": "Remember the level 4 item you took? The three nights are over. Ten coins, please. I cleaned a spot for them."
           }
         }
       ]
@@ -97,7 +97,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "You're lending to me? ...Nobody ever did that. I'll pay you back two coins in two days, in order."
+        "text": "You're lending to ME? Nobody ever did that! Two coins back in two days. Write me a tag!"
       },
       "later": [
         {
@@ -110,7 +110,7 @@
           ],
           "say": {
             "who": "挨个儿",
-            "text": "Here are your two coins. I gave your tag the best spot on my hoop."
+            "text": "You lent me one coin, and I promised you two. Here they are. I owed you for two whole days! It was so exciting!"
           }
         }
       ]
@@ -121,7 +121,7 @@
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "Then it's not your turn today. Come back tomorrow and get in line."
+        "text": "A clear no. No excuses, no crying. I wish everybody said no like that."
       },
       "later": [
         {
@@ -129,7 +129,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "You left the line yesterday. Today you start at the back again."
+            "text": "You didn't take my level 4 item yesterday. I respect that. I also stayed up all night thinking about it."
           }
         }
       ]

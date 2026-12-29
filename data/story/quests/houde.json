@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "厚的",
-      "text": "Take it to Thin. Two days. Hold on to Thin's pack until mine gets there."
+      "text": "This is for Thin! You have two days! Be careful, it's full of feelings. And a note. But mostly feelings."
     }
   ],
   "carry": [
     {
       "who": "薄的",
-      "text": "Ask it what's written inside. No, forget it. Don't ask."
+      "text": "Is that pack from Thick? It's huge. Thick always does too much. ...Can you walk faster?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Thin holds the little pack to its side and lets go a little. The lump slides down a bit and gets stuck again."
+      "text": "Thin opens the pack and reads the note. It lets go a little, and the lump between them slides down."
     },
     {
       "who": "薄的",
-      "text": "It says the same thing. Then I'll let go first, just for a bit. Don't tell Thick."
+      "text": "It says, \"You let go first.\" But that's what I wrote! ...Fine. I let go. A little. Don't tell Thick."
     }
   ],
   "expire": [
     {
       "who": "厚的",
-      "text": "Not delivered. Tell it I said nothing."
+      "text": "Thin never got my pack? Oh. Then tell it there was no pack. And tell it the pack was very nice."
     }
   ],
   "on_deliver": [],

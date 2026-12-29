@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Net found a little thing that looks like a bean. It wants the Beans to have it.",
+  "stage": "Net, an old net under the planks, found a small round thing. Is it the lost bean?",
   "bind": {},
   "lines": [
     {
       "who": "漏网",
-      "text": "The Beans always say they're one short, right? Add this one, and no more tied votes. It's a good deed."
+      "text": "The Beans lost a bean, right? And I found this. It's small, it's round, it's a bean. Almost."
     },
     {
       "who": "漏网",
-      "text": "It's not that bean. It even says it's not. ...But it's just to fill the count. Why be so exact?"
+      "text": "It keeps telling me it's not a bean. I think it's just shy. Tell the Beans it's shy."
     }
   ],
   "choices": [
     {
-      "text": "Take it to the Beans",
+      "text": "Bring it to the Beans",
       "need": [
         {
           "belly_empty": 1
@@ -52,18 +52,18 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Say you found it on the road. Don't say I found it. When I find things, I charge for them."
+        "text": "If they ask, say it was on a long trip. That's why it looks so different."
       },
       "later": []
     },
     {
-      "text": "Ask the thing if it's a bean",
+      "text": "Ask it if it's a bean",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You hold it up close. The little thing says, \"I'm not.\""
+        "aside": "\"I'm not a bean,\" it says. It sounds like it has said that all day."
       },
       "later": [
         {
@@ -71,13 +71,13 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "We hear a bean wants to join. It's a fake! Let's vote on if it can be a fake."
+            "text": "Net wants to give us a fake bean! How rude! We don't want it! ...Is it nice? Does it like voting?"
           }
         }
       ]
     },
     {
-      "text": "Drop it down the gap",
+      "text": "Drop it back into Net",
       "need": [],
       "now": [
         {
@@ -91,7 +91,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "It fell back into my net. I found the same thing twice. Not bad."
+        "text": "Hey, a bean fell on me! ...Oh, it's the same one. I'm still happy. Lower prices for you!"
       },
       "later": []
     }

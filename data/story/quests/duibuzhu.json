@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "挨个儿",
-      "text": "I worked on this \"sorry\" for many nights, and this is the best one. Take it to Balloon."
+      "text": "This is my \"sorry\" for Balloon. I checked every word. There's only one. It's the right one."
     }
   ],
   "carry": [
     {
       "who": "挨个儿",
-      "text": "Is it still with you? Good. I go in order, and I'm busy with yesterday. You go on ahead."
+      "text": "Do you still have my \"sorry\" for Balloon? Don't bend it. I don't have a second one."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Balloon hears the \"sorry\" and shrinks, and shrinks again. Its rope slides down off the plank."
+      "text": "Balloon gets ready to yell. Then it hears the \"sorry\", and all the air goes out of it."
     },
     {
       "who": "一肚子",
-      "text": "Sorry? Who's sorry to me? ...Oh. Oh."
+      "text": "Sorry? To me? But I had so much yelling ready! What do I do with it now? ...Oh. That's nice."
     },
     {
       "who": null,
-      "text": "Balloon's shop in the Yard doesn't open that day."
+      "text": "Balloon goes home and closes its shop. It isn't angry at all, and it doesn't know what to do."
     }
   ],
   "expire": [
     {
       "who": "挨个儿",
-      "text": "It didn't get there. Then it goes back in line, and we'll see tomorrow."
+      "text": "Balloon never got my \"sorry\". I'll put it with the others. Yes, there are others."
     }
   ],
   "on_deliver": [

@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Thin & Thick are two tied boards that only talk through others. They want to press two of your items together.",
+  "stage": "Thin & Thick are two tied boards who only talk through you. They want to press two of your items together.",
   "bind": {
     "a": {
       "pick": "first",
@@ -42,15 +42,15 @@
   "lines": [
     {
       "who": "厚的",
-      "text": "Those two are close but not touching. Ask Thin if that's hard to look at."
+      "text": "Aw, those two items almost touch! Ask Thin if it sees them. We're not talking."
     },
     {
       "who": "薄的",
-      "text": "Tell Thick it doesn't bother me. ...A little. For two coins, we'll press them together for you."
+      "text": "Tell Thick that gap is driving me crazy. Two coins, and we'll press them together."
     },
     {
       "who": "厚的",
-      "text": "Tell it pressing is good. There's no gap between us. ...Okay, there is. One sheet of paper wide."
+      "text": "Tell Thin that's sweet. No, don't say \"sweet\". Say \"okay\"."
     }
   ],
   "choices": [
@@ -74,7 +74,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "After one night pressed, {a} and the item next to it are a pair. That's easier than us."
+        "text": "Done. {a} and its neighbor are a pair now. They didn't even argue. How do they do that?"
       },
       "later": []
     },
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "Your item fits just right between us. Tell Thick not to push so hard."
+        "text": "It fits, so it can sleep here tonight. Tell Thick to stop calling it \"baby\"."
       },
       "later": [
         {
@@ -108,7 +108,7 @@
       "now": [],
       "reply": {
         "who": "厚的",
-        "text": "It left. Tell Thin I saw that."
+        "text": "It left! Quick, tell Thin that... oh. Now nobody can tell Thin."
       },
       "later": [
         {
@@ -116,7 +116,7 @@
           "until": "once",
           "say": {
             "who": "薄的",
-            "text": "You left yesterday. Tell Thick I didn't see a thing."
+            "text": "You left yesterday, so we had to talk to each other. It was awful. Don't tell Thick I liked it."
           }
         }
       ]
@@ -135,15 +135,15 @@
         0,
         1
       ],
-      "stage": "Thin & Thick are staring at your 1-slot items again, at the gaps between them.",
+      "stage": "Thin & Thick, the two boards who only talk through you, see two more of your small items that almost touch.",
       "lines": [
         {
           "who": "厚的",
-          "text": "Ask Thin if the item we pressed last time is still touching."
+          "text": "Ask Thin how our last pair is doing. Are they still together? I think about them a lot."
         },
         {
           "who": "薄的",
-          "text": "Tell Thick that once you're pressed together, you're a pair. ...Sort of."
+          "text": "Tell Thick they're fine. We pressed them. They can't leave."
         }
       ]
     },
@@ -151,15 +151,15 @@
       "last": [
         2
       ],
-      "stage": "Thin & Thick are staring at two of your 1-slot items again. For two coins they'll press them together.",
+      "stage": "Thin & Thick, the two tied boards, look at two of your small items again. For two coins, they'll press them together.",
       "lines": [
         {
           "who": "厚的",
-          "text": "Those two are still close but not touching. You left last time. Ask Thin if that's hard to look at."
+          "text": "You walked away last time, and those two STILL don't touch! Ask Thin if it's sad, too."
         },
         {
           "who": "薄的",
-          "text": "Tell Thick it doesn't bother me. ...A little."
+          "text": "Tell Thick I'm not sad. I have dust on me. ...Two coins. Please. Let's end this."
         }
       ]
     }

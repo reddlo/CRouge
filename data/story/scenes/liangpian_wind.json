@@ -21,20 +21,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The wind picks up. Thin & Thick, two tied boards that don't talk, are about to drop the lump they hold between them.",
+  "stage": "It's windy. Thin & Thick, two boards tied together, shake so much that they may drop the lump between them.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "Look at Thick. It's leaning out. Hold it up for me, and don't say I asked."
+      "text": "Thick is leaning out! Quick, hold it up! And don't say I was worried!"
     },
     {
       "who": "厚的",
-      "text": "Tell Thin it's the wind. I didn't let go. And if that lump falls, it's not because I let go first."
+      "text": "It's only the wind! Tell Thin I'm fine! Tell it I'm totally... WHOA!"
     },
     {
       "who": "薄的",
-      "text": "Ask it who said anything about first."
+      "text": "Ask Thick if \"whoa\" means it's fine!"
     }
   ],
   "choices": [
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "Who told you to hold me? Thin did? ...Then hold on a bit longer."
+        "text": "Thank you! Did Thin send you? It did? Then hold me a bit longer. This is so nice."
       },
       "later": []
     },
     {
-      "text": "Catch the lump as it falls",
+      "text": "Catch the falling lump",
       "need": [
         {
           "free_cell": 1
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "It fell! ...You caught it? Then it didn't fall. Tell Thick nobody let go."
+        "text": "You caught it! Keep it. And tell Thick we didn't drop it. We gave it to you. Very fast."
       },
       "later": [
         {
@@ -81,7 +81,7 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "You caught that lump? I waited down here for over 2000 nights."
+            "text": "You caught that lump before it fell on me. I waited over 2000 nights for it. I'm fine. I'll just lie down."
           }
         }
       ]
@@ -93,7 +93,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The wind stops. They sit a little closer than before, and neither one says a word."
+        "aside": "The wind stops. Thin & Thick stand closer than before. They both say it was the wind."
       },
       "later": [
         {
@@ -101,7 +101,7 @@
           "until": "once",
           "say": {
             "who": "薄的",
-            "text": "After the wind stopped last night, Thick moved a bit closer to me. Ask it if the plank just tipped."
+            "text": "After that windy night, Thick is a bit closer to me than before. Ask it if it's going to stay there."
           }
         }
       ]

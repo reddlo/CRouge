@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "旧提手",
-      "text": "I kept this delivery and never made it. The one waiting still remembers it very well. Please make it for me."
+      "text": "I never made this delivery. I sat down for a moment, and then the run was over. Please do it for me."
     }
   ],
   "carry": [
     {
       "who": "旧提手",
-      "text": "Do you still have it? I can feel its weight from down here."
+      "text": "Do you still have my old delivery? Good. You're already doing better than I did."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The neighbor turns it over a few times and knows it. It says nothing and puts it away."
+      "text": "The neighbor looks at the old package for a long time. It says nothing, but it holds it close."
     },
     {
       "who": "旧提手",
-      "text": "Delivered? ...Did that house say anything? Nothing is fine too."
+      "text": "They got it? Really? Were they mad? ...Now I can stop hiding down here. I won't. But I could."
     }
   ],
   "expire": [
     {
       "who": "旧提手",
-      "text": "Kept again. Now two handles have kept it."
+      "text": "You didn't deliver it, either? Wow. We really are the same handle."
     }
   ],
   "on_deliver": [],

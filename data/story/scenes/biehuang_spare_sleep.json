@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Bottle saved up one night of sleep it didn't use. It wants you to take it to Mat.",
+  "stage": "Bottle, water with mud at the bottom, has a night of sleep left over. It's for Mat.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "I sleep a lot, so I have extra. Mat counted over 2000 nights and says it never rested. Give it one."
+      "text": "Mat has counted fights for over 2000 nights and never took one off. I sleep all day, so I have extra."
     },
     {
       "who": "别晃",
-      "text": "...That's what Mat says. See, I only said its name and my water got cloudy."
+      "text": "It's a good night of sleep, with a nice dream in it. Mat never had one. ...Well. That's what Mat says."
     }
   ],
   "choices": [
     {
-      "text": "Take the sleep to Mat",
+      "text": "Bring the sleep to Mat",
       "need": [
         {
           "belly_empty": 1
@@ -49,7 +49,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Don't say it's from me. Mat counts everything, and it would count whose sleep this is."
+        "text": "Don't say it's from me. Mat would thank me, and I'd get shy and cloudy."
       },
       "later": []
     },
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "It rested one night. ...I didn't say a thing. I'm cloudy now. Come back tomorrow."
+        "text": "Once. One night. Oh no, I didn't want to say that! Now I'm cloudy. Come back tomorrow!"
       },
       "later": []
     },
     {
-      "text": "Wait for the water to clear",
+      "text": "Wait until Bottle is clear",
       "need": [],
       "now": [
         {
@@ -85,7 +85,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The water clears: tomorrow night it's {next_foe}. Now that it's clear, Bottle doesn't know you."
+        "aside": "The mud sinks, and Bottle sees tomorrow night: {next_foe}. Then it asks who you are."
       },
       "later": [
         {
@@ -93,7 +93,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "Are you the one from yesterday? ...I'm clear, so I can't tell. You do stand the same way."
+            "text": "Did we meet yesterday? I was very clear, so I forgot everything. You look nice, though."
           }
         }
       ]

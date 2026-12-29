@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "过堂",
-      "text": "The first half that was stuck in me finally fell out. Don't look at it, or I'll remember it better. Take it to Flip."
+      "text": "Here's the half message that was stuck in me. Please take it to Flip. It's only 2000 nights late."
     }
   ],
   "carry": [
     {
       "who": "过堂",
-      "text": "My bend stopped ringing. Is that half message making noise in your item?"
+      "text": "Is that half message talking inside your item? It did that in my bend every night. It never finished!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Flip's rope pulls up a little, then a little more. Its bag presses to the top and stays there a long time."
+      "text": "Flip reads the half message. Then it reads it again. It stops swinging on its rope."
     },
     {
       "who": "倒倒",
-      "text": "This is... you say it's for me? Then it's for me. My shop is closed today."
+      "text": "This was for me? Back then? ...Oh. I'm closing my shop today. I'm fine. I'm upside down, but I'm fine."
     }
   ],
   "expire": [
     {
       "who": "过堂",
-      "text": "It never got there. My bend is ringing again."
+      "text": "You didn't bring Flip that half message, so it's back in my bend. Now it hums, too."
     }
   ],
   "on_deliver": [

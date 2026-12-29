@@ -28,7 +28,7 @@
     }
   },
   "weight": 3,
-  "stage": "Old handles from your past runs live Under the Planks. They line up to vote on how you hang your items.",
+  "stage": "Old handles from your past runs live Under the Planks. Today they're voting on where to hang one of your items.",
   "bind": {
     "seen": {
       "pick": "heaviest",
@@ -38,11 +38,11 @@
   "lines": [
     {
       "who": "旧提手",
-      "text": "We're voting on where {seen} goes. Three say outside and two say inside. Back then, none of us listened."
+      "text": "We voted on where to hang {seen}. Three say outside, and two say inside. We all lost, but we have opinions."
     },
     {
       "who": "一堆",
-      "text": "They vote like us! And their votes even add up. That's worse! Ours never do."
+      "text": "Somebody else is voting? With only five votes? You can't even get a tie with five! That's so easy! ...Can we watch?"
     }
   ],
   "choices": [
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "Good choice. We never voted back then. We hung things anywhere, so now we're down here."
+        "text": "It listened to us! We never listened to anybody! You'll do better tonight than we ever did!"
       },
       "later": []
     },
@@ -71,7 +71,7 @@
       "now": [],
       "reply": {
         "who": "旧提手",
-        "text": "Not listening? That's fine. We never listened to anybody, either."
+        "text": "It won't listen to anybody. Aww. It's just like us!"
       },
       "later": []
     },
@@ -97,13 +97,13 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "One coin can't be split five ways. ...Forget it, we'll just shine your shelf for you."
+        "text": "One coin for five of us? We'll vote on that. First, we'll make your shelf faster tonight."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The old handles line up again, facing your shelf.",
+    "stage": "The old handles from your past runs are in line again, with a new opinion about your shelf.",
     "lines": [],
     "keep_choices": true
   },

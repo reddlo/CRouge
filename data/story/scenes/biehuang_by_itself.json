@@ -1,6 +1,6 @@
 {
   "id": "biehuang_by_itself",
-  "title": "Shaken by Itself",
+  "title": "Cloudy for No Reason",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "A bottle of clear water leans in the gap between planks. Nobody touched it today, but it got cloudy by itself.",
+  "stage": "Bottle, clear water with mud at the bottom, is all cloudy today. Nobody shook it. It wants some company.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "When my water is clear, I remember nothing, and it's nice. Today it got cloudy by itself. Wait with me till it settles."
+      "text": "When I'm clear, I forget everything, and it's lovely. Today I'm cloudy, so I remember. Please stay a bit."
     },
     {
       "who": "别晃",
-      "text": "That night somebody kept hitting something, and I shook each time. At 31 it stopped. The plank never moved again."
+      "text": "One night, somebody kept hitting something. Bang! I shook every time. 31 bangs. Then one plank never moved again."
     }
   ],
   "choices": [
@@ -50,12 +50,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "There's no wind. ...But stay. When you stand there, I shake more slowly."
+        "text": "There's no wind. But please keep doing it. Tonight I'll cheer for you, very quietly."
       },
       "later": []
     },
     {
-      "text": "Tell Mat that number",
+      "text": "Tell Mat about the 31 bangs",
       "need": [],
       "now": [
         {
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Yes, tell Mat. It loves to count. ...I'll be cloudy for two days. Come back after that."
+        "text": "Yes, tell Mat. It loves numbers. I'm too cloudy now. Please come back in two days."
       },
       "later": [
         {
@@ -79,19 +79,19 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "31. I never counted that number. Bell told me about it once, too."
+            "text": "Bottle heard 31 bangs one night. Bell says 31, too. That's not in my count. And I count everything."
           }
         }
       ]
     },
     {
-      "text": "Wait for it to settle",
+      "text": "Wait with Bottle",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "It settles halfway and stops."
+        "aside": "The mud sinks halfway and stops there, like it still has something to say."
       },
       "later": [
         {
@@ -99,7 +99,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "The layer that stopped halfway got to the bottom this morning. You waited with me. I remember that."
+            "text": "You stayed with me when I was cloudy. I'm clear now, and I forgot why I was sad. But I remember you."
           }
         }
       ]

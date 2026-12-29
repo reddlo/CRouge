@@ -1,6 +1,6 @@
 {
   "id": "liangpian_nested",
-  "title": "Inside or Pressed?",
+  "title": "Is It a Hug?",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Thin & Thick, two tied boards, are arguing about your item. Is the small one inside it \"put in\" or \"pressed in\"?",
+  "stage": "Thin & Thick, two boards who only talk through you, see a small item inside a big one. Now they're arguing about it.",
   "bind": {
     "host": {
       "pick": "first",
@@ -46,15 +46,15 @@
   "lines": [
     {
       "who": "薄的",
-      "text": "The one inside is being pressed by the outer one, right? Ask Thick."
+      "text": "Ask Thick why there's an item inside that item. It's stuck, right? Somebody should pull it out."
     },
     {
       "who": "厚的",
-      "text": "It's just put in. Tell Thin: pressing means both sides push. Put in means one side is lazy."
+      "text": "Tell Thin it's not stuck. It's a hug! Thin wouldn't know. Thin hugs like a door."
     },
     {
       "who": "薄的",
-      "text": "Ask it who it's calling lazy."
+      "text": "Ask Thick what's wrong with doors!"
     }
   ],
   "choices": [
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "It's out. ...And the outer one didn't let go. Tell Thin THAT is what pressed looks like."
+        "text": "It came right out, so it wasn't stuck! It WAS a hug! ...And we stopped it. Oh no."
       },
       "later": []
     },
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "It squeezed in. Tell Thick it's fine. Three is not too many."
+        "text": "Fine, it can stay tonight. But tell Thick this is not a hug. We're just standing close."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
       "now": [],
       "reply": {
         "who": "厚的",
-        "text": "It left, and it doesn't know either. Tell Thin nobody knows."
+        "text": "It left and didn't say a word. That means I'm right! Somebody tell Thin!"
       },
       "later": [
         {
@@ -117,7 +117,7 @@
           "until": "once",
           "say": {
             "who": "厚的",
-            "text": "I thought about yesterday all night. Tell Thin I still don't know."
+            "text": "Remember your item with the small one inside? I asked Thin for a hug like that. It said, \"Ask the handle.\""
           }
         }
       ]

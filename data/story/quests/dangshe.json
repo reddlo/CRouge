@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "先押着",
-      "text": "I've kept it too long. You can see it, and now you can take it. Bring it back to Bell. No fee."
+      "text": "This is Bell's ringer. I kept it much too long. Take it back, no fee. Go now, before I change my mind."
     }
   ],
   "carry": [
     {
       "who": "先押着",
-      "text": "Is the ringer with you? It's there. Look, right there."
+      "text": "Do you still have Bell's ringer? Is it warm? Does it ask about me?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Bell hangs the ringer back on the shiny little spot inside it. One swing, and the whole Yard turns to look."
+      "text": "Bell puts its ringer back in and swings once. DING! The whole Yard jumps."
     },
     {
       "who": "响得很",
-      "text": "MY RINGER! Did you hear that? I heard it!"
+      "text": "MY RINGER! It's back! DID YOU HEAR THAT? Everybody heard that! I'm ME again!"
     }
   ],
   "expire": [
     {
       "who": "先押着",
-      "text": "It didn't go back. Then let's keep it here for now."
+      "text": "Bell never got its ringer? So I have to keep it? That's too bad. No, I'm not happy. Don't look at me."
     }
   ],
   "on_deliver": [

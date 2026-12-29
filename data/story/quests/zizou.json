@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "先押着",
-      "text": "That round lump has no owner, and it's bumped my door for over 2000 nights. Take it to Net."
+      "text": "This lump isn't mine. It isn't anybody's. And it bumps my door all night. Take it to Net. ...Bye, lump."
     }
   ],
   "carry": [
     {
       "who": "先押着",
-      "text": "Did it bump around in your item? When it bumps here, I can see it but I can't touch it."
+      "text": "Do you still have the lump? It's so quiet here now. I can finally sleep. I hate it."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The round lump rolls to the edge of the net as soon as it's set down. It stops there, then rolls back to the middle."
+      "text": "The lump rolls to the edge of Net. It thinks about jumping. Then it rolls back to the middle."
     },
     {
       "who": "漏网",
-      "text": "It came by itself? ...It didn't fall? That's the first thing that ever came to me by itself."
+      "text": "It walked in here by itself? It didn't fall? Then it's not a catch, it's a visitor! Wow. Sit down, lump!"
     }
   ],
   "expire": [
     {
       "who": "先押着",
-      "text": "It didn't go. Then let's keep it here for now. It bumped all night again."
+      "text": "Net never got the lump, so it's back in my cabinet. It bumped all night, and I slept great. Don't tell anybody."
     }
   ],
   "on_deliver": [

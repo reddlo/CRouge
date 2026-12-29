@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pipe is the bent pipe that carries messages. It stops by your item that's saving up, and it has a message to sell.",
+  "stage": "Pipe, a bent pipe that sells news, looks at one of your items. It's the quiet one that's saving something up.",
   "bind": {
     "q": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "过堂",
-      "text": "This one is so quiet. The quiet ones are all saving up for something. That's not my opinion. I heard it."
+      "text": "Why is that one so quiet? What is it saving up for? Is it a secret? Does it want to talk about it?"
     },
     {
       "who": "过堂",
-      "text": "Your rival tomorrow night is quiet, too. For one coin, I'll tell you what it's saving up."
+      "text": "Your rival tomorrow is a quiet one, too. But not with me! One coin, and I'll tell you its plan."
     }
   ],
   "choices": [
     {
-      "text": "Pay 1 coin about tomorrow",
+      "text": "Pay 1 coin for the plan",
       "need": [
         {
           "money": 1
@@ -67,7 +67,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Tomorrow night it's {next_foe}. \"{next_trick}\" Word for word."
+        "text": "It's {next_foe}! The plan is \"{next_trick}\" I promised not to tell, so I said it fast."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "It's plugged. ...So quiet. My bend hasn't been this quiet in over 2000 nights."
+        "text": "Mmph! ...Oh. It's so quiet in here. Is this what thinking feels like?"
       },
       "later": [
         {
@@ -104,7 +104,7 @@
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "\"It left.\" I'll carry that to everybody for you."
+        "text": "\"The handle just left!\" That's news! Small news, but it's a slow day. I'll pass it on."
       },
       "later": [
         {
@@ -112,7 +112,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "They sent a message back: \"So it left.\" Word for word."
+            "text": "I told everybody that you walked away yesterday. They said, \"And then?\" So now I need more. What did you do then?"
           }
         }
       ]

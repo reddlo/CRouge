@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc made a little wood sign that says \"FULL\". It wants you to hang it on Jar's door.",
+  "stage": "Doc, the street's doctor, made a new sign that says \"FULL\". It's for Jar's door.",
   "bind": {},
   "lines": [
     {
       "who": "掂掂",
-      "text": "The one on its door is old, so I made a new one. I make them fast, and I don't look when I'm done."
+      "text": "Jar's old sign is worn out, so I made a new one. Did I check if Jar is full? Why? The old sign says so!"
     },
     {
       "who": "掂掂",
-      "text": "Don't turn it over. It's the same on the back, just that one word. ...I said don't turn it over."
+      "text": "Don't turn it over. It says \"FULL\" on the back, too. You don't have to check. Nobody ever checks."
     }
   ],
   "choices": [
     {
-      "text": "Take the sign to Jar",
+      "text": "Bring the sign to Jar",
       "need": [
         {
           "belly_empty": 1
@@ -51,7 +51,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "Go ahead. It'll need a new one after a while. I write the same word every time."
+        "text": "Good. It's my easiest job. I only write one word, and I never see the patient."
       },
       "later": []
     },
@@ -62,7 +62,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The back is blank. Doc quickly flips the sign back over."
+        "aside": "The back is blank. Doc quickly turns the sign around again and looks at the sky."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "I looked at Mat's back. It's an old problem. ...Not many ask about that. You're one of the few."
+        "text": "Four old holes in a row. Mat says it's nothing. You're kind to ask, so you pay less here."
       },
       "later": []
     }

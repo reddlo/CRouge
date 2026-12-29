@@ -1,6 +1,6 @@
 {
   "id": "louwang_tip",
-  "title": "Net Knows First",
+  "title": "Net Makes a Bet",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Net says you hang a lot outside, so a piece will fall tonight. It wants two coins now as a bet.",
+  "stage": "Net, an old net under the planks, sees how far out your items hang. It bets that something will fall tonight.",
   "bind": {
     "tip": {
       "pick": "outermost",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "I'm not hoping your plank tips. But I live at the bottom, so I know what will fall before it does."
+      "text": "I'm not being mean, but something of yours will fall tonight. I can tell. I look up all day."
     },
     {
       "who": "漏网",
-      "text": "Give me two coins now. What falls tonight is mine, and in the morning I pay you three."
+      "text": "Give me two coins now. I keep what falls, and you get three coins in the morning. That's a good deal!"
     }
   ],
   "choices": [
     {
-      "text": "Pay the 2 coins",
+      "text": "Pay 2 coins, get 3 tomorrow",
       "need": [
         {
           "money": 2
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Deal. Come get your three coins in the morning."
+        "text": "Deal! Now I'll lie here and look up. Yes, this is me working."
       },
       "later": [
         {
@@ -74,7 +74,7 @@
           ],
           "say": {
             "who": "漏网",
-            "text": "I added up last night. Here are your three coins. We pay what we owe down here."
+            "text": "Good morning! Here are your three coins from our bet. See? You can trust me. I'm full of holes, not lies."
           }
         }
       ]
@@ -89,7 +89,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "You took it down? ...Then my net is empty tonight. That's fine too."
+        "text": "You're taking it down? So you're careful now? Everybody's so careful these days. Fine."
       },
       "later": [
         {
@@ -97,18 +97,18 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "My net was empty last night. With nothing crashing on me, I couldn't sleep well."
+            "text": "You took that item down, so I caught nothing all night. Well, I caught a cold."
           }
         }
       ]
     },
     {
-      "text": "Ignore Net",
+      "text": "Don't bet",
       "need": [],
       "now": [],
       "reply": {
         "who": "漏网",
-        "text": "Fine. See you in the morning. I'm at the bottom. You know where."
+        "text": "No bet? That's okay. That was a lot of talking for me anyway. Good night."
       },
       "later": [
         {

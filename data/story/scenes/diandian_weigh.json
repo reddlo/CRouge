@@ -1,6 +1,6 @@
 {
   "id": "diandian_weigh",
-  "title": "Doc Weighs an Item",
+  "title": "Step on the Scale",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Doc holds its little pan up to your shelf. It costs two coins to weigh an item and get a note.",
+  "stage": "Doc is a little scale and the doctor of the street. For two coins, it weighs an item and writes it a note.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -39,11 +39,11 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "Come on, pick one and put it on. I never write ugly things. I have a nice way to write every ugly thing."
+      "text": "I only write nice things. If it's old, I write \"wise\". If it's broken, I write \"has great stories\"."
     },
     {
       "who": "掂掂",
-      "text": "When I'm done, I stick a note on it. An item with a note drops blocks that are 10% heavier."
+      "text": "Items love my notes. They feel so good about themselves that their blocks get heavier. That's medicine."
     }
   ],
   "choices": [
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "All weighed, and the note is on. Don't peel it off, or it won't know how heavy it is."
+        "text": "Done! I wrote \"very strong\". Look at it. It's so proud!"
       },
       "later": []
     },
@@ -83,7 +83,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "Zero. Just what I need to check my pan. Here's a coin for helping me check it."
+        "text": "Zero! Exactly zero! So my pan isn't broken. Here's one coin for your help."
       },
       "later": []
     },
@@ -93,13 +93,13 @@
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "I made it a sign that says \"FULL\". But I never weighed it. My pan can't reach."
+        "text": "Never. It won't let anybody lift it. It told me to write \"FULL\", so I wrote \"FULL\"."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Doc's pan is empty again, and it dips a little when it sees you.",
+    "stage": "Doc's pan is empty and ready, and it looks along your shelf for a patient.",
     "lines": [],
     "keep_choices": true
   },

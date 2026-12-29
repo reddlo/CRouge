@@ -25,7 +25,7 @@
     ]
   },
   "weight": 3,
-  "stage": "Bottle leans in the gap. When Thin & Thick push at each other above it, dust falls in. It wants you to tell them.",
+  "stage": "Bottle, clear water with mud at the bottom, lives right under Thin & Thick. Dust keeps falling on it.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -38,15 +38,15 @@
   "lines": [
     {
       "who": null,
-      "text": "Thin & Thick are two boards tied together, one thick and one thin."
+      "text": "Thin & Thick are two boards tied together. They've been pushing each other all day."
     },
     {
       "who": "别晃",
-      "text": "Those two are pushing again up there, and dust falls on me. Go tell them somebody lives here."
+      "text": "There's dust in my water again! I told them to stop. I whispered it. Maybe that was too quiet."
     },
     {
       "who": "别晃",
-      "text": "Split up now or hold still. When I get cloudy, I remember everything."
+      "text": "Could you go up and tell them? Nicely, please. Shouting makes waves."
     }
   ],
   "choices": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "Tell Thick it moved first. And we didn't know anybody lived down there."
+        "text": "Somebody lives down there? Oh. Tell Thick to stop! It's always Thick!"
       },
       "later": [
         {
@@ -68,7 +68,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "Those two didn't move last night. I was still all night, and so clear."
+            "text": "You talked to Thin & Thick for me, and no dust fell all night! I'm so clear that a bird used me as a mirror."
           }
         }
       ]
@@ -92,12 +92,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "The dust stopped, and my water is clear: tomorrow night it's {next_foe}."
+        "text": "No more dust! I can see tomorrow night. It's {next_foe}."
       },
       "later": []
     },
     {
-      "text": "Sit and wait out the dust",
+      "text": "Sit down and wait with Bottle",
       "need": [],
       "now": [
         {
@@ -109,7 +109,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "The dust is done, and I'm clear for a bit: tomorrow night it's {next_foe}. Don't sit on me."
+        "text": "I'm clear! Tomorrow night it's {next_foe}. Um. You're sitting on me."
       },
       "later": []
     }

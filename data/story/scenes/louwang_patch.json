@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Net's bottom is patched with somebody else's cloth. You stare, and Net gets nervous.",
+  "stage": "Net, an old net under the planks, has a patch that isn't its own. You look at it.",
   "bind": {
     "gift": {
       "pick": "choose",
@@ -32,11 +32,11 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "Why are you looking at my bottom? I live at the very bottom. I'm the one who looks at everybody else's."
+      "text": "What? This patch? I've always had it. It's normal. Every net has one nice spot."
     },
     {
       "who": "漏网",
-      "text": "I found the patch. The owner of the cloth came to ask, and I said I never saw it. ...Don't tell them up there."
+      "text": "Okay, it fell on me and I kept it. Then its owner came and asked. I said, \"What cloth?\" I was lying on it."
     }
   ],
   "choices": [
@@ -46,7 +46,7 @@
       "now": [],
       "reply": {
         "who": "漏网",
-        "text": "Hard, right? It's stronger than I am. That's why I can't give it back."
+        "text": "It's nice, right? It's the only part of me without holes. I can't give it back."
       },
       "later": [
         {
@@ -54,13 +54,13 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "That patch has been poking me for two days. I know who should get it back. I'm not saying."
+            "text": "You touched my patch, remember? I should really give it back. I'll do it tomorrow. I said that yesterday, too."
           }
         }
       ]
     },
     {
-      "text": "Give Net an item to pad it",
+      "text": "Give Net a 1-slot item",
       "need": [
         {
           "has": {
@@ -78,12 +78,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "A gift? ...Then it's not a find. It's the first thing I have that I didn't find."
+        "text": "For me? It didn't fall? You just GAVE it to me? ...Don't look at me right now."
       },
       "later": []
     },
     {
-      "text": "Go look under Net",
+      "text": "Look under Net",
       "need": [],
       "now": [
         {
@@ -99,7 +99,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "An old net still hangs below it, with an old part caught in it. You take the part."
+        "aside": "Under Net hangs an even older net, fast asleep. It has a part stuck in it. You take the part."
       },
       "later": []
     }

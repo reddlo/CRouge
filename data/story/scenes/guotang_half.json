@@ -21,25 +21,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pipe has half a message stuck in its bend, and it wants you to take it away.",
+  "stage": "Pipe, a bent pipe that carries messages, has half of an old one stuck in its bend.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "Half of an old message for Flip is stuck here. The second half got there long ago: \"It's on me.\""
+      "text": "It broke in two in my bend, and Flip only got one half. I still know how it ends: \"It's on me.\""
     },
     {
       "who": "过堂",
-      "text": "The night I delivered it, Bell yelled until morning. The first half has been stuck in me since then."
+      "text": "That night, Bell yelled until morning. I couldn't hear my own message! So it's not my fault. Mostly."
     },
     {
       "who": "过堂",
-      "text": "Take it to Flip for me. Don't look at it. If you look, I remember it even better."
+      "text": "Please take the rest to Flip. And don't read it! I only read it twice."
     }
   ],
   "choices": [
     {
-      "text": "Take the half message to Flip",
+      "text": "Bring the half to Flip",
       "need": [
         {
           "belly_empty": 1
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "It's out. ...My bend is empty now. So empty that it rings."
+        "text": "It's out! Oh, that feels good! I have so much room for new gossip now!"
       },
       "later": []
     },
@@ -91,7 +91,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "No words fall out. A small thing that was stuck for a long time does. Pipe is so mad it shuts up."
+        "aside": "No words come out, only a small lost item. You keep it. Pipe is so mad that it closes for a day."
       },
       "later": []
     },
@@ -101,7 +101,7 @@
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "Good. \"I have no opinion.\" That's the only thing I say for myself."
+        "text": "You're right. It waited this long, so it can wait some more. I'll just sing louder."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "You left it alone yesterday. I wish I had left that message alone, back then."
+            "text": "You left that half message in my bend yesterday. It talked all night. And I only ever hear half of it!"
           }
         }
       ]

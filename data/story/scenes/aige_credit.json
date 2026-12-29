@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Hoop is an iron hoop hung with wood tags. It wants to give you an item now, and you pay in three nights.",
+  "stage": "Hoop, an iron ring full of little tags, lets neighbors take an item now and pay later. It has one for you.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "One at a time. You come after Drip. Drip owes the most, so Drip has the biggest tag."
+      "text": "Every tag on me says who owes me what. Drip's list got so long that I had to write it on a door."
     },
     {
       "who": "挨个儿",
-      "text": "Take the item now and pay in three nights. They say I never forget. I do forget. But I have tags."
+      "text": "Pick an item and take it home. In three nights, you bring me six coins. I'll be awake."
     }
   ],
   "choices": [
     {
-      "text": "Take one, pay in 3 nights",
+      "text": "Take it, pay 6 coins later",
       "need": [
         {
           "free_cell": 1
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "It's on a tag. I won't push. I'll just move the tag a little every day so you hear it."
+        "text": "Here's your tag. I won't bother you about it. I'll just look at you a lot."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Three nights are up. I'm not pushing, but your tag hangs inside your outer item now. Hear it rattle?"
+            "text": "You took an item from me, and the three nights are over. Hear that rattle in your outer item? That's my tag."
           }
         }
       ]
     },
     {
-      "text": "Pay a bit for Drip",
+      "text": "Pay 3 coins for Drip",
       "need": [
         {
           "money": 3
@@ -90,7 +90,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "Paying for Drip? Fine. I'll shave a layer off its tag. It's still the biggest one."
+        "text": "For Drip? That's kind. I'll make its tag a little smaller. It's still a door."
       },
       "later": [
         {
@@ -98,7 +98,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "You paid for me? How much? ...Don't tell me. If you say it, the coins leak away again."
+            "text": "You paid Hoop three coins for me? Thank you! I'd hug you, but you'd get very wet!"
           }
         }
       ]
@@ -121,7 +121,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "The oldest one? I go in order, so yesterday's comes first. ...Oh, it's getting dark. Go home."
+        "text": "I'll start with the newest... Oh, it's dark already! Thanks for listening. You pay less here."
       },
       "later": [
         {
@@ -129,14 +129,14 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Where were we? In order: yesterday you asked about the oldest tag. ...Oh, it's dark again. Time to go."
+            "text": "Yesterday you asked about my oldest tag, and we got to tag number six. So, number seven. ...Where are you going?"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "There's one more tag on Hoop.",
+    "stage": "Hoop, the iron ring full of tags, has an empty tag that's just your size.",
     "lines": [],
     "keep_choices": true
   },

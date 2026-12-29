@@ -1,6 +1,6 @@
 {
   "id": "meichai_wrapped",
-  "title": "Cheap When Wrapped",
+  "title": "Surprise Inside",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Parcel sells wrapped items on Main Street. The wrap only shows the slots, and you open it after you buy.",
+  "stage": "Parcel, a package nobody ever opened, sells wrapped items. You can see how big they are, but not what's inside.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "Wrapped ones are cheap. ...\"Cheap\" is a nice word, right? It means anybody can have one."
+      "text": "Wrapped items, three coins each! What's inside? A surprise! For me, too! I never look inside things."
     },
     {
       "who": "没拆",
-      "text": "You can only open it after you buy, and I don't take it back. And don't tell me what's inside."
+      "text": "You pay first, and then you open it. I don't take it back. And please don't open it in front of me."
     }
   ],
   "choices": [
     {
-      "text": "Buy a wrapped item",
+      "text": "Buy a wrapped one for 3 coins",
       "need": [
         {
           "money": 3
@@ -59,17 +59,17 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "You open it. I won't look. ...What is it? No, don't tell me."
+        "text": "Open it over there, please. I can't watch. ...What was it? No! Don't tell me!"
       },
       "later": []
     },
     {
-      "text": "Ask why it never opens up",
+      "text": "Ask what's inside Parcel",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "They all say I'm \"all good\". If I'm all good, why open up? What if I open and I'm not?"
+        "text": "Inside me? Great things! Lots of them! I never looked, but I'm very sure! Next question!"
       },
       "later": []
     },
@@ -95,13 +95,13 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "Light? ...Light ones cost less. One coin off. Just don't go around saying I'm light."
+        "text": "You WEIGHED it? That's so private! Fine, one coin off today. Please don't weigh me next."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Parcel has five more wrapped items out, with the knots facing you.",
+    "stage": "Parcel has five new wrapped items on Main Street, and it checked that it isn't one of them.",
     "lines": [],
     "keep_choices": true
   },

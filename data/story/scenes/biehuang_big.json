@@ -1,6 +1,6 @@
 {
   "id": "biehuang_big",
-  "title": "When a Big One Comes",
+  "title": "Too Big, Too Close",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "When Bottle's water is clear, it can tell you about tomorrow night. But your 3-slot item makes it cloudy.",
+  "stage": "Bottle, clear water with mud at the bottom, can see tomorrow when it's calm. Your 3-slot item makes it nervous.",
   "bind": {
     "big": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "别晃",
-      "text": "Keep that big one away, please. When it comes close, the mud at my bottom comes up."
+      "text": "Is that thing yours? It's so big. Could it stand a bit further away? My mud is coming up."
     },
     {
       "who": "别晃",
-      "text": "I'll answer one question today. Then please go, so I can settle again."
+      "text": "When I'm clear, I can see who you fight tomorrow. You get one question. Please ask it very quietly."
     }
   ],
   "choices": [
     {
-      "text": "Put {big} outside the gap",
+      "text": "Leave {big} outside tonight",
       "need": [],
       "now": [
         {
@@ -63,12 +63,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "I'm clear. Tomorrow night it's {next_foe}. \"{next_trick}\" That's it. Please go."
+        "text": "Ah, much better. Tomorrow night it's {next_foe}. The plan: \"{next_trick}\" I need a nap now."
       },
       "later": []
     },
     {
-      "text": "Ask only about tomorrow",
+      "text": "Ask who's next",
       "need": [],
       "now": [
         {
@@ -77,7 +77,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "Tomorrow night it's {next_foe}. Past that, it's cloudy and I can't see."
+        "text": "Tomorrow night it's {next_foe}. I can't see any more. Your big thing is in the way."
       },
       "later": []
     },
@@ -95,8 +95,8 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "That night...",
-        "aside": "All the mud comes up. Bottle stays closed for two days."
+        "text": "Oh no, my mud! That night! The noise!",
+        "aside": "Bottle is all mud now, and closed for two days."
       },
       "later": []
     }

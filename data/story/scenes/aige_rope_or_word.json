@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Hoop owes Balloon a bit of rope. It wants you to deliver the rope, or just a sorry.",
+  "stage": "Hoop, an iron ring full of tags, owes Balloon some rope. It wants to make it right.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "I took that rope on loan, and its tag is at the very back. Balloon forgot. I didn't. The tag won't let me."
+      "text": "I borrowed that rope and never gave it back. Balloon forgot long ago. I can't forget. I have a tag about it."
     },
     {
       "who": "挨个儿",
-      "text": "The rope or a \"sorry\": take just one of them for me. Giving both would be too much."
+      "text": "You can bring Balloon the rope, or you can bring it my \"sorry\". Not both. I'm not made of feelings."
     }
   ],
   "choices": [
     {
-      "text": "Deliver the sorry",
+      "text": "Bring Balloon the sorry",
       "need": [
         {
           "belly_empty": 1
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "I worked on this \"sorry\" for many nights. Don't read it to anybody else first."
+        "text": "I worked on this \"sorry\" for many nights. It had numbers in it. I took them out."
       },
       "later": []
     },
     {
-      "text": "Deliver the rope",
+      "text": "Bring Balloon the rope",
       "need": [
         {
           "belly_empty": 1
@@ -72,17 +72,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "When the rope gets there, nobody has to say a word. That's the best way."
+        "text": "Good. Just put it down and leave. No talking. That's my favorite kind of visit."
       },
       "later": []
     },
     {
-      "text": "Deliver neither one",
+      "text": "Bring nothing",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "Then I owe Balloon for one more night. ...There. One more scratch on the tag."
+        "text": "Then I still owe Balloon. I'll write that on the tag. Again. I need a bigger tag."
       },
       "later": []
     }

@@ -1,6 +1,6 @@
 {
   "id": "guotang_one_coin",
-  "title": "One Coin a Message",
+  "title": "One Coin of News",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -22,21 +22,21 @@
     ]
   },
   "weight": 3,
-  "stage": "Pipe is a bent pipe. A coin goes in the high end, and a message comes out the low end.",
+  "stage": "Pipe, a bent pipe, hears everything on the street. Put a coin in one end, and news comes out of the other.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "One coin for one message, word for word. Good news and bad news cost the same. Bad news just moves faster."
+      "text": "One coin, one piece of news! Good news or bad news, same price. Bad news is more fun, to be honest."
     },
     {
       "who": "过堂",
-      "text": "Your rival for tomorrow night just passed through me and left a message. I have no opinion on it."
+      "text": "Your rival for tomorrow told me its whole plan! It said, \"Don't tell anybody.\" So, do you have a coin?"
     }
   ],
   "choices": [
     {
-      "text": "Pay 1 coin about tomorrow",
+      "text": "Pay 1 coin for the plan",
       "need": [
         {
           "money": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Tomorrow night it's {next_foe}. In its own words: \"{next_trick}\""
+        "text": "It's {next_foe}! It said, \"{next_trick}\" And then it said, \"Shh.\""
       },
       "later": []
     },
     {
-      "text": "Pay 1 coin for a small thing",
+      "text": "Give Pipe 1 coin as a gift",
       "need": [
         {
           "money": 1
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Got it. And you take this. Somebody left it in me, and I'm passing it on as it is."
+        "text": "A gift? For me? And I don't have to say anything for it? I'll tell the whole street!"
       },
       "later": [
         {
@@ -81,24 +81,24 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "Pipe says you gave it one coin. One. I counted it."
+            "text": "Pipe says you gave it one coin as a gift. It told me that six times today. I counted."
           }
         }
       ]
     },
     {
-      "text": "Listen at its bend",
+      "text": "Listen at Pipe's bend",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "Don't listen. Half an old message is stuck there. It's been stuck for over 2000 nights."
+        "text": "Hey, that's private! It's only half an old message. It's been stuck for over 2000 nights."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Messages are passing through Pipe again, and its low end stops for a bit when you come.",
+    "stage": "Pipe, the bent pipe, is full of fresh news again and asks if you brought a coin.",
     "lines": [],
     "keep_choices": true
   },
@@ -112,15 +112,15 @@
         0,
         1
       ],
-      "stage": "Pipe leans across Main Street. Somebody just talked into the high end. When it sees you, the low end lets out: \"One coin.\"",
+      "stage": "Pipe is telling a neighbor a story on Main Street. It sees you, stops in the middle, and says, \"One coin.\"",
       "lines": [
         {
           "who": "过堂",
-          "text": "One coin for one message."
+          "text": "One coin, one piece of news! You know how it works."
         },
         {
           "who": "过堂",
-          "text": "You already got all of the last one."
+          "text": "You bought my news last time. And it was true! I'm so proud. That doesn't always happen with me."
         }
       ]
     },
@@ -128,15 +128,15 @@
       "last": [
         2
       ],
-      "stage": "Pipe leans across Main Street with its bend bulging. You listened there last time, so today the bend is turned away.",
+      "stage": "Pipe sees you on Main Street and turns its bend away. Last time, you listened at it for free.",
       "lines": [
         {
           "who": "过堂",
-          "text": "Don't listen at the bend."
+          "text": "No free listening today! My bend is private!"
         },
         {
           "who": "过堂",
-          "text": "One coin for one message."
+          "text": "But news is still one coin. And for one coin, I'll forget that you did that."
         }
       ]
     }

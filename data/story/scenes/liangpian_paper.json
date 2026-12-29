@@ -21,29 +21,29 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Thin & Thick, two tied boards that don't talk, each want a pack taken to the other.",
+  "stage": "Thin & Thick, two boards tied together, don't talk. Each has a pack for the other.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "For Thick. Two days. Walk around a bit first, so I don't look like I'm in a hurry."
+      "text": "This is for Thick. You have two days. Yes, Thick is right there. Walk around first, so I look busy."
     },
     {
       "who": "厚的",
-      "text": "For Thin. Two days. Hold on to its pack until mine gets there."
+      "text": "And this one is for Thin. Don't say I wrapped it three times. Say I found it."
     },
     {
       "who": "薄的",
-      "text": "What did it say?"
+      "text": "What did Thick just say?"
     },
     {
       "who": "厚的",
-      "text": "Tell it I said nothing."
+      "text": "Tell it I said nothing!"
     }
   ],
   "choices": [
     {
-      "text": "Take Thin's pack",
+      "text": "Bring Thin's pack to Thick",
       "need": [
         {
           "belly_empty": 1
@@ -62,12 +62,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "Tell it I'm in no hurry. ...How heavy is its pack?"
+        "text": "A pack for me? From Thin? I'll act surprised. Look. Is this surprised?"
       },
       "later": []
     },
     {
-      "text": "Take Thick's pack",
+      "text": "Bring Thick's pack to Thin",
       "need": [
         {
           "belly_empty": 1
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "Ask it what's written inside. ...No, forget it. Don't ask."
+        "text": "Did Thick write something in it? No, don't tell me. ...Was it something nice?"
       },
       "later": []
     },
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "Something fell! That's mine now. ...You stood in just the right spot."
+        "text": "You stood there, they pushed, and something fell on me. Thanks! Do that every day!"
       },
       "later": [
         {
@@ -116,14 +116,14 @@
           ],
           "say": {
             "who": "漏网",
-            "text": "That lump that fell from between Thin & Thick is with me now. Whose is it? Hard to say."
+            "text": "You stood between Thin & Thick, and a lump fell on me, remember? I still have it. Don't tell them."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Thin asks you if you delivered the message that Thick gave you.",
+    "stage": "Thin & Thick, the two tied boards, still don't talk, but each one asks you if the other liked the pack.",
     "lines": [],
     "keep_choices": true
   },
