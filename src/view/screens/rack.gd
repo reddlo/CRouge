@@ -100,9 +100,14 @@ func notice(foe: Dictionary, _warnings: Array) -> void:
 	# 身份小一号写在名字前面（roles.json），不加括号
 	var drawn: float = name_with_role(Rect2(272,96,990,70),str(foe.name),42,INK)
 	var weight: String = weight_of(foe)
+	var rule_x := 272+drawn+24
 	if weight != "":   # 路边战斗的战前页写难度
-		words(Rect2(272+drawn+30,104,300,56),"Difficulty: "+weight,30,PLUM if weight == "Hard" else INK,true)
-	UI.draw(self,"info-rule",Rect2(272+drawn+24,128,maxf(40.0,1240-(272+drawn+24)),8))
+		var label := "Difficulty: "+weight
+		var w := width(_cut,label,38 if large else 30)
+		words(Rect2(rule_x+6,104,w,56),label,30,PLUM if weight == "Hard" else INK,true)
+		rule_x += w+30
+	if rule_x <= 1200:
+		UI.draw(self,"info-rule",Rect2(rule_x,128,1240-rule_x,8))
 	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
 	if move != "":
 		# 招牌条：紫底白字；招里有「封」的，右头一枚封住标记

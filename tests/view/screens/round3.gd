@@ -370,28 +370,23 @@ func t1() -> void:
 	check(sent.is_empty() and page.message.contains("Opens Day 2"),"同名同档拖到一起没说合档第几天开 %s「%s」" % [sent,page.message])
 	page.free()
 
-## 10：小板野物进场前写明比今晚住户轻、差不多、沉。
+## 10：小板野物进场前写难度，选中勾签不挡字。
 func t10() -> void:
-	var v: Dictionary = Samples.data("map")
-	var idx := -1
-	for i: int in v.body.options.size():
-		if v.body.options[i].kind == "小板":
-			idx = i
-	if idx < 0:
-		v.body.options[2].kind = "小板"
-		idx = 2
-	for w: String in ["Easy","Normal","Hard"]:   # 骨架改成写难度（主人 12-27）
-		v.body.options[idx]["weight"] = w
-		var page := await open(v)
-		var drawn := ""
-		for e: Dictionary in page.audit:
-			drawn += str(e.text)
-		var want: String = "Difficulty: "+w
-		check(drawn.contains(want),"小板没写「%s」" % want)
-		for e: Dictionary in page.audit:
-			if e.text == want:
-				check(e.rect.end.x <= e.box.end.x+2,"「%s」出框" % want)
-		page.free()
+	for big: bool in [false,true]:
+		for w: String in ["Easy","Normal","Hard"]:
+			var v := Samples.data("fork-roadside")
+			v.body.options[2]["weight"] = w
+			var page := await open(v,big)
+			page.trigger("path2")
+			await redraw(page)
+			check(rendered_copy(page).contains("Roadside fight · Moving Ants"),"右栏没写路边战斗对象")
+			var labels := page.audit.filter(func(e: Dictionary) -> bool: return e.text == w)
+			check(labels.size() == 1,"小板没写「%s」" % w)
+			for e: Dictionary in labels:
+				check(e.rect.end.x < page.zone("path2").rect.end.x-71,"「%s」压住勾签" % w)
+				check(e.size >= (30 if big else 24),"「%s」字号太小" % w)
+			failed += inspect_layout("roadside "+w,page)
+			page.free()
 
 ## 17：今晚的对手就是收托付的人，傍晚前那页能直接交给它（rack 的 deliver），它先收，再压。
 func t17() -> void:

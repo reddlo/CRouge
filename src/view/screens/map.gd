@@ -117,7 +117,8 @@ func destination_note() -> void:
 	UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
 	var r := Rect2(1316,104,572,L.READ.size.y)
 	words(Rect2(r.position.x,r.position.y,r.size.x-104,60),place_title(place),40,INK,true)
-	var where: String = " %s · %s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))]
+	var who := with_role(str(place.who))
+	var where := "%s · %s" % [kind,who] if place.kind == KIND_WILD else "%s · %s · %s" % [kind,place_show(str(place.place)),who]
 	var pin: float = 42.0
 	if width(_body,where,33 if large else 26) > r.size.x-pin:
 		pin = 0.0   # 地名长（大字号）放不下图标就只写字
@@ -177,25 +178,29 @@ func path(i: int, place: Dictionary) -> void:
 	UI.at(self,"map-mark-"+kind_key,Vector2(cx,420)+MARK_AT)
 	words(Rect2(cx+16,422,CARD_W-24-MARK_ROOM,65),"%d   %s" % [i+1,place_title(place)],36,PAPER,true,0,2)
 	var weight: String = str(place.get("weight",""))
+	# 右端留给勾签。难度与限时签各有自己的位置，选中时也不挡字。
 	var span: float = CARD_W-32
 	if selected:
-		UI.at(self,"map-wild-chosen" if kind_key == "wild" else "map-chosen",Vector2(cx,420)+(WILD_CHOSEN_AT if kind_key == "wild" else CHOSEN_AT))
+		var check := "map-chosen" if kind_key == "shop" else "map-wild-chosen"
+		var check_w := UI.size(check).x
+		UI.at(self,check,Vector2(cx+CARD_W-17-check_w*0.5,518))
+		span -= check_w+8
 	if weight != "":
-		# 路边战斗写难度（骨架给 简单 / 普通 / 困难）
-		words(Rect2(cx+CARD_W-196,492,180,38),"Difficulty: "+weight,24,PLUM if weight == "Hard" else INK,true,2)
-		span = CARD_W-226
+		# 右上角已有战斗图标。三个难度的右边缘对齐，左边留给 Roadside fight。
+		words(Rect2(cx+216,498,108,38),weight,24,PLUM if weight == "Hard" else INK,true,2)
+		span = 194
 	elif str(place.get("last","")) != "":
 		# 第六轮试玩二 9：最后一步还摆着只开到今天的事，牌上写一句
-		var tag := Rect2(cx+CARD_W-232,490,216,40)
+		var tag := Rect2(cx+99,497,224,40)
 		slab(tag,LIVE)
 		words(tag.grow(-3),str(place.last),22,INK,true,1)
-		span = CARD_W-262
+		span = 80
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	# 写了难度那张只写类别（路边战斗都在板缝，地名让给难度）
 	var short_kind: bool = weight != "" or str(place.get("last","")) != ""   # 右边写了难度或「今天过了就没了」，只写类别
 	var where: String = kind if short_kind else "%s · %s" % [kind,place_show(str(place.place))]
 	var caption_h := 68.0 if width(_cut,where,30 if large else 24) > span else 38.0
-	words(Rect2(cx+16,490,span,caption_h),where,24,PLUM,true,0,2)
+	words(Rect2(cx+16,498,span,caption_h),where,24,PLUM,true,0,2)
 	var gain: String = gain_line(place)
 	var tall: bool = gain == ""
 	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度
@@ -206,10 +211,10 @@ func path(i: int, place: Dictionary) -> void:
 	var inset: Vector2 = GAIN_INSET.get(kind_key,Vector2(16,16))
 	var gain_x: float = cx+inset.x
 	var gain_w: float = CARD_W-inset.x-inset.y-loot.size()*PRIZE_STEP
-	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,gain_w).size()*px*1.17+6
+	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,gain_w).size()*px*1.17
 	if not tall and held.is_empty() and not delivering(place).is_empty():
 		gain_h = 87.0   # 要交委托的牌底换成「交给……」那一格，那句需要／奖励不写，介绍多让出几行
-	words(Rect2(cx+16,494+caption_h,CARD_W-32,762-gain_h-494-caption_h),str(place.line),28 if tall else 26,INK,false,0,6)
+	words(Rect2(cx+16,502+caption_h,CARD_W-32,762-gain_h-502-caption_h),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
@@ -232,8 +237,6 @@ const STAGE_VEIL := 0.79
 const KEEPER_SPAN := {"倒倒":180.0}  # 倒倒的提手高，缩一号才全在店棚里            # 场景上盖一层纸色，剩两成
 const MARK_AT := Vector2(368,32)     # 角标中心，相对牌子内容原点
 const MARK_ROOM := 56.0              # 名字给角标让出的宽
-const CHOSEN_AT := Vector2(359,98)   # 选中勾签中心（路边战斗用窄的，在难度左边）
-const WILD_CHOSEN_AT := Vector2(188,98)
 const PLANK_Y := 381.0               # 小摊板（含透明边）上沿；人和东西的脚落在 FEET_Y
 const FEET_Y := 390.0
 

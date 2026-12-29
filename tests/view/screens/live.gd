@@ -50,9 +50,7 @@ func lineups() -> void:
 		var data: Dictionary = real.call("challenge",team)
 		page.show_view(data)
 		await render()
-		var text: String = ""
-		for mark: Dictionary in page.audit:
-			text += mark.text
+		var text := rendered_copy(page)
 		if not text.contains(team.trick):
 			printerr("对手缺招法 ",team.id)
 			failed += 1

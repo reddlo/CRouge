@@ -57,6 +57,12 @@ func examine(file: String, text: Dictionary, data: Dictionary, crossroads: Dicti
 		await process_frame
 		failed += inspect_layout(file+" 第 %d 句" % (i+1),event)
 	failed += inspect_layout(file+" 去处",fork)
+	# 选中后多一枚勾签，右栏也换成这场事的真实地名、人物和介绍。
+	fork.set("chosen",1)
+	fork.queue_redraw()
+	await process_frame
+	await process_frame
+	failed += inspect_layout(file+" 选中去处",fork)
 	count += 1
 	mapped += 1
 	for reply: Dictionary in answer:

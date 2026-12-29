@@ -54,13 +54,10 @@ func d8() -> void:
 	var line: String = Map.gain_line({"kind":"事","need":"Need: Bag of Long Nails","reward":""})
 	check(line == "Need: Bag of Long Nails","需要那行不对：%s" % line)
 	check(not Map.gain_line({"kind":"事","need":"","reward":""}).contains("Reward"),"奖励空串还画了「奖励」")
-	var v: Dictionary = Samples.data("map")
-	v.body.options[0]["weight"] = "Hard"
+	var v: Dictionary = Samples.data("fork")
+	v.body.options[2]["weight"] = "Hard"
 	var page := await open(v)
-	var text := ""
-	for e: Dictionary in page.audit:
-		text += str(e.text)
-	check(text.contains("Difficulty: Hard"),"路口卡没写难度")
+	check(page.audit.any(func(e: Dictionary) -> bool: return e.text == "Hard"),"路口卡没写难度")
 	page.free()
 
 ## 10：半价写「半价」并划掉原价；店主名字旁写这家店的特色。
