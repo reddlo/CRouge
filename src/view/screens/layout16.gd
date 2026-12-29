@@ -18,4 +18,4 @@ static func cell(row: int, i: int, n: int) -> Rect2:
 	var w: float = (r.size.x-gap*(n-1))/n
 	return Rect2(r.position.x+(w+gap)*i,r.position.y,w,r.size.y)
 
-const SYS_KEYS := [["seen","图鉴"],["terms","名词解释"],["settings","设置"],["pause","暂停"]]
+const SYS_KEYS := [["seen","Collection"],["terms","Glossary"],["settings","Settings"],["pause","Pause"]]

@@ -17,6 +17,7 @@ var rec: Dictionary
 var target: Viewport
 
 func _initialize() -> void:
+	Cut.record_text = true
 	_run.call_deferred()
 
 func _run() -> void:
@@ -58,6 +59,9 @@ func _run() -> void:
 		"icons": await _icons()
 		"ramp": await _ramp_shots()
 		_: push_error("未知截图组 " + args[1])
+	if Cut.check_english(args[1]):
+		quit(1)
+		return
 	print("CAPTURE_PASS")
 	quit()
 

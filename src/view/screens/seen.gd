@@ -4,7 +4,7 @@ const Parts := preload("res://src/view/screens/page_parts.gd")
 ## 16：信息栏写「图鉴」；左边场景区上面一排分页（物品、居民、以前的架子、名词解释），下面是这一页的东西；
 ## 右边说明栏是统一的物品卡（和商店那张一样，效果全显示），点一件就固定显示那一件；主按钮「回去」。
 ## 图鉴和这一局的架子无关，不画我的区：左边铺到底放更多物品，说明栏主按钮下面写一共见过多少。
-const TABS := ["物品","居民","以前的架子","名词解释","木板和配件"]   # 名词解释还在第四个（点了去词表），新的一页排最后
+const TABS := ["Items","Neighbors","Past shelves","Glossary","Planks & parts"]   # 名词解释还在第四个（点了去词表），新的一页排最后
 const PER_PAGE := 15
 var tab: int
 var families: Array[String] = []
@@ -80,13 +80,13 @@ func reading_area() -> Rect2:
 	return side_read_rect()
 
 func paint() -> void:
-	Parts.page_bar(self,"图鉴",page_note())
+	Parts.page_bar(self,"Collection",page_note())
 	Parts.side_column(self)
 	tabs()
 	if tab == 4:
 		mark_kinds()
 	if entries.is_empty():
-		words(Rect2(40,400,1200,200),"还没碰见过。",50,PLUM,true,1)
+		words(Rect2(40,400,1200,200),"Not seen yet.",50,PLUM,true,1)
 	elif tab == 0:
 		catalog()
 	elif tab == 4:
@@ -97,11 +97,11 @@ func paint() -> void:
 		old_shelf(entries[page])
 	var total: int = page_count()
 	if total > 1:
-		var unit: String = "页" if tab in [0,4] else ("位" if tab == 1 else "个")
-		button("prev",L.cell(0,0,2),"前一"+unit,{},false,"已是第一"+unit if page == 0 else "",30)
-		button("more",L.cell(0,1,2),"后一"+unit,{},false,"已是最后一"+unit if page+1 >= total else "",30)
+		var unit: String = "page" if tab in [0,4] else ("neighbor" if tab == 1 else "shelf")
+		button("prev",L.cell(0,0,2),"Previous "+unit,{},false,"First "+unit if page == 0 else "",30)
+		button("more",L.cell(0,1,2),"Next "+unit,{},false,"Last "+unit if page+1 >= total else "",30)
 	return_id = "back"   # 图鉴的「回去」用墨底返回键（左箭头在底图上）
-	primary_button("back","回去",{})
+	primary_button("back","Back",{})
 	UI.put(self,"book-log")
 	Parts.paragraph(self,Rect2(1300,912,600,150),count_text(),24 if tab == 2 else 26,PLUM,10)
 
@@ -111,9 +111,9 @@ func page_count() -> int:
 	return ceili(entries.size()/float(PER_PAGE)) if tab == 0 else entries.size()
 
 func page_note() -> String:
-	var note: String = ["点一件物品，右边看它的说明","居民说过的话","以前几局留下的架子","","碰到过的木板和配件，停在图标上看说明"][tab]
+	var note: String = ["Pick an item for details.","What they said","Shelves from past runs","","Hover over a plank or part for details."][tab]
 	if page_count() > 1:
-		note += "　第 %d / %d %s" % [page+1,page_count(),"页" if tab in [0,4] else "个"]
+		note += "%d / %d %s" % [page+1,page_count(),"page" if tab in [0,4] else "shelf"]
 	return note
 
 func count_text() -> String:
@@ -121,21 +121,21 @@ func count_text() -> String:
 	for c: Dictionary in body.get("items",[]):
 		if c.get("seen",true):
 			seen += 1
-	var text: String = "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+	var text: String = "Items: %d. Neighbors: %d. Shelves saved: %d." % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
 	var won: int = 0
 	for c: Dictionary in body.get("items",[]):
 		if c.get("won",false):
 			won += 1
 	if won > 0:
-		text += "带着赢过第八晚的有 %d 件。" % won
+		text += "Won Night 8 with %d items." % won
 	var ends: Variant = body.get("endings")
 	if ends is Dictionary:
-		text += "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
+		text += "Endings: %d / %d." % [int(ends.get("seen",0)),int(ends.get("all",5))]
 		if tab == 2:
 			# 重玩 3：「以前的架子」这一页，没见过的结局各露一句（居民说漏的，不写条件）
-			text = "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
+			text = "Endings: %d / %d." % [int(ends.get("seen",0)),int(ends.get("all",5))]
 			for h: Variant in ends.get("hints",[]):
-				text += "\n%s：「%s」" % [str(h.who),str(h.text)]
+				text += "\n%s: \"%s\"" % [str(h.who),str(h.text)]
 	return text
 
 ## 分页：选中的那页绿底，其余墨色。
@@ -188,15 +188,15 @@ func catalog() -> void:
 		shown["hide_tier"] = true
 		shown["hide_cells"] = not seen
 		item(shown,Rect2(r.position.x+8,r.position.y+8,r.size.x-16,140),not seen,-1,true)
-		words(Rect2(r.position.x,r.position.y+160,r.size.x,44),c.name if seen else "？",27,INK,true,1)
+		words(Rect2(r.position.x,r.position.y+160,r.size.x,44),c.name if seen else "?",27,INK,true,1)
 		if seen and c.get("won",false):
 			# 重玩 4：带它赢过第八晚——右上角一小块绿底白字，只是个记号
 			var badge := Rect2(r.end.x-78,r.position.y+6,72,30)
 			draw_rect(badge,GREEN)
-			words(badge,"赢过",20,PAPER,true,1)
+			words(badge,"Won",20,PAPER,true,1)
 		if seen:
-			var kind := Rect2(r.position.x+4,r.position.y+204,r.size.x-8,38)
-			words(kind,fit_line(Copy.kind_text(c),24,kind.size.x),24,PLUM,true,1)
+			var kind := Rect2(r.position.x-6,r.position.y+204,r.size.x+12,38)
+			words(kind,Copy.kind_text(c),24,PLUM,true,1)
 		if seen:
 			target("entry%d" % i,r,{},"",c)
 	# 每排一条通栏搁板（物品图是浮在画布上的控件，搁板画在它们底下的那条线上）
@@ -215,7 +215,7 @@ func mark_kinds() -> void:
 		var r := Rect2(24+i*616,198,604,64)
 		if i == fam:
 			draw_rect(r,INK,false,4)
-		words(r,"%s　见过 %d / %d" % [["木板","配件"][i],known,list.size()],28,INK,i == fam,1)
+		words(r,"%s  Seen %d / %d" % [["Plank","Part"][i],known,list.size()],28,INK,i == fam,1)
 		target("family%d" % i,r)
 
 func mark_page() -> void:
@@ -227,7 +227,7 @@ func mark_page() -> void:
 		slab(icon.grow(4),PAPER)
 		if e.get("seen",false):
 			mark(group,e.id,icon)
-			tip(icon,["木板","配件"][fam]+" · "+str(e.name),str(e.get("text","")))
+			tip(icon,["Plank","Part"][fam]+" · "+str(e.name),str(e.get("text","")))
 		else:
 			draw_rect(icon.grow(-10),PAPER.lerp(INK,0.12))   # 没见过：只给底
 		words(Rect2(r.position.x,r.position.y+134,r.size.x,48),str(e.name),26,INK if e.get("seen",false) else PLUM,true,1)
@@ -243,8 +243,8 @@ func resident(p: Dictionary) -> void:
 		var text: String = str(raw.text) if raw is Dictionary else str(raw)
 		Parts.paragraph(self,Rect2(660,310+(i-start)*170,590,160),text,30,PLUM,4)
 	if total > 1:
-		button("earlier",Rect2(660,990,290,72),"前几句",{},false,"没有了" if quote_page == 0 else "",28)
-		button("later",Rect2(960,990,290,72),"后几句",{},false,"没有了" if quote_page+1 >= total else "",28)
+		button("earlier",Rect2(660,990,290,72),"Earlier",{},false,"No more" if quote_page == 0 else "",28)
+		button("later",Rect2(960,990,290,72),"Later",{},false,"No more" if quote_page+1 >= total else "",28)
 
 ## 以前的架子：那一局的名字、怎么结束的，下面整排物品；停在一件上，右边看说明。
 func old_shelf(p: Dictionary) -> void:

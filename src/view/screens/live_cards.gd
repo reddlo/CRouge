@@ -1,4 +1,5 @@
 extends RefCounted
+const Cut := preload("res://src/view/common/cut_theme.gd")
 ## 契约四 2.3。只认流程层给的本格实数与预览结果，同一视图中的同一动作只问一次。
 const Screen := preload("res://src/view/screens/screen.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
@@ -44,12 +45,12 @@ static func under(card: Dictionary, at: int, marks: Array) -> Dictionary:
 		if left >= (i+1)*3 or right < i*3:
 			continue
 		if label != "":
-			label += "、"
-		label += ["内侧","中间","外侧"][i]+" ×%d" % marks[i]
+			label += ", "
+		label += ["Inner","Middle","Outer"][i]+" ×%d" % marks[i]
 	var out: Dictionary = card.duplicate()
 	var rows: Array = card.get("lines",[]).duplicate()
 	for i: int in rows.size():
-		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["下方","下方那段"]:
+		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["下方","下方那段","below"]:
 			var line: Dictionary = rows[i].duplicate()
 			line.to = label
 			rows[i] = line
@@ -103,7 +104,7 @@ func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 	current_key = key
 	merging = action["do"] == "merge"
 	page = 0
-	error = "" if result.get("ok",true) else str(result.get("error","这次没换成"))
+	error = "" if result.get("ok",true) else str(result.get("error","Can't swap."))
 	shown = result.get("cards",[]).duplicate()
 	if error != "" or result.is_empty():
 		return
@@ -143,21 +144,21 @@ func bought_at(owner: Dictionary) -> int:
 
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
-	var next: String = {"merge":"合成升级","nest":"放进去","bag":"收进背包","take_out":"取出来","sell":"卖给店主",
-		"swap_part":"装上"+str({"mouth":"触发配件","bottom":"效果配件","lining":"加成配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
+	var next: String = {"merge":"Merge","nest":"Put inside","bag":"To bag","take_out":"Take out","sell":"Sell",
+		"swap_part":"Fit"+str({"mouth":"Trigger part","bottom":"Effect part","lining":"Boost part"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
-		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背包"
+		next = "Merge in slot %d" % int(owner.cell) if int(owner.cell) > 0 else "Merge in bag"
 	elif action["do"] == "move":
-		next = "挂到第 %d 格" % int(action.cell)
+		next = "Slot %d" % int(action.cell)
 	elif action["do"] == "buy":
-		next = "买下"
+		next = "Buy"
 		var at: int = bought_at(owner)
 		if at > 0:
-			next = "先挂第 %d 格" % at if target >= 0 and target != at else "买下 · 第 %d 格" % at
+			next = "Start in slot %d" % at if target >= 0 and target != at else "Buy · Slot %d" % at
 	if after != money or action["do"] in ["buy","sell"]:
-		name += "  ·  %d 金币" % money
+		name += "·  "+Cut.coin_text(money)
 		if error == "":
-			next += "  ·  剩 %d 金币" % after
+			next += "·  "+Cut.coin_text(after)+" left"
 	return [name,next]
 
 func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> String:
@@ -166,17 +167,17 @@ func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> S
 	if verb in ["buy","move"]:
 		pair[0] = card
 		if verb == "buy" and bought_at(card) == 0:
-			return "买进背包，今晚不上架。"
+			return "Goes in the bag for tonight."
 		if entry.get("id","") != card.get("id") or entry.get("after") == null:
-			return "架上的效果不变。"
+			return "Shelf stays the same."
 	if verb == "bag":
-		return "放在背包里，今晚不上架。"
+		return "In the bag tonight."
 	if verb == "sell":
-		return "交给店主，今晚不上架。"
+		return "Sold. Off the shelf tonight."
 	if unchanged() and int(card.get("cell",0)) == 0:
-		return "收在背包里，挂上才生效。"
+		return "In the bag. Put it on the shelf to use it."
 	if shown.is_empty() or unchanged():
-		return "架上的效果不变。"
+		return "Shelf stays the same."
 	return ""
 
 func turn(step: int) -> void:
@@ -244,17 +245,17 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 	s.slab(Rect2(x,y,753,444),s.INK,-4)
 	s.slab(Rect2(x+11,y+12,731,415),s.PAPER,-5)
 	s.slab(Rect2(x+13,y+11,188,117),bg,-6)
-	s.words(Rect2(x+24,y+11,163,115),"之后" if later else "现在",38,s.PAPER,true,1)
+	s.words(Rect2(x+24,y+11,163,115),"After" if later else "Now",38,s.PAPER,true,1)
 	if why != "":
 		# 第六轮试玩二 4：写做不到的具体原因（「安装要 3 金币，你有 2」），不只写「做不到」
-		s.words(Rect2(x+48,y+140,650,70),"做不到",38,s.PLUM,true,1)
+		s.words(Rect2(x+48,y+140,650,70),"Can't do that.",38,s.PLUM,true,1)
 		s.words(Rect2(x+48,y+214,650,150),why,30,s.INK,false,1,3)
 		return
 	if later and unchanged() and int(data.get("cell",0)) == 0:
-		s.words(Rect2(x+48,y+152,650,161),"在背包里，挂上才生效。",33,s.PLUM,false,1)
+		s.words(Rect2(x+48,y+152,650,161),"Put it on the shelf to use it.",33,s.PLUM,false,1)
 		return
 	if data.is_empty():
-		s.words(Rect2(x+48,y+152,650,161),"已取下" if later else "还没挂上",41,s.PLUM,true,1)
+		s.words(Rect2(x+48,y+152,650,161),"Removed" if later else "Off the shelf",41,s.PLUM,true,1)
 		return
 	if data.has("uid"):
 		s.item(data,Rect2(x+207,y+19,122,114))

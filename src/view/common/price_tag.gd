@@ -24,4 +24,4 @@ func _draw() -> void:
 	var h := size.y
 	Cut.poly(self, [0,h*0.46, 17,3, w,0, w-3,h-2, 19,h], Cut.FOE if sold else Cut.INK)
 	Cut.poly(self, [9,h*0.5, 15,h*0.38, 21,h*0.5, 15,h*0.61], Cut.PAPER)
-	Cut.text(self, "卖了" if sold else "%d 金币" % price, Rect2(22,0,w-27,h), Cut.px(29), Cut.PAPER, true)
+	Cut.text(self, "Sold" if sold else Cut.coin_text(price), Rect2(22,0,w-27,h), Cut.px(29), Cut.PAPER, true)

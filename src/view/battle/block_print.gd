@@ -288,8 +288,8 @@ static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Re
 		var row := rows[i]
 		var rect: Rect2 = row.rect
 		row.best = i==0 and rows.size()>1 and row.weight>rows[1].weight
-		var prefix := "最重 " if row.best else ""
-		row.text = prefix+("气泡 " if row.key[4]=="气" else "")+str(row.weight)
+		var prefix := "Heaviest " if row.best else ""
+		row.text = prefix+("Bubble " if row.key[4]=="气" else "")+str(row.weight)
 		var top := f.board(Vector2(rect.get_center().x,rect.position.y))
 		row.at = f.board(rect.get_center()) if row.key[4]=="气" else top
 		var font := Cut.px(27)

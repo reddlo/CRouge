@@ -28,7 +28,7 @@ def batch(folder, pages, index):
         project = OUT / (OUT / "preview.txt").read_text(encoding="utf8").strip()
     args = [ENGINE, "--disable-vsync", "--fixed-fps", "60", "--audio-driver", "Dummy",
             "--borderless", "--resolution", "480x270", "--log-file", log, "--quit-after", "800",
-            "-s", "res://tests/view/screens/smoke.gd", "--", "@" + str(folder), *pages]
+            "-s", "res://tests/view/screens/smoke.gd", "--", "@" + str(folder), *pages, "--data", (folder/"saves").as_posix()]
     if main:
         args = args[:args.index("-s")] + ["-s", "res://tests/view/screens/main_flow.gd", "--", "--proof",
                                            folder.as_posix(), "--data", (folder / "saves").as_posix(), "--windowed"]

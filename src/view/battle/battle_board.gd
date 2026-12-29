@@ -131,7 +131,7 @@ static func plank_tip(c: Control, f: Frame, playing: bool) -> void:
 	if tex:
 		c.draw_texture_rect(tex, icon, false)
 	var text_x := icon.end.x + 18
-	Cut.text(c, "%s的%s木板 · %s" % [Cut.who(int(plank.side)), Frame.SEGMENTS[int(plank.get("seg",0))], plank.name],
+	Cut.text(c, "%s · %s plank · %s" % [Cut.who(int(plank.side)), Frame.SEGMENTS[int(plank.get("seg",0))], plank.name],
 		Rect2(Vector2(text_x, r.position.y + 12), Vector2(r.end.x - text_x - 16, 44)), Cut.px(32), Cut.INK, true, HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.text(c, str(plank.text), Rect2(Vector2(text_x, r.position.y + 58), Vector2(r.end.x - text_x - 16, r.size.y - 66)),
 		Cut.px(26), Cut.INK, false, HORIZONTAL_ALIGNMENT_LEFT)
@@ -263,7 +263,7 @@ static func focus_pair(c: Control, f: Frame) -> void:
 		if ref!=f.hover:
 			var label := Rect2(rect.get_center().x-48,rect.position.y-34,96,33)
 			Cut.slab(c,label,dye)
-			Cut.text(c,"正对面",label,24,Cut.PAPER,true)
+			Cut.text(c,"Across",label,24,Cut.PAPER,true)
 
 static func _rain(c: Control, p: Vector2, tick: float, count: int, rate: int, power: float) -> void:
 	var h := clampf(p.y-Frame.RACK-22, 12, 60)
@@ -312,7 +312,7 @@ static func _nail_meter(c: Control, f: Frame) -> void:
 	var n: Dictionary = f.game.nail_info() if f.game.has_method("nail_info") else {}
 	if n.is_empty() or f.kind == "崩":   # 崩钉那一下由大字「还剩 N 根」说，读数让开
 		return
-	var line := "还差 %d 重" % int(n.more)
+	var line := "Need %d more" % int(n.more)
 	var size := Cut.px(26)
 	var w := Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+36
 	var at := Vector2(f.center.x,f.center.y+208)   # 让到板下气泡的下面
