@@ -1,0 +1,82 @@
+{
+  "egg": [
+    "gundan:2:4",
+    "tiegongji:3:4",
+    2
+  ],
+  "near": [
+    "qianzhui:3:2",
+    "",
+    3
+  ],
+  "far": [
+    "qianzhui:3:7",
+    "",
+    3
+  ],
+  "niwanzi": [
+    "niwanzi:3:4",
+    "",
+    4
+  ],
+  "yiluowan": [
+    "yiluowan:3:4",
+    "",
+    4
+  ],
+  "ruanshizi": [
+    "ruanshizi:3:4",
+    "",
+    4
+  ],
+  "tiegongji": [
+    "tiegongji:3:4",
+    "",
+    4
+  ],
+  "danzhu": [
+    "danzhu:3:4",
+    "",
+    4
+  ],
+  "leishi": [
+    "leishi:3:4",
+    "",
+    4
+  ],
+  "bubble": [
+    "chuihuotong:3:4",
+    "",
+    4
+  ],
+  "musheng": [
+    "musheng:3:4",
+    "",
+    4
+  ],
+  "roll": [
+    "danzhu:2 danzhu:2 niwanzi:2 gundan:2 danzhu:1 menzhou:1 gundan:2 gundan:2",
+    "danzhu:1 gundan gundan menzhou niwanzi danzhu danzhu gundan",
+    7
+  ],
+  "stack": [
+    "leishi:2 qiaomenzhuan:2 leishi:2 leishi:2 qiaomenzhuan:2 menkan:2 leishi:2 leishi:2 leishi:2",
+    "menkan:1 leishi:1 qiaomenzhuan:2 nidianzi leishi:2 menkan:2 qiaomenzhuan:1 leishi:2 menkan:2",
+    7
+  ],
+  "float": [
+    "qianzhui:1 menkan:1 chuiniupi:3 chuihuotong:3 louqiqiu chuihuotong:3 leishi:3 qianzhui:3",
+    "menkan leishi qianzhui:1 menkan:1 menkan:1 gundan:1",
+    5
+  ],
+  "rush": [
+    "bantongshui:3 shuipiao:3 danzhu:2 menzhou:3 bantongshui:3 leishi:3 shuipiao:3 menzhou:3 danzhu:3",
+    "menkan:1 gundan:2 danzhu:2 niwanzi:1 qiaomenzhuan:2 ruanshizi:1 leishi:2 gundan:2",
+    7
+  ],
+  "jar": [
+    "leishi:3 menkan:3 leishi:3 tuoyouping:3 qianzhui:3 gundan:3 leishi:3 yiluowan:3 qianzhui:3",
+    2,
+    8
+  ]
+}
