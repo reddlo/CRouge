@@ -20,6 +20,10 @@ static func level_name(tier: int) -> String:
 static func star_line(tier_label: String, text: String) -> String:
 	if RegEx.create_from_string("^\\s*\\d+\\s*级时").search(text) != null:
 		return text
+	# 「2 级解锁：改成：放……」两个冒号连着（第八轮试玩）：换成「2 级解锁，改成：放……」
+	for head: String in ["改成：","还会：","不再：","多一条：","减到：","加强到："]:
+		if text.begins_with(head):
+			return "%s解锁，%s" % [tier_label,text]
 	return "%s解锁：%s" % [tier_label,text]
 
 ## 第六轮试玩一 8：「（58% 效果）」看不懂。里面装着的那件写成「里面那件每次按 58% 的力道跟着触发：……」，

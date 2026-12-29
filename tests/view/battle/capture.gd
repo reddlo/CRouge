@@ -822,7 +822,7 @@ func _outcome() -> void:
 	await _take("win")
 	view.show_outcome({"winner":1,"gain":{},"high":2})
 	await _take("lose")
-	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true})
+	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true,"tip":"还剩 1 根钉子：要比对方重 1150 才崩下一根。\n你最多比对方重 918（第 22 秒）。"})
 	await _take("lose-last")
 	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","tip":"可以试试：把三明治挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。"})
 	await _take("lose-tip-move")

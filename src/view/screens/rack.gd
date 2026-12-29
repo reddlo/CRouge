@@ -53,7 +53,7 @@ func paint() -> void:
 func water_need(has_row: bool) -> void:
 	var need: String = str(body.get("need_text",""))   # 骨架 cf9f3707 起给
 	if int(top.day) == 8:
-		need = eighth_need()+" 才能装水"
+		need = "钉子全崩光，桶才能装水。\n到第 %d 秒没崩光，就算输。" % int(body.get("nail_secs",34))
 	if need == "":
 		return
 	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y
@@ -78,16 +78,15 @@ func handover_row() -> Array:
 		row.append(["quests","委托  %d" % quests.size(),{}])
 	return row
 
-## 第八晚要先把钉子崩光，再比重量（审查四 5）：「先把 4 颗钉子崩开，再重出 1150」。
+## 第八晚的钉子（第八轮试玩：「先崩开再重出」读不懂）：「比它重 288 崩一根钉子，重 1150 全崩光」。
 func eighth_need() -> String:
 	var n: int = int(body.get("need_diff",0))
 	var nails: int = int(body.get("nails",0))
-	var head: String = "先把 %d 颗钉子崩开" % nails if nails > 0 else "先把钉子崩开"
-	if n > 0:
-		return "%s，再重出 %d" % [head,n]
-	return head
+	if n <= 0 or nails <= 0:
+		return "先把钉子全崩光"
+	return "比它重 %d 崩一根钉子，重 %d 全崩光" % [int(body.get("nail_step",ceili(n/4.0))),int(body.get("nail_all",ceili(n*nails/4.0)))]
 
-## 第八晚的左上：名字带身份，下面一条橙底大字「先把 4 颗钉子崩开，再重出 N」，再下面一行它的招。
+## 第八晚的左上：名字带身份，下面一条橙底大字（eighth_need），再下面一行它的招。
 func eighth_notice(foe: Dictionary) -> void:
 	name_with_role(Rect2(300,96,960,70),str(foe.name),42,INK)
 	var strip := Rect2(300,164,960,70)

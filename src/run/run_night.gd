@@ -95,6 +95,10 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 	# 输了给一句「可以试试：……」（第七轮试玩）；第八晚输了这一局就完了，不给
 	if int(res.get("winner", 0)) == 1 and not (night and int(s["day"]) >= int(RunEconomy.e("days"))):
 		sum["tip"] = RunLossTip.tip(s, me, fs, opts, res)
+	elif int(res.get("winner", 0)) == 1:
+		var why := RunLossTip.nails(opts, res)   # 第八晚输在钉子上：说清差多少（第八轮试玩）
+		if why != "":
+			sum["tip"] = why
 	s["phase"] = "battle"
 	s["now"] = {"kind": "night" if night else "wild", "me": me, "foe": fs, "opts": opts, "foe_name": foe["name"],
 		"foe_kind": foe.get("kind", ""), "sum": sum}

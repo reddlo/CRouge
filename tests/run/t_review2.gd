@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "e_ending_cause", "l_loss_tip", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "e_ending_cause", "l_loss_tip", "l_nail_tip", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -699,10 +699,39 @@ func e_ending_cause() -> void:
 	ok(not bool(RunView.top(s).get("last_night", false)), "顶栏 第七天还不是最后一晚")
 
 
+## 第八晚输在钉子上：说还剩几根、要重多少、最多重过多少（第八轮试玩：总重比对方大却判输，不知道差多少）。
+## 用第一晚的两副架子真打一场带钉子的：弱对弱崩不光，三档门槛各打一次，数和引擎自己记的对得上。
+func l_nail_tip() -> void:
+	var bad: Array = []
+	var seen := 0
+	for line in [60, 200, 1150]:
+		for flip in [false, true]:
+			var s := RunFlow.new_run(3300, "plain", 0, {"runs": 2})
+			var me := RunFoes.my_side(s)
+			var foe := RunFoes.foe_side(s, s["tonight"])
+			var opts := {"line": line, "nails": 4, "log": true}
+			var res := RunBattle.run(foe if flip else me, me if flip else foe, opts)
+			var tip := RunLossTip.nails(opts, res)
+			if str(res["reason"]) != "钉子没崩完":
+				if tip != "":
+					bad.append("不是输在钉子上也写了：%s" % tip)
+				continue
+			seen += 1
+			var popped: int = res["log"].filter(func(e): return str(e["k"]) == "崩").size()
+			var need := ceili(line * (popped + 1) / 4.0)
+			if not tip.begins_with("还剩 %d 根钉子：要比对方重 %d 才崩下一根。\n" % [4 - popped, need]):
+				bad.append("数不对：%s" % tip)
+			var m := RegEx.create_from_string("最多比对方重 (\\d+)").search(tip)
+			if m != null and int(m.get_string(1)) >= need:
+				bad.append("最多重过的已经够崩了：%s" % tip)
+	ok(seen >= 2 and bad.is_empty(), "第八晚输在钉子上说清差多少（%d 场）%s" % [seen, str(bad.slice(0, 3))])
+
+
 ## 输了失败框多一句「可以试试：……」（第七轮试玩）：输了才有、第八晚输了没有、赢了没有；
 ## 挪到外侧那条照做再打同一场，我方确实更重。
 func l_loss_tip() -> void:
 	var lost := 0
+	var nailed := 0
 	var bad: Array = []
 	for seed in 8:
 		var s := RunFlow.new_run(3100 + seed, "plain", 0, {"runs": 1})
@@ -721,9 +750,15 @@ func l_loss_tip() -> void:
 					lost += 1
 					if not tip.begins_with("可以试试："):
 						bad.append("输了没给：%s" % tip)
+				elif last and str(sum.get("reason", "")) == "钉子没崩完" and int(sum["winner"]) == 1:
+					nailed += 1
+					if not tip.begins_with("还剩 ") or not "才崩下一根" in tip:
+						bad.append("第八晚输在钉子上没说差多少：%s" % tip)
 				elif tip != "":
 					bad.append("不该给：第 %d 天 %s 胜负 %d" % [int(s["day"]), now["kind"], int(sum["winner"])])
-				if tip != "" and lost <= 6:
+				if tip.contains("{") or tip.contains("%"):
+					bad.append("露出原始数据：%s" % tip)
+				if tip != "" and lost <= 6 and not last:
 					var res := RunBattle.run(now["me"], now["foe"], now["opts"])
 					var p := RunLossTip.plan(s, now["me"], now["foe"], now["opts"], res)
 					if str(p.get("kind", "")) == "move":

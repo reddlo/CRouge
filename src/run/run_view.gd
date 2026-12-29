@@ -326,8 +326,11 @@ static func _rack(s: Dictionary) -> Dictionary:
 static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	var need := need_diff(s)
-	return {"foe": foe_card(s), "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
-		"deliver": RunNight.deliver_list(s), "need_diff": need, "nails": int(RunFoes.opts(s, true).get("nails", 0)),
+	var div := maxi(1, int(RunData.rules().get("nail_div", 4)))
+	var nails := int(RunFoes.opts(s, true).get("nails", 0))
+	return {"foe": foe_card(s), "nail_step": ceili(float(need) / div), "nail_all": ceili(float(need * nails) / div),
+		"nail_secs": int(RunData.rules().get("nail_deadline", 340)) / 10, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
+		"deliver": RunNight.deliver_list(s), "need_diff": need, "nails": nails,
 		"need_text": "今晚要比对方重 %d 才能装水。水位越涨，这个数越小" % need}
 
 
