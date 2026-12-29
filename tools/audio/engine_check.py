@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import time
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,6 +24,7 @@ CHECKS = [
     ("res://tools/audio/test.gd", r"声音 \d+ 项断言，0 错误"),
     ("res://tools/audio/review_test.gd", r"声音审查回归 \d+ 项，0 错误"),
     ("res://tools/audio/pause_test.gd", r"暂停试听 \d+ 项，0 错误"),
+    ("res://tools/audio/day_probe.gd", r"白天总线实测通过"),
     ("res://tools/audio/probe.gd", r"总线实测通过"),
     ("res://tools/audio/step_probe.gd", r"音乐保持 true"),
     ("res://tests/deep/audio_deep.gd", r"声音深查 \d+ 条，失败 0 条"),
@@ -35,10 +37,12 @@ TIMEOUT = 120
 def run(godot: str, script: str, marker: str) -> tuple[str, bool, str, float]:
     started = time.monotonic()
     flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-    cmd = [godot, "--headless", "--path", str(ROOT), "--script", script]
+    cmd = [godot, "--headless", "--audio-driver", "Dummy", "--path", str(ROOT), "--script", script]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", errors="replace",
-                           timeout=TIMEOUT, creationflags=flags)
+        with tempfile.TemporaryDirectory(prefix="heavy-audio-") as home:
+            env = dict(os.environ, APPDATA=home, LOCALAPPDATA=home, XDG_DATA_HOME=home)
+            r = subprocess.run([*cmd, "--", "--data", home], capture_output=True, text=True,
+                               encoding="utf8", errors="replace", env=env, timeout=TIMEOUT, creationflags=flags)
     except subprocess.TimeoutExpired:
         return script, False, f"超时 {TIMEOUT} 秒", time.monotonic() - started
     except OSError as exc:
@@ -65,7 +69,7 @@ def main() -> int:
         print(f"找不到 Godot：{a.godot}", file=sys.stderr)
         return 1
     started = time.monotonic()
-    with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
+    with ThreadPoolExecutor(max_workers=min(4, max(1, a.jobs))) as pool:
         results = list(pool.map(lambda c: run(a.godot, *c), CHECKS))
     failed = 0
     for script, ok, detail, secs in results:

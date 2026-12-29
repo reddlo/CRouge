@@ -7,9 +7,10 @@ import subprocess
 
 import numpy as np
 
-from foley import RATE
+from foley import RATE, edges
 from render import AUDIO, CODE, print_text, write_ogg
-from score import TRACKS, Track, compose
+from score import TRACKS, Track, compose, pedal
+from space import breath, rms, shoreline
 
 MUSIC = AUDIO / "music"
 TARGET = -19.1
@@ -33,10 +34,31 @@ def meter(source: Path | np.ndarray) -> tuple[float, float]:
     return float(integrated[1]), float(peak[1])
 
 
+def blend_stems(stems, w=(1., .56, .50)):
+    """和 src/audio/music.gd 中的三个等功率推子、响度补偿一致。"""
+    weights = np.asarray(w, dtype="float32") / np.float32(np.linalg.norm(w))
+    trim_db = 1.1 * w[1] / .56 + .2 * w[2] / .50
+    weights *= 10 ** (trim_db / 20)
+    return sum(g * stem for g, stem in zip(weights, stems))
+
+
 def master(track: Track) -> None:
     x = compose(track)
     lufs, _ = meter(x)
     x *= 10 ** ((TARGET - lufs) / 20)
+    backing = breath(track.key, pedal(track), track.bar_sec)
+    if track.key == "ending":
+        edges(backing, .025, .055)
+    x += backing * (10**(-33/20) / rms(backing))
+    del backing
+    if track.key != "ending":
+        # Vorbis encodes the last and first packets separately. A short,
+        # non-silent bridge gives both analysis windows the same boundary.
+        n = round(.003 * RATE)
+        bridge = np.cos(np.linspace(0., np.pi/2, n))[:,None]**2
+        middle = .5*(x[0]+x[-1])
+        for edge in (x[:n], x[:-n-1:-1]):
+            edge += (middle-edge)*bridge
     # 只给最高的打击瞬态留软肩，保留弱音和开头的木头气口。
     knee = .51
     mask = np.abs(x) > knee
@@ -81,6 +103,13 @@ def write_metadata() -> None:
     print_text(CODE / "music_bank.gd", rows)
 
 
+def render_shore() -> None:
+    path = AUDIO/"ambient"/"shore.ogg"
+    path.parent.mkdir(exist_ok=True)
+    wave = shoreline()
+    write_ogg(path, wave * (10**(-24/20)/rms(wave)))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("keys", nargs="*", help="默认全部。可选 title day dusk battle-1 battle-2 battle-3 seal ending")
@@ -91,6 +120,8 @@ def main() -> None:
     MUSIC.mkdir(parents=True, exist_ok=True)
     for key in args.keys or tracks.keys():
         master(tracks[key])
+    if not args.keys:
+        render_shore()
     write_metadata()
 
 

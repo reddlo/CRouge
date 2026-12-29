@@ -112,6 +112,8 @@ func on_view(view: Dictionary, page: Control) -> void:
 		_settings_page = null
 	if phase == "settings" and is_instance_valid(page) and "adjusting" in page and "preview_value" in page:
 		_settings_page = page
+	if _battle == null and audio.has_method("set_shore_paused"):
+		audio.call("set_shore_paused", phase in OVER)
 	if phase in OVER:
 		if _battle != null:
 			_was_playing = false
