@@ -43,17 +43,17 @@
       "day": 7,
       "rule": true,
       "name": "Nails tomorrow",
-      "text": "Tomorrow, Jar's seesaw is nailed down. Get heavier and the nails pop out one by one, faster the heavier you are. Your buckets can only fill once they're all out.",
+      "text": "Tomorrow the seesaw is nailed down. More weight pops nails faster. Fill once they're all out.",
       "pic": "A board with nails in it, and one is popping out",
-      "try": "Put your heaviest items in the outer zone. If any nail is left after 34s, you lose."
+      "try": "Any left at 34s? You lose."
     },
     "help": {
       "day": 2,
       "rule": true,
       "name": "Helping neighbors",
-      "text": "When you help a neighbor, its shop is 1 coin cheaper until tomorrow night. On Night 3, the one you helped the most picks a new kind of item for the shops.",
+      "text": "A neighbor you help takes 1 coin off till tomorrow night. The one you help most picks new items on Night 3.",
       "pic": "Neighbors with marks next to them, and the one with the most is lit up",
-      "try": "When you meet a neighbor with a shop today, help it out. Then go look at its prices."
+      "try": "Help one today."
     }
   }
 }
