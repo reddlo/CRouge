@@ -1,6 +1,6 @@
 {
   "id": "ending_flat_last",
-  "title": "赢了：差一粒",
+  "title": "Win: One Bean Off",
   "kind": "ending",
   "group": "ending",
   "tags": [],
@@ -30,17 +30,17 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "你赢了，又去提那只盖子。一层一层提了六回，这回底下再没有匣子了。",
-    "板上只剩一粒豆子，圆的，不大。豆子那座塔尖上缺的，就是这么大一粒。板歪了。"
+    "You won, and you lift that lid again. You lift six layers, one after another, and this time there is no box under the last one.",
+    "Only one bean is left on the plank. It's round and not very big. It's just the size of the gap at the top of the Beans' pile. The plank tips."
   ],
   "last": {
     "who": "垫子",
-    "text": "差一粒。那头重。"
+    "text": "It's off by one bean. That side is heavier."
   },
   "keeps": {
     "meta": [
-      "豆子从此四十一个，票数加起来是四十一",
-      "大口袋坐到最低处，说就坐一会儿，牌子还是那块"
+      "From now on the Beans are 41, and their votes add up to 41",
+      "Sack sits down at the Bottom \"just for a bit\", under the same old sign"
     ]
   },
   "note": "六种弯法都走过结局五以后的那一回。"

@@ -1,6 +1,6 @@
 {
   "id": "shuikou_deliver",
-  "title": "水口收货",
+  "title": "At the Waterside",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -22,21 +22,21 @@
     ]
   },
   "weight": 10,
-  "stage": "你带着封口坛那包东西到了水口。大口袋坐在门口，口撑得合不上。",
+  "stage": "You bring Jar's bag to the Waterside. Sack sits at its door with its mouth too full to close.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "封口坛家托你送的？给我的？愁死了，又多一样。你放那儿。别放那儿。"
+      "text": "From Jar? For me? Oh no, one more thing. It's awful. Put it there. No, not there."
     },
     {
       "who": "撑着",
-      "text": "我家挡板松了好些晚，正好钉一钉。也怪，它家怎么知道我挡板松了。"
+      "text": "My wall has been loose for many nights, so nails are just right. Funny, how did Jar know it was loose?"
     }
   ],
   "choices": [
     {
-      "text": "把这包长钉交给大口袋",
+      "text": "Give Sack the Bag of Long Nails",
       "need": [
         {
           "has": {
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "四根，一排，正好。今晚就钉。又多一样，愁死了。"
+        "text": "Four in a row, just right. I'll nail it up tonight. One more thing to own. It's awful."
       },
       "later": [
         {
@@ -62,23 +62,23 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "挡板钉上了，四根一排，钉得死平。愁死了，坐着都不晃了。"
+            "text": "The wall is nailed up, four in a row, and flat as can be. It's awful. I don't even rock when I sit."
           }
         }
       ]
     },
     {
-      "text": "先不给，明天再送",
+      "text": "Keep it and come back tomorrow",
       "need": [],
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "不急不急。反正我这口也合不上，多等一晚，多漏一晚。"
+        "text": "No rush. My mouth won't close anyway, so what's one more night of leaking?"
       },
       "later": []
     },
     {
-      "text": "先拿去给垫子看",
+      "text": "Show it to Mat first",
       "need": [],
       "now": [
         {
@@ -93,7 +93,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "四根长钉，一排。我背上也有四个孔，一排。那是磨的。"
+        "text": "Four long nails in a row. My back has four holes in a row too. Those are just worn spots."
       },
       "later": [
         {
@@ -117,7 +117,7 @@
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "有包东西被拆过。拆的事，本户不提。今天有事，面谈。"
+            "text": "Somebody opened a bag of mine. I won't talk about that. Today we need to talk."
           },
           "until": "once"
         },
@@ -125,7 +125,7 @@
           "after": "night8",
           "say": {
             "who": "垫子",
-            "text": "你给我看过那四根。今晚板上崩的要是那个间隔，我认得。"
+            "text": "You showed me those four nails. If four pop out tonight, that far apart, I'll know them."
           },
           "until": "once"
         }
@@ -147,15 +147,15 @@
       "last": [
         0
       ],
-      "stage": "你又把封口坛托的一包东西送到了水口。大口袋家门边上那圈钉帽，又松了。",
+      "stage": "You bring another bag from Jar to the Waterside. The nail heads by Sack's door are loose again.",
       "lines": [
         {
           "who": "撑着",
-          "text": "又是给我的？上回那四根钉上了，又松了。"
+          "text": "For me again? I nailed up the last four, and they came loose."
         },
         {
           "who": "撑着",
-          "text": "你放这儿。别放那儿。"
+          "text": "Put it here. No, not there."
         }
       ]
     },
@@ -164,15 +164,15 @@
         1,
         2
       ],
-      "stage": "你把封口坛托的那包东西带到了水口。大口袋家门边还缺着一块。",
+      "stage": "You bring Jar's bag to the Waterside. There's still a gap by Sack's door.",
       "lines": [
         {
           "who": "撑着",
-          "text": "上回那包你没给我，我等了一晚。"
+          "text": "You didn't give me the last bag. I waited all night."
         },
         {
           "who": "撑着",
-          "text": "我家挡板松了好些晚，正好拿它钉一钉。"
+          "text": "My wall has been loose for many nights, so these will fix it."
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "id": "tutorial_menkan_plain",
-  "title": "顺路送半块",
+  "title": "Half a Wall",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -32,25 +32,25 @@
     }
   },
   "weight": 20,
-  "stage": "晒场上那根晾衣的竹竿解下一个旧布包，想托你顺路送样东西。",
+  "stage": "Pole, the clothes pole in the Yard, wants you to drop something off.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "我这是临时的，晒两天就下去，行李都没打开。就拿出来这半截挡板，我老房子门口的。"
+      "text": "I'm not staying, two more days, tops. I only unpacked this half wall from my old door."
     },
     {
       "who": "晒两天",
-      "text": "我们那边家家门口都有挡板，圆球滚到这儿，一挡就停。"
+      "text": "Back home every door has a Wall. A ball rolls up to it and just stops."
     },
     {
       "who": "晒两天",
-      "text": "顺路帮我放回最低处那家门口。不用说是谁放的。四天，不急。"
+      "text": "Could you leave it at the lowest house on your way? Don't say who sent it."
     }
   ],
   "choices": [
     {
-      "text": "收下，放进一件空物品",
+      "text": "Put it inside an empty item",
       "need": [
         {
           "belly_empty": 1
@@ -69,17 +69,17 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "装着它，那件物品底下的圆球就滚不出去。我们那边家家都这样。"
+        "text": "With that inside, balls under that item can't roll away. Every house had one back home."
       },
       "later": []
     },
     {
-      "text": "掂一掂那半块木头",
+      "text": "Feel how heavy the wood is",
       "need": [],
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "重吧？我们那边的东西都重。在这儿晒了两千多个晚上，还是重。"
+        "text": "Heavy, right? Everything is heavy back home. Over 2000 nights here, and it's still heavy."
       },
       "later": [
         {
@@ -87,13 +87,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "昨天你掂过那半截挡板。还送不送？不送，我就再拴两天。"
+            "text": "You held that half wall yesterday. So will you take it? If not, I'll hang on to it two more days."
           }
         }
       ]
     },
     {
-      "text": "接过布，不接木头",
+      "text": "Take the cloth, not the wood",
       "need": [],
       "now": [
         {
@@ -107,7 +107,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "布你拿着。木头……我再拴两天。"
+        "text": "You can keep the cloth. The wood... I'll hold on to it for two more days."
       },
       "later": []
     }
