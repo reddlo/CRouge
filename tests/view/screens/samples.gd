@@ -41,15 +41,19 @@ static func tutorial(id: String) -> Dictionary:
 	for step: Dictionary in steps:
 		if step.id != id:
 			continue
-		var base: String = {"g09":"shop-long","g10":"shop-long","g13":"night-long",
-			"g14":"lay","g15":"lay","g16":"nest","g18":"dao"}.get(id,step.phase)
+		# 23-tutorial：phase 是一串页名，取头一个当样例的底；外壳（src/shell/guide.gd）会并进提示的 uid、格号这里照样补上
+		var base: String = {"g09":"shop-long","g14":"lay","g16":"nest","g18":"dao"}.get(id,str(step.phase[0]))
 		var view: Dictionary = data(base)
-		view.guide = step
+		view.guide = step.duplicate(true)
 		if id == "g03":
 			var gate: Dictionary = data("night-first").shelf.items[1]
 			gate.uid = 5
 			gate.cell = 0
 			view.bag.items = [gate]
+			view.guide.uid = 5
+		elif id == "g00":
+			view.guide.cell = int(view.shelf.cells)
+			view.guide.text = str(view.guide.text).replace("{n}",str(int(view.shelf.cells)))
 		return view
 	push_error("%s 缺少 %s" % [path,id])
 	return {}

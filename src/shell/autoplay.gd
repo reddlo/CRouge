@@ -153,7 +153,8 @@ func _signature(v: Dictionary) -> String:
 
 func __signature_raw(v: Dictionary) -> String:
 	var top: Dictionary = v.get("top", {})
-	return "%s/d%s/s%s/%d" % [v.get("phase", ""), top.get("day", 0), top.get("step", 0), hash(v.get("body", {}))]
+	var hint: String = str(v.get("guide", {}).get("id", "")) if v.get("guide") is Dictionary else ""   # 同一页换了一条提示也算换了画面（截图、防卡死都认）
+	return "%s/d%s/s%s/%d%s" % [v.get("phase", ""), top.get("day", 0), top.get("step", 0), hash(v.get("body", {})), "/" + hint if hint != "" else ""]
 
 
 func _record(v: Dictionary) -> void:
@@ -173,6 +174,8 @@ func _record(v: Dictionary) -> void:
 		var _c := FrameCost.begin()
 		var top: Dictionary = v.get("top", {})
 		var name := "%03d-d%s-s%s-%s" % [screens, top.get("day", 0), top.get("step", 0), v.get("phase", "")]
+		if v.get("guide") is Dictionary and str(v["guide"].get("id", "")) != "":
+			name += "-" + str(v["guide"]["id"])   # 这一屏亮着哪条提示，写进文件名
 		get_viewport().get_texture().get_image().save_png(shots.path_join(name + ".png"))
 		FrameCost.add("截图", _c)
 

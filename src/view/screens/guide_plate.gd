@@ -35,10 +35,10 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String, is_n
 		if center.x >= 1300:
 			pos = Vector2(560,690)   # 16：右下是说明栏的按钮，引导条让到左边
 	elif id.begins_with("path"):
-		# 去处卡从上到下占满场景区，牌子放哪儿都会压着它：放到右边说明栏，箭头朝左指那张卡
+		# 去处卡从上到下占满场景区，牌子放上面下面都会压着它：放在它旁边（别的卡的图上），箭头紧挨着指它
 		side = true
-		pointing_left = true
-		pos = Vector2(1222,center.y-44)
+		pointing_left = r.end.x+34+686 <= 1901 and (center.x < 640 or r.position.x-34-686 < 19)
+		pos = Vector2(r.end.x+34 if pointing_left else r.position.x-34-686,112)
 	elif id.begins_with("good"):
 		# 货架上哪一件都不压：牌子放到右边说明栏里，箭头朝左指那件货
 		side = true

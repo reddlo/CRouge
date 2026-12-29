@@ -74,7 +74,7 @@ static func place(f: Frame, items: Dictionary, beat: Dictionary) -> Dictionary:
 		var x := hang.x - dir * 150 - (SIZE.x if dir > 0 else 0.0)
 		var y := clampf(hang.y + 150, 760, 836)
 		return {"box": Rect2(Vector2(x, y), SIZE), "tip": Vector2(hang.x - dir * 118, y + SIZE.y * 0.5)}
-	return {"box": Rect2(Vector2(960 - SIZE.x * 0.5, 430), SIZE), "tip": Vector2(960, 590)}
+	return {"box": Rect2(Vector2(960 - SIZE.x * 0.5, 404), SIZE), "tip": Vector2(960, 560)}
 
 
 static func skip_rect(box: Rect2) -> Rect2:
