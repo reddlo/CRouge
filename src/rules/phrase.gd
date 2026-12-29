@@ -245,17 +245,20 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var after := PackedStringArray()
 	var prev := ""
 	var head := "%s, %s" % [when, ", ".join(conds)]
-	if head.contains("the item across"):
-		head += " from it"
+	head = head.replace("the item across", "the item across from it")
 	for k in said.size():
 		var x: Dictionary = said[k]
 		var t: String = x["text"]
 		if x["pre"] != "" and lead == "":
 			t += " per 1s of it"
 		var who := A.target(ab.acts[k])
-		if (prev == who and k > 0 or head.contains(who)) and who.contains(" item") and t.contains(who):   # 同一句里第二次说到同一件：that item、those items
-			var many := A.is_many(ab.acts[k].get("who", A.default_who(ab.acts[k]["a"])))
+		var many := A.is_many(ab.acts[k].get("who", A.default_who(ab.acts[k]["a"])))
+		if who.contains(" item") and head.contains(who):   # 冒号前面刚说过的那件：it（when the item on the right drops a piece: it skips ahead 2s）
+			t = t.replace(who, "it")
+		elif who.contains(" item") and prev == who and k > 0:   # 同一句里第二次说到同一件：that item、those items
 			t = t.replace(who, "those items" if many else "that item")
+		elif head.contains(" item ") and not head.contains("item of yours"):   # 前面刚说的是别的物品：说自己时写 this item，不写 it
+			t = RegEx.create_from_string("^it(?= )").sub(t, "this item").replace(" its next piece", " this item's next piece")
 		if head.contains("your heaviest pile"):
 			t = t.replace("your heaviest pile", "it")
 		prev = who
@@ -323,8 +326,8 @@ static func _sentence(r: Dictionary) -> String:
 	notes.append_array(r["notes"])
 	if not notes.is_empty():
 		body = "%s (%s)" % [body, ", ".join(notes)] if not body.ends_with(")") else "%s, %s)" % [body.trim_suffix(")"), ", ".join(notes)]
-	if int(r["uses"]) > 0:
-		body += ", %s%s" % [["", "both ", "all "][clampi(acts.size() - 1, 0, 2)], uses_text(int(r["uses"]))]
+	if int(r["uses"]) > 0:                             # 挂两件事的写「(each once per fight)」，说清是各算各的
+		body += (", %s" if acts.size() < 2 else " (each %s)") % uses_text(int(r["uses"]))
 	var when: String = r["when"]
 	var cond := " and ".join(r["conds"])
 	if when != "":
@@ -496,7 +499,8 @@ static func _join_sides(acts: PackedStringArray) -> PackedStringArray:
 			continue
 		var t := acts[k]
 		for pair in [["all items on the right", "all items on the left", "all your other items"], ["each item on the right", "each item on the left", "each of your other items"],
-				["make all your balls", "make all their balls", "make all the balls"], ["make all their balls", "make all your balls", "make all the balls"]]:
+				["make all your balls roll one zone", "make all their balls roll one zone", "all balls roll one zone, yours and theirs"],
+				["make all their balls roll one zone", "make all your balls roll one zone", "all balls roll one zone, yours and theirs"]]:
 			var twin := acts.find(t.replace(pair[0], pair[1]))
 			if t.contains(pair[0]) and twin > k:
 				gone = twin
@@ -668,7 +672,7 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 ## 去掉括号和句尾的限制以后几个字母（空格不算）：一句不超过 64 个按这个数。一条里有两句的，按最长那句算。
 static func core_len(t: String) -> int:
 	var bare := RegEx.create_from_string(" \\([^)]*\\)").sub(t, "", true)
-	bare = RegEx.create_from_string(", (?:both |all )?(?:up to [+-]?[0-9.]+(?:s|%)?(?: times| power)?|once per fight)(?=[,.]|$)").sub(bare, "", true)
+	bare = RegEx.create_from_string(", (?:up to [+-]?[0-9.]+(?:s|%)?(?: times| power)?|once per fight)(?=[,.]|$)").sub(bare, "", true)
 	var most := 0
 	for part in bare.split(". ", false):
 		most = maxi(most, part.trim_suffix(".").replace(" ", "").length() + 1)

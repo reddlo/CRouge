@@ -1,10 +1,10 @@
 [
- {"rank": 0, "text": "照常。第一次赢下第八晚之前，前几晚的对手会轻一些。", "key": "", "v": 0},
- {"rank": 1, "text": "对手换成更强的一套。", "key": "foe_tier_pct", "v": 10},
- {"rank": 2, "text": "对手再换成更强的一套；刷新商店多花 1 金币。", "key": "reroll_extra", "v": 1},
- {"rank": 3, "text": "对手再换成更强的一套；每晚收入少 1 金币。", "key": "income_minus", "v": 1},
- {"rank": 4, "text": "要比对方重出更多，桶才能装水。", "key": "line_pct", "v": 22},
- {"rank": 5, "text": "商店只摆四件物品。", "key": "shop_goods_minus", "v": 1},
- {"rank": 6, "text": "路边战斗输了，最外面的物品也得到强化「先快进」。", "key": "wild_dent", "v": 1},
- {"rank": 7, "text": "第八晚的钉子多两根。", "key": "nails_plus", "v": 2}
+ {"rank": 0, "text": "The normal game. Until you win Night 8 for the first time, the early rivals are a bit lighter.", "key": "", "v": 0},
+ {"rank": 1, "text": "Rivals are stronger.", "key": "foe_tier_pct", "v": 10},
+ {"rank": 2, "text": "Rivals are even stronger, and a reroll costs 1 more coin.", "key": "reroll_extra", "v": 1},
+ {"rank": 3, "text": "Rivals are stronger again, and you get 1 less coin each night.", "key": "income_minus", "v": 1},
+ {"rank": 4, "text": "You need to be heavier than before to fill your buckets.", "key": "line_pct", "v": 22},
+ {"rank": 5, "text": "Shops only have 4 items.", "key": "shop_goods_minus", "v": 1},
+ {"rank": 6, "text": "If you lose a roadside fight, your outermost item gets the Early Bird perk.", "key": "wild_dent", "v": 1},
+ {"rank": 7, "text": "On Night 8 there are 2 more nails.", "key": "nails_plus", "v": 2}
 ]

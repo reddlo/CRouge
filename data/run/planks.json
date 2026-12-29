@@ -1,8 +1,8 @@
 [
- {"id": "caoban", "name": "Rough Plank", "text": "这一段的圆球往外滚得慢一些。", "stub": true},
- {"id": "xiecha", "name": "Slanted Plank", "text": "放到这一段的方块重一点。", "stub": true},
- {"id": "kongxin", "name": "Hollow Plank", "text": "这一段的气泡不会漏。", "stub": true},
- {"id": "shiban", "name": "Wet Plank", "text": "这一段的泥巴粘得更牢。", "stub": true},
- {"id": "houban", "name": "Thick Plank", "text": "这一段的块推不动。", "stub": true},
- {"id": "jieba", "name": "Knotty Plank", "text": "这一段第一个块放下时，多放一小份。", "stub": true}
+ {"id": "caoban", "name": "Rough Plank", "text": "Balls roll out of this zone more slowly.", "stub": true},
+ {"id": "xiecha", "name": "Slanted Plank", "text": "Blocks that land here are a bit heavier.", "stub": true},
+ {"id": "kongxin", "name": "Hollow Plank", "text": "Bubbles here don't leak.", "stub": true},
+ {"id": "shiban", "name": "Wet Plank", "text": "Mud here is stickier.", "stub": true},
+ {"id": "houban", "name": "Thick Plank", "text": "Pieces here can't be pushed.", "stub": true},
+ {"id": "jieba", "name": "Knotty Plank", "text": "The first piece that lands here brings a small extra one.", "stub": true}
 ]
