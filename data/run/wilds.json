@@ -1,14 +1,14 @@
 [
- {"id": "gouweicao", "name": "Fuzzy Weeds", "line": "风一吹就往外倒。", "fam": "晃"},
- {"id": "woniu", "name": "Snail Family", "line": "背着壳，谁都不让。", "fam": "摞"},
- {"id": "mufa", "name": "Stuck Raft", "line": "一头翘着，等水。", "fam": "捞"},
- {"id": "wenzi", "name": "Mosquitoes", "line": "细，多，吵。", "fam": "滚"},
- {"id": "tihu", "name": "Too-Full Pelican", "line": "嘴里含着一口，不咽也不吐。", "fam": "套"},
- {"id": "qingwa", "name": "Puffy Frog", "line": "一直鼓着，不知道在憋什么。", "fam": "憋"},
- {"id": "luosi", "name": "Water Snails", "line": "一个咬着一个的尾巴。", "fam": "粘"},
- {"id": "piaofu", "name": "Lost Float", "line": "沉一下，浮一下，没个准。", "fam": "顶"},
- {"id": "pangxie", "name": "Sideways Crab", "line": "只往外走，不往里走。", "fam": "溢"},
- {"id": "songshu", "name": "Saver Squirrel", "line": "腮帮子是满的，爪子也是满的。", "fam": "攒"},
- {"id": "shuiniao", "name": "Water Bird", "line": "叼着别人家的东西。", "fam": "捎"},
- {"id": "tianluo", "name": "Empty Shell", "line": "里头的早走了，壳还占着这块地方。", "fam": "套"}
+ {"id": "gouweicao", "name": "Fuzzy Weeds", "line": "One wind and it all leans out.", "fam": "晃"},
+ {"id": "woniu", "name": "Snail Family", "line": "Shells on their backs, and they give way to nobody.", "fam": "摞"},
+ {"id": "mufa", "name": "Stuck Raft", "line": "One end is up in the air, waiting for water.", "fam": "捞"},
+ {"id": "wenzi", "name": "Mosquitoes", "line": "Thin, many, and noisy.", "fam": "滚"},
+ {"id": "tihu", "name": "Too-Full Pelican", "line": "It holds a mouthful and won't swallow or spit.", "fam": "套"},
+ {"id": "qingwa", "name": "Puffy Frog", "line": "It's always puffed up. Nobody knows what it's holding in.", "fam": "憋"},
+ {"id": "luosi", "name": "Water Snails", "line": "Each one bites the tail of the next.", "fam": "粘"},
+ {"id": "piaofu", "name": "Lost Float", "line": "It goes under, then pops up. You never know.", "fam": "顶"},
+ {"id": "pangxie", "name": "Sideways Crab", "line": "It only walks out, never in.", "fam": "溢"},
+ {"id": "songshu", "name": "Saver Squirrel", "line": "Its cheeks are full, and so are its paws.", "fam": "攒"},
+ {"id": "shuiniao", "name": "Water Bird", "line": "It's carrying something from another house.", "fam": "捎"},
+ {"id": "tianluo", "name": "Empty Shell", "line": "Whoever lived inside left long ago, but the shell still holds this spot.", "fam": "套"}
 ]
