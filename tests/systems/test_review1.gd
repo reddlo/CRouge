@@ -145,13 +145,13 @@ func test_f9_tonight_only_locked(t) -> void:
 	var u := int(lent["uid"])
 	var mine := int(s["shelf"][1]["uid"])
 	var host := int(s["shelf"][2]["uid"])
-	t.ok(RunSys.merge(s, mine, u, []).contains("借"), "不许合档（拖到借来的上面）")
-	t.ok(RunSys.merge(s, u, mine, []).contains("借"), "不许合档（借来的拖上去）")
-	t.ok(RunSys.nest(s, u, host, true).contains("借"), "不许套")
-	t.ok(RunSys.scrap(s, u, "mouth").contains("借"), "不许拆")
-	t.ok(RunSys.swap_part(s, mine, "bottom", {"from": u}).contains("借"), "不许拆它的零件给别人")
-	t.ok(RunSys.accept(s, u, "changding").contains("借"), "不许收托付")
-	t.ok(RunSys.item_lock(s, u).contains("借"), "卖也走同一个判断")
+	t.ok(RunSys.merge(s, mine, u, []).contains("borrow"), "不许合档（拖到借来的上面）")
+	t.ok(RunSys.merge(s, u, mine, []).contains("borrow"), "不许合档（借来的拖上去）")
+	t.ok(RunSys.nest(s, u, host, true).contains("borrow"), "不许套")
+	t.ok(RunSys.scrap(s, u, "mouth").contains("borrow"), "不许拆")
+	t.ok(RunSys.swap_part(s, mine, "bottom", {"from": u}).contains("borrow"), "不许拆它的零件给别人")
+	t.ok(RunSys.accept(s, u, "changding").contains("borrow"), "不许收托付")
+	t.ok(RunSys.item_lock(s, u).contains("borrow"), "卖也走同一个判断")
 
 
 # ---------- F10：隔代把里头那件拿出来升一档 ----------
