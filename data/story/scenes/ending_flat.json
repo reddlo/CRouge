@@ -29,13 +29,13 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "You won. Jar's lid has two small dents, as far apart as your two feet. You step onto the lid and fit just right. So you lift.",
-    "The lid comes up with a big empty box, and it's easy. A smaller Jar stands there, jars inside jars. It says, \"...I am full. Please do not lift.\"",
-    "Now this plank is flat with no nails, and the water stops in the middle. Mat looks at one end, then the other."
+    "You won. Jar's lid has two small dents, as far apart as your two feet. You step onto the lid and fit just right. Of course. You're a handle. So you lift.",
+    "The lid comes off with a big empty box under it. Jar is still there, just smaller. It says, \"...I am full. Please do not lift.\"",
+    "The nails are gone, and the plank lies flat by itself. The water stops in the middle."
   ],
   "last": {
     "who": "垫子",
-    "text": "Both ends weigh the same. Zero. No need to count today."
+    "text": "Both ends weigh the same. Zero. I think I'll take the day off."
   },
   "keeps": {
     "meta": [

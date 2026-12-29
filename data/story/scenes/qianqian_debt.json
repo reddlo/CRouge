@@ -32,7 +32,7 @@
     },
     {
       "who": "挨个儿",
-      "text": "Drip said it would pay yesterday too. That promise is still on a tag. I'm not pushing."
+      "text": "Drip said that yesterday too. I wrote it down."
     },
     {
       "who": "浅浅",
@@ -91,7 +91,7 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Me? They'd be gone before I got halfway. ...Then I was just being kind."
+        "text": "Me? I'd lose them all on the way. ...Okay. Maybe tomorrow."
       },
       "later": [
         {
@@ -125,7 +125,7 @@
         },
         {
           "who": "挨个儿",
-          "text": "Drip says it's paying again. Last time's payment comes before this one on the tags."
+          "text": "Drip says it's paying again. I still have last time's promise on a tag."
         }
       ]
     },
@@ -142,7 +142,7 @@
         },
         {
           "who": "挨个儿",
-          "text": "Drip says it's paying again. Last time's payment is still under this one."
+          "text": "Drip says it's paying again. Last time's coins never got here."
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "id": "guotang_half",
-  "title": "The First Half",
+  "title": "Half a Message",
   "kind": "once_ever",
   "group": "person",
   "tags": [
@@ -101,7 +101,7 @@
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "Good. \"I have no opinion.\" That one is mine. It's the only one."
+        "text": "Good. \"I have no opinion.\" That's the only thing I say for myself."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "You left it alone yesterday. Somebody once said \"don't touch it\". Who? I have no opinion."
+            "text": "You left it alone yesterday. I wish I had left that message alone, back then."
           }
         }
       ]

@@ -79,7 +79,7 @@
    "fam": "滚",
    "lines": [
     {
-     "on": "每 3 秒：放一个重 9 的圆球。",
+     "on": "Every 3s: drop a 9 ball.",
      "do": "",
      "to": "",
      "limit": ""
@@ -111,7 +111,7 @@
  "items": {
   "gundan": {
    "id": "gundan",
-   "name": "木蛋",
+   "name": "Wooden Egg",
    "cells": 1,
    "secs": 3,
    "tags": "圆",
@@ -120,7 +120,7 @@
    "role": "入门",
    "main": "落块",
    "thing": "一团刚凝住的稠雨蛋，皮还软，一碰就走，里头一包水晃荡",
-   "flavor": "叫它走，它真走。",
+   "flavor": "Tell it to go. It goes.",
    "text": "接满：落圆",
    "tune": 63,
    "abil": [
@@ -161,7 +161,7 @@
   },
   "tiegongji": {
    "id": "tiegongji",
-   "name": "铁公鸡",
+   "name": "Chicken Bank",
    "cells": 2,
    "secs": 5,
    "tags": "方",
@@ -170,7 +170,7 @@
    "role": "入门",
    "main": "钱日",
    "thing": "一只生铁铸的鸡形罐，背上一道缝只进不出，摇起来里头哗哗响",
-   "flavor": "一块也别想出来。",
+   "flavor": "Coins go in. That's it.",
    "text": "接满：落方，没花的钱每块再重一些",
    "tune": 126,
    "abil": [
@@ -234,7 +234,7 @@
   },
   "cunqianguan": {
    "id": "cunqianguan",
-   "name": "存钱罐",
+   "name": "Piggy Bank",
    "cells": 1,
    "secs": 6,
    "tags": "方",
@@ -243,7 +243,7 @@
    "role": "入门",
    "main": "钱日",
    "thing": "一只只留一道缝的陶罐，攒满了只能摔，罐身上早有一道裂",
-   "flavor": "摔的那天才算数。",
+   "flavor": "Don't break it. Not yet.",
    "text": "接满：落方。对面舀满第二瓢：摔碎，按没花的钱落方（每场一次）",
    "tune": 83,
    "abil": [
@@ -329,7 +329,7 @@
    {
     "uid": 1,
     "cell": 1,
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "n": 72,
     "rings": 8,
     "goo": 0,

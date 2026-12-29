@@ -30,7 +30,7 @@
     },
     {
       "who": "挨个儿",
-      "text": "The rope or a \"sorry\": just take one of them for me. I can't stand to give both."
+      "text": "The rope or a \"sorry\": take just one of them for me. Giving both would be too much."
     }
   ],
   "choices": [
@@ -82,7 +82,7 @@
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "Then I owe it for one more night. ...Marked. That's one more scratch."
+        "text": "Then I owe Balloon for one more night. ...There. One more scratch on the tag."
       },
       "later": []
     }

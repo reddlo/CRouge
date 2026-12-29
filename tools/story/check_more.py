@@ -206,7 +206,7 @@ def check_guide(story, verbs, rep, load):
             rep.errs.append(f"{where}: day 要是 1 到 8")
         if not it.get("done"):
             rep.errs.append(f"{where}: 要写做对了什么就不再说（done）")
-        gate.check_text(t, None, where, rep.errs, rep.warns)
+        gate.check_text(t, None, where, rep.errs, rep.warns, digits=True)
 
 
 def check_glossary(story, verbs, rep, load):
@@ -408,7 +408,7 @@ def check_opening(story, rep, load):
     if len(lines) != 3:
         rep.errs.append("opening: 第一屏要三句")
     for i, t in enumerate(lines):
-        gate.check_text(t, None, f"opening[{i}]", rep.errs, rep.warns)
+        gate.check_text(t, None, f"opening[{i}]", rep.errs, rep.warns, digits=True)
 
 
 def _say(v, unit):
@@ -465,7 +465,7 @@ def check_teach_handover(story, rep, load):
         if gate.elen(v.get("text", "")) > lim:
             rep.errs.append(f"{w}: 超过 {lim} 字")
         for key in ("text", "try"):
-            gate.check_text(v.get(key, ""), None, f"{w}.{key}", rep.errs, rep.warns)
+            gate.check_text(v.get(key, ""), None, f"{w}.{key}", rep.errs, rep.warns, digits=True)   # 规则直说，数字写阿拉伯数字
         if not v.get("pic") or not v.get("try"):
             rep.errs.append(f"{w}: 要有小图说明 pic 和马上能试的 try")
     p = os.path.join(story, "handover.json")

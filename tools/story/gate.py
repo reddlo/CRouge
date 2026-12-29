@@ -118,6 +118,42 @@ def official_names():
 COMMON = {"Little One", "Old Handle", "Bottom", "Yard", "Waterside", "Under the Planks"}
 
 
+_strip = []
+
+
+def strip_names(text):
+    """物品、木板、配件、强化、缺陷、委托的名字先摘掉再查忌讳词（Cash Box 里的 Cash 不算），统筹 12-29。"""
+    if not _strip:
+        names = set()
+
+        def walk(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k == "name" and isinstance(v, str) and v and not CJK.search(v):
+                        names.add(v)
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        data = os.path.join(ROOT, "data")
+        for base, _dirs, files in os.walk(data):
+            rel = os.path.relpath(base, data).replace("\\", "/")
+            if rel.split("/")[0] == "foes":
+                continue
+            for f in files:
+                if f.endswith(".json"):
+                    try:
+                        with open(os.path.join(base, f), encoding="utf-8") as fh:
+                            walk(json.load(fh))
+                    except (OSError, ValueError):
+                        pass
+        _strip.extend(sorted(names, key=len, reverse=True) or [""])
+    for n in _strip:
+        if n and n in text:
+            text = text.replace(n, "X")
+    return text
+
+
 def check_names(text, where, errs):
     for name, pat in official_names().items():
         for m in pat.finditer(text):
@@ -145,7 +181,7 @@ def check_text(text, who, where, errs, warns, digits=False):
     if text.count("...") > 1:
         errs.append(f"{where}: 一段里最多一处三个点：{text}")
     bare = PLACEHOLDER.sub("X", text)
-    for m in BANNED_RE.finditer(bare):
+    for m in BANNED_RE.finditer(strip_names(bare)):
         errs.append(f"{where}: 忌讳词「{m.group(1)}」：{text}")
     for pat, name in PATTERNS:
         if pat.search(bare):

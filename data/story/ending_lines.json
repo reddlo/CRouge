@@ -67,7 +67,7 @@
         "捎": "The house that takes {item} asks who it was carrying for. Nobody answers.",
         "攒": "The house that takes {item} counts the coins saved inside it all night.",
         "晃": "{item} is tied to a pole and swings in the wind. The house swings with it, but it stops floating.",
-        "捞": "{item} is still dripping. The house that ties it down gets wet feet for the first time."
+        "捞": "{item} is still dripping. The house that takes it gets wet for the first time."
       },
       "by_size": {
         "1": "The small 1-slot items go first. Even tied to a rope end, they float a little.",

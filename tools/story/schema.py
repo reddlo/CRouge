@@ -21,6 +21,7 @@ ZH_LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14
              "card": 44, "card_need": 33}  # 路口卡片：开头最多 5 行，带「需要：」那一行的只剩 4 行（统筹 12-27）
 EN_PER_ZH = 2.2
 LIMITS = {k: int(v * EN_PER_ZH) for k, v in ZH_LIMITS.items()}
+LIMITS["guide"] = 40   # 统筹 12-29：引导那一句放得下 40 个字母（不算空格）
 
 QUOTA = {"scenes": 150, "shelf": 40, "resident": 6, "lead": 10, "quests": 48, "barks_each": 6}
 

@@ -41,7 +41,7 @@
       "day": 1,
       "phase": "shop",
       "point": "shelf.item:gundan",
-      "text": "Drag the Mouse Trap to the right of the Wooden Egg",
+      "text": "Put the Mouse Trap right of the Wooden Egg",
       "done": "捕鼠夹挂在滚蛋外侧紧挨着的那格"
     },
     {
@@ -97,7 +97,7 @@
       "day": 3,
       "phase": "event",
       "point": "choices.marks",
-      "text": "The small text shows what you get",
+      "text": "Small text shows what you get",
       "done": "选过一个事"
     },
     {
@@ -121,7 +121,7 @@
       "day": 3,
       "phase": "night",
       "point": "quests",
-      "text": "Be on time or you can't deliver it",
+      "text": "Deliver it on time",
       "done": "看过托付的期限"
     },
     {
@@ -129,7 +129,7 @@
       "day": 3,
       "phase": "battle",
       "point": "shelf.nested",
-      "text": "When the big one triggers, so does the small one",
+      "text": "The small one triggers too",
       "done": "看过套着的那件动一次"
     },
     {
@@ -153,7 +153,7 @@
       "day": 5,
       "phase": "shop",
       "point": "parts.lining",
-      "text": "Put on a part to change what it does",
+      "text": "Parts change what it does",
       "done": "装过一层衬"
     },
     {
@@ -161,7 +161,7 @@
       "day": 8,
       "phase": "battle",
       "point": "nails",
-      "text": "Pop the nails first, then it can move",
+      "text": "Pop the nails first",
       "done": "第八晚开场看过钉子"
     }
   ]

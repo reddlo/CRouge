@@ -1,6 +1,6 @@
 {
   "id": "aige_lend_cash",
-  "title": "Coins First",
+  "title": "A Loan from Hoop",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -97,7 +97,7 @@
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "That's fine too. If you don't owe me, I can't remember you."
+        "text": "That's fine too. But I only remember the ones who owe me."
       },
       "later": []
     }
