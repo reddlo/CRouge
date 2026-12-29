@@ -79,6 +79,8 @@ func _process(_delta):
 		current = idx
 	if shot.take=="title" and absf(time-57.5)<.0001:
 		sound.finish_ending(true)
+	if absf(time-61)<.0001:
+		sound._mix.fire("dip",0,1.18)
 	if absf(time-59.5)<.0001:
 		sound._mix.fire("roll",0,.89)
 	var age: float = time-shot.at
@@ -93,6 +95,12 @@ func _process(_delta):
 		live.show_buckets = not shot.get("hide_buckets",false)
 		var prev := live.clock
 		live.seek_seconds(clock)
+		# Hold the actual actor's game highlight across the cut, including its recoil.
+		if shot.has("spot"):
+			var actor = live._items[shot.spot]
+			actor.set_pose(1.0,actor._pulse,actor._tension)
+			actor.pivot_offset = actor.size*.5
+			actor.scale *= shot.boost
 		if prev > clock or clock-prev > .14 or n == 0 or age == 0 and prev == 0:
 			audible = -1
 			while audible+1 < live.replay.score.hits.size() and live.replay.score.hits[audible+1]<clock-.0005:
@@ -104,24 +112,27 @@ func _process(_delta):
 			if (time >= 36.7 and time < 37) or (time < 4 and e.k != "落"):
 				continue
 			sound.battle_event(e)
-			if e.k in ["落","声","崩","沾"]:
+			if e.k in ["落","声","崩","沾","减","变","钉","移","挡","口"]:
 				print("SYNC ",time," ",e.k," ",e.i)
 		var a := camera(shot.cam)
 		var z := a.lerp(camera(shot.get("end",shot.cam)),smoothstep(0,1,age/duration))
-		scene.scale = Vector2.ONE*z.z
-		scene.position = Cut.BASE*.5-Vector2(z.x,z.y)*z.z
+		frame_scene(z)
 	else:
 		scene.pose(age)
 		if shot.has("cam"):
-			var z := camera(shot.cam)
-			scene.scale = Vector2.ONE*z.z
-			scene.position = Cut.BASE*.5-Vector2(z.x,z.y)*z.z
+			frame_scene(camera(shot.cam))
 		if scene.cue:
 			sound.ui_event(scene.cue)
 			scene.cue = ""
 	overlay.queue_redraw()
 	n += 1
 	return false
+
+func frame_scene(z: Vector3):
+	var reach := Cut.BASE*.5/z.z
+	var center := Vector2(z.x,z.y).clamp(reach,Cut.BASE-reach)
+	scene.scale = Vector2.ONE*z.z
+	scene.position = Cut.BASE*.5-center*z.z
 
 func camera(row: Array) -> Vector3:
 	return Vector3(row[0],row[1],row[2])
@@ -145,7 +156,6 @@ func caption():
 		c = Vector2(539,928)
 	elif shot.take in ["map","shop"]:
 		overlay.draw_rect(Rect2(1276,0,644,1080),Cut.FOE)
-		overlay.draw_rect(Rect2(0,1003,1277,77),Cut.FOE)
 		Cut.text(overlay,"By day,",Rect2(1292,305,607,186),153,Cut.PAPER,true)
 		Cut.text(overlay,"shop.",Rect2(1292,491,607,218),201,Cut.PAPER,true)
 		return
@@ -153,10 +163,11 @@ func caption():
 		c = Vector2(960,271)
 		pt = 127
 	elif shot.take=="night":
-		c = Vector2(960,66)
-		pt = 85
+		c = Vector2(287,479)
+		pt = 75
 	elif shot.take in ["nest","merge"]:
 		c = Vector2(960,142)
 		pt = 133
+	c.y -= 16*(1-smoothstep(.0,.12,time-shot.at)) if shot.at not in [12,13] else 0
 	var w := Cut.title().get_string_size(text,0,-1,pt).x+8
 	Cut.text(overlay,text,Rect2(c-Vector2(w,pt*1.3)*.5,Vector2(w,pt*1.3)),pt,color,true)

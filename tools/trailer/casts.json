@@ -65,14 +65,14 @@
     7
   ],
   "climb": [
-    "leishi:2 leishi:2 leishi:3 leishi:2 leishi:2 leishi:3 qianzhui:3 gundan:3 ruanshizi:2",
-    "menkan:2 qianzhui:3 leishi:2 menkan:1 qianzhui:2 leishi:3 leishi:2 leishi:2 leishi:3",
+    "leishi:2 leishi:3 leishi:3 leishi:3 geyezhou:3:7 gundan:3",
+    "leishi:2 leishi:3 leishi:3 leishi:3 geyezhou:3:7 gundan:3",
     7
   ],
   "float": [
-    "qianzhui:1 menkan:1 chuiniupi:3 chuihuotong:3 louqiqiu chuihuotong:3 leishi:3 qianzhui:3",
-    "menkan leishi qianzhui:1 menkan:1 menkan:1 gundan:1",
-    5
+    "chuiniupi:3 chuihuotong:3 qianzhui:2:4",
+    "tiegongji:3:4 qianzhui:3:6",
+    2
   ],
   "rush": [
     "bantongshui:3 shuipiao:3 danzhu:2 menzhou:3 bantongshui:3 leishi:3 shuipiao:3 menzhou:3 danzhu:3",
