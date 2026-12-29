@@ -87,6 +87,8 @@ static func after(before: Dictionary, action: Dictionary, after_state: Dictionar
 	var what := str(action.get("do", ""))
 	# 做成过就算学会（试玩：提示出来之前两人都合过两次了）：不管那条当时亮没亮着
 	changed = learn(after_state, "move_out" if what in ["move", "arrange"] and _moved_out(before, after_state) else what)
+	if what == "go" and str(after_state.get("phase", "")) == "shop":
+		changed = learn(after_state, "go_shop") or changed   # 已经逛上店了，下一步不再叫人「先去店里看看」
 	if cur != "" and (step(cur).get("done", []) as Array).has(what):
 		changed = close(after_state, cur, "done")
 		open.erase(cur)

@@ -95,6 +95,18 @@ func learned_by_doing() -> void:
 	s4["guide"] = Guide.fresh(1)
 	Guide.saw(s4, "zone:foe0")
 	t.ok((s4["guide"]["done"] as Array).has("g05") and not (s4["guide"]["done"] as Array).has("g20"), "只在傍晚点过对手的物品：傍晚那条算学会")
+	# 第 1 天头一下就去了店里：那时亮着的是钩子那条，「先去店里看看」也算做到，出来不再叫人去（试玩 r47）
+	var s5 := RunFlow.new_run(1, "plain", 0, {})
+	s5["guide"] = Guide.fresh(1)
+	var shop := s5.duplicate(true)
+	shop["phase"] = "shop"
+	t.ok(str(Guide.hint(s5).get("id", "")) == "g00", "头一屏亮着的是钩子那条")
+	Guide.after(s5, {"do": "go", "i": 0}, shop)
+	t.ok((shop["guide"]["done"] as Array).has("g01"), "去了店：叫人去店里那条算做到")
+	var wild := s5.duplicate(true)
+	wild["phase"] = "wild"
+	Guide.after(s5, {"do": "go", "i": 0}, wild)
+	t.ok(not (wild["guide"]["done"] as Array).has("g01"), "去的不是店：下一步还教")
 	# 没做过的不受牵连
 	t.ok(not (s3["guide"]["done"] as Array).has("g09") and not (s3["guide"]["done"] as Array).has("g21"), "没做过的照教")
 

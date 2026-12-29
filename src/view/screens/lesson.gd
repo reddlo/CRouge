@@ -216,7 +216,7 @@ func paint() -> void:
 	var dragging: bool = not held.is_empty()
 	if beat in ["hang", "move"]:
 		_slots(dragging)
-	if beat in ["move", "heavy_done"] or (beat == "both" and my_cell > 0):
+	if beat in ["move", "heavy_done"]:   # 两边正往下掉的那一拍不画：对面的播报条就在这一行，会压上去（试玩 r47）
 		_factors()
 	_bubble()
 	if beat == "hang" and not dragging:

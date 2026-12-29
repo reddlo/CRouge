@@ -37,6 +37,9 @@
       "text": "Pick a place. Try a shop first.",
       "done": [
         "go"
+      ],
+      "learn": [
+        "go_shop"
       ]
     },
     {
