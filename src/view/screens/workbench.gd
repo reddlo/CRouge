@@ -9,7 +9,7 @@ var flaw_index: int
 var spare_index: int = -1
 var scrap_card: Dictionary = {}
 var return_to: String
-const SLOTS := {"mouth":"口","lining":"配件","bottom":"底"}
+const SLOTS := {"mouth":"触发配件","lining":"加成配件","bottom":"效果配件"}   # 不说口、底（没人看得懂）
 
 func service(key: String) -> Dictionary:
 	if body.get("service") == null:
@@ -50,7 +50,7 @@ func activate(z: Dictionary) -> void:
 		"reselect":
 			slot_name = ""
 		"install":
-			show_error("拿起要换的口或底，再放在这里")
+			show_error("拿起要换的触发配件或效果配件，再放在这里")
 		"spares":
 			begin_service("swap",view.bag.loose[0])
 			spare_index = 0
@@ -125,7 +125,7 @@ func hover_slot() -> void:
 
 func paint_overlay() -> void:
 	if overlay in ["swap","unflaw","scrap"]:
-		slab(Rect2(56,34,1808,1008),PAPER,-7)
+		UI.draw(self,"info-frame",Rect2(56,34,1808,1008))   # 钉扣说明卡（统筹 12-28）
 		button("back",Rect2(93,79,233,82),"回去",{},false,"",30)
 		if overlay == "swap":
 			workbench()
@@ -146,7 +146,7 @@ func scrap() -> void:
 		var svc: Dictionary = service("scrap")
 		var price: String = "  %d 金币" % svc.price if svc.has("price") else ""
 		button("scrap_"+slot,Rect2(1012,354 if slot=="mouth" else 578,745,149),
-			"拆"+SLOTS[slot]+price,action,slot=="mouth","",51)
+			"拆下"+SLOTS[slot]+price,action,slot=="mouth","",51)
 	words(Rect2(191,849,1520,119),"拆掉%s，这件就没了。" % scrap_card.name,38,PLUM,false,1)
 
 func carousel(id: String, x: float, label: String, count: int) -> void:
@@ -186,7 +186,7 @@ func workbench() -> void:
 	words(Rect2(126,719,736,136),note,31,PLUM,false,0,3)
 	var why: String = str(sample.get("why",""))
 	if slot_name == "":
-		why = "先把口或底放到另一件上"
+		why = "先把触发配件或效果配件放到另一件上"
 	elif slot_name != "lining" and not service("swap").get("ok",true):
 		why = service("swap").why
 	elif slot_name == "lining" and not service("lining").get("ok",true):
@@ -194,9 +194,9 @@ func workbench() -> void:
 	elif not can("swap_part"):
 		why = "现在不能改装"
 	elif spendable() < price:
-		why = "金币不够"
+		why = "安装要 %d 金币，你有 %d" % [price,spendable()]   # 第六轮试玩二 4：写清差多少
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
-	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 金币" % price if price > 0 else "")
+	var label: String = "装上"+("，%d 金币" % price if price > 0 else "")
 	if why != "" and slot_name != "":
 		button("accept",Rect2(1033,887,758,108),label,action,false,why,38)
 		button("return",Rect2(183,887,581,108),"返回",{},true)
@@ -208,8 +208,11 @@ func workbench() -> void:
 func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) -> void:
 	var result: Dictionary = changes.request(action)
 	changes.select(result,b,action)
-	changes.paint(self,b,rack.owners,323)
 	var why: String = "" if result.get("ok",false) else str(result.get("error","没有换后说明"))
+	if why.contains("金币不够") and spendable() < price:
+		why = "安装要 %d 金币，你有 %d" % [price,spendable()]   # 第六轮试玩二 4
+		changes.error = why
+	changes.paint(self,b,rack.owners,323)
 	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.get("text",""))
 	if changes.unchanged() and int(b.cell) > 0:
 		note += "　"+str(b.name)+"的效果不变。"
@@ -218,7 +221,7 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 	if result.has("money") and int(result.money) != int(top.money):
 		note += "　还剩 %d 金币" % result.money
 	words(Rect2(134,773,1650,92),note if why == "" else why,29,PLUM,false,1,2)
-	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 金币" % price if price > 0 else "")
+	var label: String = "装上"+("，%d 金币" % price if price > 0 else "")
 	if why == "":
 		button("accept",Rect2(1033,887,758,108),label,action,true,"",38)
 	if loose.is_empty():
@@ -239,7 +242,7 @@ func draw_parts(a: Dictionary, b: Dictionary) -> void:
 			var r := Rect2(625,367 if slot == "mouth" else 541,207,120)
 			draw_line(Vector2(414,395 if slot == "mouth" else 622),r.get_center(),INK,9)
 			slab(r,LIVE if held.is_empty() and (slot_name == "" and slot == "mouth") else PAPER)
-			words(r,"拆"+SLOTS[slot],43,INK,true,1)
+			words(r,"拆下"+SLOTS[slot],43,INK,true,1,2)
 			target(slot,r,{"slot":slot},"",{},true)
 			if slot == "mouth" and slot_name == "":
 				primary(slot)

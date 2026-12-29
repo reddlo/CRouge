@@ -22,6 +22,7 @@ func _initialize() -> void:
 	t_migrate()
 	t_placeholder()
 	t_guard()
+	t_missing_art()
 	t_probe()
 	t_views()
 	t_main_scene()
@@ -143,6 +144,12 @@ func t_guard() -> void:
 	ok(path != "" and FileAccess.file_exists(path), "出错日志写得出来")
 	if path != "":
 		ok(FileAccess.get_file_as_string(path).contains("假的错"), "日志里有错误原文")
+
+
+## 12-28 试玩副本漏了场景和界面图的打包，一条报错都没有：开机要查得出来。
+func t_missing_art() -> void:
+	ok(PackedArt.missing().is_empty(), "必用的场景和界面图都在：%s" % "、".join(PackedArt.missing()))
+	ok(PackedArt.missing(["res://assets/art/ui/v3/no-such.png"]).size() == 1, "缺图查得出来")
 
 
 func t_probe() -> void:

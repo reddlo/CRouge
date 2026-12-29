@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="418" height="358" viewBox="0 0 418 358" data-at="431 415" data-pivot="5 5" stroke-linecap="round" stroke-linejoin="round">
+  <title>事选中</title>
+  <g transform="translate(-431 -415) scale(1.5)">
+    <g transform="translate(290.6667 280) rotate(0) scale(1 1)">
+      <path d="M0 0H272V207L247 232H0Z" fill="#e6e7d4" stroke="#181926" stroke-width="5.7" />
+      <path d="M0 0H272V43H62L45 55L46 43H0Z" fill="#181926" stroke="#181926" stroke-width="2" />
+      <path d="M247 232V207H272Z" fill="#dcd7c9" stroke="#181926" stroke-width="2.5" />
+      <path d="M12 81H260" fill="none" stroke="#594469" stroke-width="1.65" />
+      <path d="M15 191H257" fill="none" stroke="#dcd7c9" stroke-width="1.5" />
+    </g>
+  </g>
+</svg>

@@ -7,6 +7,8 @@ const TITLES := {"先住下":"输了：被拴在晒场","动了一下":"赢了�
 const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
 	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
 var world := preload("res://src/view/screens/scenery.gd").new()
+const BattleParts := preload("res://src/view/battle/battle_parts.gd")
+const BattleFrame := preload("res://src/view/battle/battle_frame.gd")
 var selected: int
 var progress: float
 var swallowing: bool
@@ -76,11 +78,20 @@ func paint() -> void:
 	var still: bool = ENDINGS.has(body.kind) and cards.is_empty() and (body.get("choices",[]).is_empty() or not can("choose"))
 	if still:
 		world.paint(self,margin,1.0)
+		ending_motion()
+	elif str(body.kind) in ["","<null>"] and PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+		low_board()
 	else:
-		sky(0.28,Vector2(640,-16))
-		water(PIVOT.y+120)
-		if body.kind != "先住下":
-			far_board(Vector2(8,271))
+		if PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+			# 吞物品那段：天、远景、水用新的最低处整张，板照转（板本身还是程序画的，等板单独出图再换）
+			if world.key != "fengkoujia":
+				world.still("fengkoujia")
+			world.paint(self,margin,1.0,false)
+		else:
+			sky(0.28,Vector2(640,-16))
+			water(PIVOT.y+120)
+			if body.kind != "先住下":
+				far_board(Vector2(8,271))
 		ending_board()
 	var title: String = str(TITLES.get(str(body.kind),"结局：%s" % body.kind)) if str(body.kind) != "" else ("你赢了第八晚" if body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0 else "这一局结束了")
 	Parts.page_bar(self,title,record() if not cards.is_empty() else "",["seen","settings","pause"])
@@ -109,7 +120,7 @@ func paint() -> void:
 		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
 	story(Rect2(1300,98,600,top_button-112))
 	if cards.is_empty():
-		Parts.paragraph(self,Rect2(1300,796,600,250),record(true)+next_text(),26,INK,8)
+		account(Rect2(1300,796,600,228))
 
 ## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
 func choice_text(c: Dictionary) -> String:
@@ -146,25 +157,138 @@ static func said_line(part: Dictionary) -> String:
 		text = "「%s」" % text
 	return show_of(who)+"："+text
 
-## 第五轮 17：下一局有什么新东西（外壳按存档算好放在 body.next）。
-func next_text() -> String:
+## 主按钮下面这一局的账：放不下就从次要的先略掉（结局线索、见过多少——图鉴里都有），不压到进度条。
+const ACCOUNT_PX := 26
+func account(box: Rect2) -> void:
+	var px: int = roundi(ACCOUNT_PX*(1.25 if large else 1.0))
+	var kept: Array[Dictionary] = account_lines(px,box.size.x)
+	var fits := func() -> bool: return account_rows(kept,px,box.size.x)*px*1.17+6 <= box.size.y
+	while kept.size() > 1 and not fits.call():
+		var worst: int = 0
+		for i: int in kept.size():
+			if int(kept[i].keep) > int(kept[worst].keep):
+				worst = i
+		kept.remove_at(worst)
+	var msg := "\n".join(kept.map(func(l: Dictionary) -> String: return str(l.text)))
+	var used: float = Parts.paragraph(self,box,msg,ACCOUNT_PX,INK,account_rows(kept,px,box.size.x))
+	unlock_bar(Rect2(box.position.x,box.position.y+used+8,box.size.x,18))
+
+func account_rows(lines: Array[Dictionary], px: int, limit: float) -> int:
+	var n: int = 0
+	for l: Dictionary in lines:
+		n += wrap_text(_body,str(l.text),px,limit).size()
+	return n
+
+## 照显示的先后排；keep 越大越先略掉。第五轮 17：下一局有什么新东西（外壳按存档算好放在 body.next）。
+func account_lines(px: int, limit: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"text":record_rows(px,limit),"keep":0}]
 	var n: Variant = body.get("next")
 	if not n is Dictionary:
-		return ""
-	var out := PackedStringArray()
+		return out
 	if n.has("rank"):
-		out.append("下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)])
-	out.append("结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)])
-	return "\n"+"\n".join(out)
+		out.append({"text":"下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)],"keep":1})
+	out.append({"text":"结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)],"keep":4})
+	if n.get("hint") is Dictionary:
+		out.append({"text":"还有结局没碰到。有人说漏过一句——%s：「%s」" % [str(n.hint.who),str(n.hint.text)],"keep":5})
+	var fresh: Array = n.get("unlocked_now",[])
+	if not fresh.is_empty():
+		out.append({"text":"解锁了%s，下一局能选。" % "".join(fresh.map(func(name: Variant) -> String: return "「%s」" % str(name))),"keep":2})
+	var rows: Array = n.get("unlocks",[])
+	if not rows.is_empty():
+		var r: Dictionary = rows[0]
+		out.append({"text":"离「%s」最近：%s（%d/%d）" % [str(r.name),str(r.left),int(r.have),int(r.need)],"keep":0})
+	return out
 
-func record(balanced: bool = false) -> String:
+## 重玩 2：最近的那种开局带一条进度（细框里填一截绿）。
+func unlock_bar(r: Rect2) -> void:
+	var n: Variant = body.get("next")
+	if not n is Dictionary or (n.get("unlocks",[]) as Array).is_empty():
+		return
+	var row: Dictionary = n.unlocks[0]
+	var part: float = clampf(float(row.get("part",float(row.have)/maxf(1.0,float(row.need)))),0.0,1.0)
+	draw_rect(Rect2(r.position,Vector2(r.size.x*part,r.size.y)),GREEN)
+	draw_rect(r,INK,false,3)
+
+func record() -> String:
+	return "　".join(record_parts())
+
+## 一行放得下就一行，放不下的那几项挪到下一行，不从一项中间断开。
+func record_rows(px: int, limit: float) -> String:
+	var rows: PackedStringArray = [""]
+	for part: String in record_parts():
+		var last: String = rows[-1]
+		var wide: String = part if last == "" else last+"　"+part
+		if last != "" and width(_body,wide,px) > limit:
+			rows.append(part)
+		else:
+			rows[-1] = wide
+	return "\n".join(rows)
+
+func record_parts() -> PackedStringArray:
 	var labels := {"nights_won":"赢了 %d 晚","nights_lost":"输了 %d 晚","items_seen":"见过 %d 件物品",
 		"money_spent":"花了 %d 金币","rings":"物品触发 %d 次","delivered":"送到 %d 件"}
 	var values: PackedStringArray = []
 	for key: String in labels:
-		if body.stats.has(key):
+		if body.stats.has(key) and not (key == "delivered" and int(body.stats[key]) == 0):
 			values.append(labels[key] % int(body.stats[key]))
-	return ("\n" if balanced else "　").join(values)
+	return values
+
+## 赢下第八晚（选结局那页）、输光了那页：背景用「最低处」整张（天里有水、远景淡），
+## 提手站在那块大板上，板另一头是封口坛：赢了它受挫歪着，输了提手 down、坛子平常（统筹 12-27）。
+## 崩出来的钉子等新结局图来了再换，先只画提手和坛子。
+## 新结局图各一处慢动作（统筹 12-27），关掉动效时静止：
+## 先住下：提手被盒子拽着轻轻晃；动了一下：提手慢慢往下掉；平：坛子离板一下；本户：板头压进水里的地方一圈圈波纹。
+const MOVES := {"ending_settle":"hero","ending_moved":"hero","ending_flat":"sealed","ending_household":"splash"}
+var _end_meta: Dictionary = {}
+var _clock: float = 0.0
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if motion > 0 and MOVES.has(world.key) and PackedArt.exists("res://assets/art/scenes/v3/%s.png" % world.key):
+		_clock += delta
+		set_process(true)
+		queue_redraw()
+
+func ending_motion() -> void:
+	var gid: String = str(MOVES.get(world.key,""))
+	var path: String = "res://assets/art/scenes/v3/%s-%s.png" % [world.key,gid]
+	if gid == "" or not PackedArt.exists(path):
+		return
+	if _end_meta.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/scenes/v3/meta.json"))
+		_end_meta = d.get("scenes",{}) if d is Dictionary else {}
+	var box: Array = _end_meta.get(world.key,{}).get(gid,[0,0,3840,2160])
+	var r := Rect2(box[0]*0.5,box[1]*0.5,(box[2]-box[0])*0.5,(box[3]-box[1])*0.5)
+	var tex: Texture2D = Art.scene(path)
+	var t: float = _clock if motion > 0 else 0.0
+	if not is_processing() and motion > 0:
+		set_process(true)
+	match world.key:
+		"ending_settle":
+			var foot := Vector2(r.get_center().x,r.end.y)
+			draw_set_transform(margin+foot,deg_to_rad(1.6)*sin(t*TAU/3.2))
+			draw_texture_rect(tex,Rect2(-foot,Vector2(1920,1080)),false)
+			draw_set_transform(margin)
+		"ending_moved":
+			var dy: float = 18.0*smoothstep(0.0,1.0,fmod(t,4.0)/4.0)
+			draw_texture_rect(tex,Rect2(0,dy,1920,1080),false)
+		"ending_flat":
+			var lift: float = -12.0*pow(maxf(0.0,sin(t*TAU/4.5)),3.0)
+			draw_texture_rect(tex,Rect2(0,lift,1920,1080),false)
+		"ending_household":
+			draw_texture_rect(tex,Rect2(0,0,1920,1080),false)
+			var c := Vector2(r.get_center().x,world.waterline())
+			for i: int in 3:
+				var k: float = fmod(t/2.4+i/3.0,1.0)
+				draw_arc(c,40+180*k,PI*1.05,TAU*0.97,48,Color(Color("#e3faff"),1.0-k),4.0)
+
+func low_board() -> void:
+	if world.key != "fengkoujia":
+		world.still("fengkoujia")
+	world.paint(self,margin,1.0)
+	var won: bool = body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0
+	standing("提手",420,620,300,"idle" if won else "down")
+	standing("封口",1060,620,360,"upset" if won else "idle")
 
 func ending_board() -> void:
 	if body.kind == "先住下":
@@ -175,12 +299,11 @@ func ending_board() -> void:
 		standing("垫子",512,553,542,"rest")
 		person("提手",Rect2(274,570,394,394))
 		return
-	shape([196,1081,439,787,516,802,727,1081],INK)
 	var angle: float = smoothstep(0.52,0.94,progress)*0.118
 	if body.kind == "本户":
 		angle = 0.26
+	_new_board(angle)
 	draw_set_transform(margin+PIVOT,angle)
-	beam(Rect2(-margin.x-510,0,margin.x+902,90))
 	if not cards.is_empty():
 		person("提手",Rect2(-154,-400,505,505))
 		if swallowing:
@@ -189,9 +312,24 @@ func ending_board() -> void:
 		person("封口",Rect2(-239,-441,468,468))
 		person("提手",Rect2(-103,-587,230,230))
 	else:
-		person("提手",Rect2(-221,-415,578,578),"last")
+		# 「动了一下」用 last；输光了（没有结局名）用 down；别的结局 idle（统筹 12-27）
+		var kind: String = str(body.get("kind",""))
+		var pose: String = "last" if kind == "动了一下" else ("down" if kind in ["","<null>","null"] else "idle")
+		person("提手",Rect2(-221,-415,578,578),pose)
 	draw_set_transform(margin)
 
+
+## 板和支架用战斗的新零件（统筹 12-28）：两条木腿放大到脚底落到画面底边，板右头（我方端箍）在支点右边 392，
+## 左头伸出画面外。板的上沿中心对着支点转。
+const BOARD_RIGHT := 392.0
+const LEG_SCALE := 1.41
+
+func _new_board(angle: float) -> void:
+	draw_set_transform(margin+PIVOT,0,Vector2.ONE*LEG_SCALE)
+	BattleParts.put(self,"support",BattleParts.SUPPORT_AT-BattleFrame.PIVOT)
+	draw_set_transform(margin+PIVOT,angle)
+	BattleParts.put(self,"plank",Vector2(BOARD_RIGHT-BattleParts.PLANK_AXIS.x*2,0))
+	draw_set_transform(margin)
 
 func draw_swallow(angle: float) -> void:
 	var t: float = smoothstep(0.0,0.58,progress)

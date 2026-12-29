@@ -98,6 +98,11 @@ static func can(s: Dictionary) -> Array:
 			var back: bool = str(now.get("then", {}).get("do", "")) == "bind" or now.get("options", []).is_empty()
 			if not bool(now.get("skip", false)) and not back:
 				out.erase("leave")
+		"handle":
+			if (s.get("fam_pick", {}) as Dictionary).get("options", []).is_empty():
+				out.erase("fam")
+			if bool(s.get("handle_fixed", false)):
+				out.erase("pick")
 		"night":
 			if now.get("acquaint", []).is_empty():
 				out.erase("acquaint")
@@ -151,8 +156,9 @@ static func top(s: Dictionary) -> Dictionary:
 		tonight = foe_card(s)
 	var op := RunWords.opening()
 	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
-		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
-		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
+		"high_max": int(RunEconomy.e("high_max")), "last_night": int(s["day"]) >= int(RunEconomy.e("days")), "sky": snappedf(sky, 0.01), "tonight": tonight,
+		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", "")),
+		"fam_cards": (s.get("fams", []) + ([s["fam5"]] if str(s.get("fam5", "")) != "" else [])).map(func(f): return RunPool.fam_info(str(f)))}
 
 
 static func shelf(s: Dictionary) -> Dictionary:
@@ -199,12 +205,36 @@ static func _handle(s: Dictionary) -> Dictionary:
 	for i in hs.size():
 		var h: Dictionary = hs[i]
 		var locked: bool = not s["unlocked"].has(str(h["id"]))
-		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked,
-			"unlock": h.get("unlock", "") if locked else ""})
+		var unlock := str(h.get("unlock", "")) if locked else ""
+		var need: Variant = h.get("need")
+		if locked and need is Dictionary:
+			# 累计到哪儿了（重玩 2）：写在解锁那句后面
+			unlock += "（现在 %d / %d" % [mini(int(s.get("tally", {}).get(str(need["key"]), 0)), int(need["n"])), int(need["n"])]
+			unlock += "，已打完 %d 局）" % (int(s.get("run_no", 1)) - 1) if int(need.get("or_runs", 0)) > 0 else "）"
+		# 重玩 4：这种开局打赢过的最高一档（没赢过是 -1）
+		var best := int(s.get("handle_best", {}).get(str(h["id"]), -1)) if s.get("handle_best") is Dictionary else -1
+		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked, "unlock": unlock, "best": best})
 	var ranks: Array = []
 	for r in RunData.get_all()["ranks"]:
 		ranks.append({"rank": int(r["rank"]), "text": str(r["text"]), "locked": int(r["rank"]) > int(s.get("rank_open", 0))})
-	return {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+	var out := {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+	if bool(s.get("handle_fixed", false)):
+		out["options"] = opts.filter(func(o): return str(o["id"]) == "plain")
+	# 这一局一定开哪一类（重玩诊断 1）：三类各一句话、三件招牌；new 上一局没开过，few 图鉴里见得最少
+	var fp: Dictionary = s.get("fam_pick", {}) if s.get("fam_pick") is Dictionary else {}
+	var fams: Array = []
+	for i in (fp.get("options", []) as Array).size():
+		var o: Dictionary = fp["options"][i]
+		var info := RunPool.fam_info(str(o["fam"]))
+		info["i"] = i
+		info["new"] = bool(o.get("new", false))
+		info["few"] = bool(o.get("few", false))
+		info["items"] = (info["show"] as Array).map(func(id): return RunCards.card({"uid": 0, "id": str(id), "tier": 0, "cell": 0}))
+		fams.append(info)
+	if not fams.is_empty():
+		out["fams"] = fams
+		out["fam_i"] = int(fp.get("i", 0))
+	return out
 
 
 static func _map(s: Dictionary) -> Dictionary:
@@ -213,7 +243,7 @@ static func _map(s: Dictionary) -> Dictionary:
 		# 路口卡片的字也过一遍填字：填不出的整句不出（审查二 骨架 9、剧情 5）
 		var line := RunEvents.fill(s, str(o["line"]), o.get("pay", {}).get("bind", {}))
 		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": line, "reward": o["reward"],
-			"weight": str(o.get("weight", "")), "need": str(o.get("need", "")), "deliver": o.get("pay", {}).has("deliver")}
+			"weight": str(o.get("weight", "")), "need": str(o.get("need", "")), "last": str(o.get("last", "")), "deliver": o.get("pay", {}).has("deliver")}
 		if str(o["kind"]) == RunMap.KIND_WILD:
 			v["loot"] = [loot_card(s, o["pay"]["loot"])]
 			v["money"] = int(o["pay"]["money"])
@@ -296,9 +326,12 @@ static func _rack(s: Dictionary) -> Dictionary:
 static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	var need := need_diff(s)
-	return {"foe": foe_card(s), "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
-		"deliver": RunNight.deliver_list(s), "need_diff": need,
-		"need_text": "今晚要比对方重 %d 才能装水，水位上涨后会变少" % need}
+	var div := maxi(1, int(RunData.rules().get("nail_div", 4)))
+	var nails := int(RunFoes.opts(s, true).get("nails", 0))
+	return {"foe": foe_card(s), "nail_step": ceili(float(need) / div), "nail_all": ceili(float(need * nails) / div),
+		"nail_secs": int(RunData.rules().get("nail_deadline", 340)) / 10, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
+		"deliver": RunNight.deliver_list(s), "need_diff": need, "nails": nails,
+		"need_text": "今晚要比对方重 %d 才能装水。水位越涨，这个数越小" % need}
 
 
 ## 今晚的对手，一份给白天的「看今晚的对手」和战前页共用（17 第二节 3）：名字、来历、招、整排架子、实算的卡。
@@ -309,7 +342,7 @@ static func foe_card(s: Dictionary) -> Dictionary:
 	return {"name": t["name"], "who": t["name"], "show": RunWords.who_show(str(t["name"])), "kind": t["kind"],
 		"origin": t.get("origin", ""), "hint": str(t.get("hint", "")), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
-		"planks": [], "line": t.get("line", "")}
+		"planks": [], "line": t.get("line", ""), "money": int(RunFoes.foe_side(s, t).get("money", 0))}   # 对手自己的钱（卡上「它每有 1 金币」）
 
 
 ## 今晚一开场要比对方重多少才能装水：当晚的离水线（第 8 天、难度阶、开关改过的都算进 RunFoes.opts）。
@@ -336,8 +369,13 @@ static func _result(s: Dictionary) -> Dictionary:
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if won else 0}
 	var lost_now := 1 if str(now["kind"]) == "night" and int(sum["winner"]) == 1 and now.get("orig") == null else 0
+	# 第八晚只打一次（输了直接结局，跟输满三晚是两回事）：last 标这一晚；第七晚 next_last 预告明晚
+	var days := int(RunEconomy.e("days"))
+	var night := str(now["kind"]) == "night"
 	return {"winner": int(sum["winner"]), "kind": now["kind"], "gain": gain,
 		"lives": maxi(0, int(RunEconomy.e("high_max")) - int(s["high"]) - lost_now),
+		"last": night and int(s["day"]) >= days, "next_last": night and int(s["day"]) == days - 1,
+		"tip": str(sum.get("tip", "")) if int(sum["winner"]) == 1 else "",
 		"foe_say": (now.get("foe_say", {}) as Dictionary).duplicate() if now.get("foe_say") is Dictionary else {}}
 
 

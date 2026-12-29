@@ -91,6 +91,11 @@ func _glued(line: String, k: int) -> bool:
 		return true
 	if _signed_number_at(line,k) and a == " ":
 		return true
+	# 「2 金币」整个不拆：不许「2 金／币」「2／金币」（第八轮试玩：路边战斗牌底掉下一个「币」）
+	if a == "金" and b == "币":
+		return true
+	if (b == "金" and a == " " and k >= 2 and _digit(line[k-2])) or (b == " " and _digit(a) and k+1 < line.length() and line[k+1] == "金"):
+		return true
 	# 「重 16 的」（e6cce16b 起的写法）：「重」和后面的数不拆
 	if a == " " and _digit(b) and k >= 2 and line[k-2] == "重":
 		return true
@@ -134,6 +139,12 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 
 func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		cut: bool = false, align: int = 0, lines: int = 1, reveal: int = -1) -> void:
+	var _c := FrameCost.begin()
+	_words_raw(box,msg,point,color,cut,align,lines,reveal)
+	FrameCost.add("写字", _c)
+
+func _words_raw(box: Rect2, msg: String, point: int, color: Color,
+		cut: bool, align: int, lines: int, reveal: int) -> void:
 	if msg.is_empty():
 		return
 	var face: Font = _cut if cut and point >= 24 else _body
@@ -165,6 +176,12 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 
 ## 立绘走 ItemArt 的有上限缓存（丢最久没用的）；印记这类小图照旧常驻。
 static func image_at(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _image_at_raw(path)
+	FrameCost.add("取小图标", _c)
+	return _r
+
+static func _image_at_raw(path: String) -> Texture2D:
 	if path.contains("/characters/"):
 		return Art.portrait(path)
 	if not _images.has(path):
@@ -315,7 +332,7 @@ static func mood(data: Dictionary) -> String:
 func portrait(who: String, state: String, big: bool = false) -> Texture2D:
 	var folder: String = "res://assets/art/characters/%s/" % resident_id(who)
 	state = _residents.get("states",{}).get(state,state)
-	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest"]:
+	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest","stomp","down","plain","jia","gou","tao","dou","ding"]:
 		state = "idle"
 	var tex: Texture2D = image_at(folder+state+"-big.png") if big and ResourceLoader.exists(folder+state+"-big.png") else null
 	if tex == null:
@@ -330,23 +347,51 @@ func portrait(who: String, state: String, big: bool = false) -> Texture2D:
 const BIG_FROM := 300.0
 
 func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
+	if who == "提手":
+		rect = hero_squash(rect,Vector2(rect.get_center().x,rect.end.y))
 	stamp(portrait(who,state,maxf(rect.size.x,rect.size.y) > BIG_FROM),rect,tint)
 
 func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
+	var _c := FrameCost.begin()
+	_standing_raw(who, x, y, span, state)
+	FrameCost.add("站人", _c)
+
+func _standing_raw(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
 	var big: bool = span > BIG_FROM
 	var tex: Texture2D = portrait(who,state,big)
 	if tex == null:
 		return
 	var fk: String = "%s/%s%s" % [who, state, "/big" if big else ""]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
 	if not _feet.has(fk):
-		var img: Image = tex.get_image()
-		if img.is_compressed():
-			img.decompress()
-		var used: Rect2i = img.get_used_rect()
-		_feet[fk] = Vector2(used.get_center().x,used.end.y)
+		var pre: Variant = ArtDerived.used_px(tex.resource_path)   # 打包前算好的外框，不从显卡读回立绘
+		if pre != null:
+			var used_px: Rect2i = pre
+			_feet[fk] = Vector2(used_px.get_center().x,used_px.end.y)
+		else:
+			var img: Image = tex.get_image()
+			if img.is_compressed():
+				img.decompress()
+			var used: Rect2i = img.get_used_rect()
+			_feet[fk] = Vector2(used.get_center().x,used.end.y)
 	var factor: float = span/maxf(tex.get_width(),tex.get_height())
 	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
+	if who == "提手":
+		rect = hero_squash(rect,Vector2(x,y))
 	draw_texture_rect(tex,rect,false)
+
+## 提手一点点动（统筹 12-27）：每 3.2 秒落地压一下（竖着扁 4%、横着宽 2%，0.3 秒回来），脚底不动；关掉动效就不动。
+## 画面要持续重画才看得见；不重画的页停在原样。
+func hero_squash(rect: Rect2, foot: Vector2) -> Rect2:
+	if Cut.motion <= 0:
+		return rect
+	var t: float = fmod(Time.get_ticks_msec()/1000.0, 3.2)
+	if t > 0.3:
+		return rect
+	var k: float = sin(t/0.3*PI)
+	var s := Vector2(1.0+0.02*k, 1.0-0.04*k)
+	var size: Vector2 = rect.size*s
+	var pos := Vector2(foot.x-(foot.x-rect.position.x)*s.x, foot.y-(foot.y-rect.position.y)*s.y)
+	return Rect2(pos,size)
 
 ## fill：货卡、背包、图鉴里撑满图框（留一成边）并在左下角标格数；架子和战斗照旧按格数画。
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1, fill: bool = false) -> void:
@@ -364,7 +409,7 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		return
 	if hook_y >= 0:
 		draw_line(Vector2(rect.get_center().x,hook_y),rect.get_center(),INK,7)
-	if fill:
+	if fill and not bool(card.get("hide_cells",false)):
 		ItemView.draw_cells(self,rect,int(card.get("cells",1)))
 	var tier: int = int(card.get("tier",0))
 	var tex: Texture2D = Art.get_art(card).get("base")
@@ -377,16 +422,73 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		slab(r.grow(-7-tier*2),PAPER)
 		words(r.grow(-10), str(card.get("name","物")).left(1), 40, INK,true,1)
 
+## 路边野物的图（12-27）：按名字在 data/foes/wild.json 里找编号，assets/art/characters/wild/<编号>.png；没画好的返回 null。
+static var _wild_ids: Dictionary = {}
+func wild_art(name: String) -> Texture2D:
+	if _wild_ids.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/foes/wild.json"))
+		if data is Array:
+			for w: Variant in data:
+				if w is Dictionary:
+					_wild_ids[str(w.get("name",""))] = str(w.get("id",""))
+	var id: String = str(_wild_ids.get(name,""))
+	var path: String = "res://assets/art/characters/wild/%s.png" % id
+	return image_at(path) if id != "" and ResourceLoader.exists(path) else null
+
+## 野物图的不透明外框：打包前算好的（derived.bin）先用；没有才从图上读，读过记下来。
+## 原来每画一帧都从显卡读回整张图再找外框，路口有路边战斗那张牌时，指一下、点一下就一帧四十多毫秒（day9 验收）。
+static var _wild_used: Dictionary = {}
+func wild_used(tex: Texture2D) -> Rect2i:
+	var path: String = tex.resource_path
+	if _wild_used.has(path):
+		return _wild_used[path]
+	var pre: Variant = ArtDerived.used_px(path)
+	var used: Rect2i
+	if pre != null:
+		used = pre
+	else:
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		used = img.get_used_rect()
+	_wild_used[path] = used
+	return used
+
+## 野物站着画：脚底落在 foot，长边 span
+func wild_standing(name: String, foot: Vector2, span: float) -> bool:
+	var tex: Texture2D = wild_art(name)
+	if tex == null:
+		return false
+	var used: Rect2i = wild_used(tex)
+	var k: float = span/maxf(used.size.x,used.size.y)
+	var size := Vector2(used.size)*k
+	draw_texture_rect_region(tex,Rect2(foot-Vector2(size.x*0.5,size.y),size),Rect2(used))
+	return true
+
 ## 新画风的天兜和远跷跷板（extra03 的贴图画好之前，先从中街那张新场景里取，统筹 12-27）
 const NEW_SKY := "res://assets/art/scenes/v3/dangzhong-sky.png"
 const NEW_GROUND := "res://assets/art/scenes/v3/dangzhong.png"
 const FAR_SRC := Rect2(2700,540,1050,330)   # 4K 里远跷跷板那一块（板面 y 830）
 
+## 天只画上沿一道布边（统筹 12-28：天肚子从左上角压下来盖住标题和字）。取中街新天没有天肚子的那一段，
+## 一正一反接着铺满（带鱼屏也铺到边），接缝处上下沿对得上。depth、anchor 留给旧画法。
+const SKY_EDGE_SRC := Rect2(1680,0,2160,124)   # 4K 里天的上沿，最深约 82 像素
+
 func sky(depth: float, anchor: Vector2 = Vector2(740,0)) -> void:
-	if ResourceLoader.exists(NEW_SKY):
+	if PackedArt.exists(NEW_SKY):
 		var tex: Texture2D = Art.scene(NEW_SKY)
 		if tex != null:
-			draw_texture_rect(tex,Rect2(-margin.x,0,1920+margin.x*2,1080*lerpf(1.0,1.89,depth)),false)
+			var w: float = SKY_EDGE_SRC.size.x*0.5
+			var h: float = SKY_EDGE_SRC.size.y*0.5
+			var x: float = -margin.x
+			var flip := false
+			while x < 1920+margin.x:
+				# 反着的那张：以这张右沿为原点左右镜像再画
+				draw_set_transform(margin+(Vector2(x+w,0) if flip else Vector2(x,0)),0,Vector2(-1,1) if flip else Vector2.ONE)
+				draw_texture_rect_region(tex,Rect2(0,0,w,h),SKY_EDGE_SRC)
+				x += w
+				flip = not flip
+			draw_set_transform(margin)
 			return
 	_old_sky(depth,anchor)
 
@@ -410,7 +512,7 @@ func water(y: float) -> void:
 		shape([0,0,181,-4,239,5,93,8],PAPER,p)
 
 func far_board(pos: Vector2) -> void:
-	if ResourceLoader.exists(NEW_GROUND):
+	if PackedArt.exists(NEW_GROUND):
 		var tex: Texture2D = Art.scene(NEW_GROUND)
 		if tex != null:
 			var k: float = 347.0/FAR_SRC.size.x

@@ -1,5 +1,6 @@
 extends "res://src/view/screens/press.gd"
 ## 每张画面只有一块读条。指针只决定读什么，位置由版面分配，整块不设热区。
+const UI := preload("res://src/view/screens/ui_kit.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
 const Shelf := preload("res://src/view/screens/shelf.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
@@ -357,6 +358,7 @@ const EFFECT_POINTS := [34,32,30,28,26,24] # 字号（大字号再乘 1.25）；
 const NOTE_POINT := 24                      # 画出来不小于 24 逻辑像素，即 1280×720 下 16 像素
 const EFFECT_FLOOR := 30
 const NOTE_FLOOR := 24
+const NOTE_EDGE := 20.0   # 小字离卡底至少这么多
 
 var side_rows: Array[Dictionary] = []      # 给检查用：这张卡画了哪些效果行（文字、框、字号）
 
@@ -368,8 +370,7 @@ func merging() -> bool:
 func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	side_rows.clear()
 	_gap = 6.0
-	draw_rect(r,PAPER)
-	draw_rect(r,INK,false,3)
+	UI.draw(self,"info-frame",r)   # 钉扣说明卡（统筹 12-28 界面零件）
 	var x: float = r.position.x+16
 	var w: float = r.size.x-32
 	var y: float = r.position.y+10
@@ -436,18 +437,20 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		side_rows.append({"text":text,"box":Rect2(tx,y,ew,h),"point":note_pt})
 		y += h
 	# 名词解释：放不下就少放；「N 级解锁」最后
+	# 钉扣卡底边有一截厚边，小字留到厚边以上；放不下就少写一条，不压在边上
+	var note_bottom: float = r.end.y-NOTE_EDGE
 	var star: String = _star_line(card)
 	var star_h: float = _block_height([star],note_pt,w,scale) if star != "" else 0.0
 	for i: int in footnotes.size():
 		var text: String = footnotes[i].replace("　","：")
 		var h: float = _block_height([text],note_pt,w,scale)
-		if y+h+star_h > bottom:
+		if y+h+star_h > note_bottom:
 			break
 		words(Rect2(x,y,w,h),text,note_pt,INK.lerp(PLUM,0.5),false,0,_wrap_count(text,note_pt,w,scale))
 		if i < note_keys.size():
 			note_boxes.append({"key":note_keys[i],"rect":Rect2(x,y,w,h)})
 		y += h+4
-	if star != "" and y+star_h <= bottom:
+	if star != "" and y+star_h <= note_bottom:
 		words(Rect2(x,y,w,star_h),star,note_pt,PLUM,false,0,_wrap_count(star,note_pt,w,scale))
 	if not pending.is_empty():
 		Notes.mark_seen(pending)
@@ -514,8 +517,7 @@ func _star_line(card: Dictionary) -> String:
 func diff_card(r: Rect2) -> void:
 	side_rows.clear()
 	_gap = 6.0
-	draw_rect(r,PAPER)
-	draw_rect(r,INK,false,3)
+	UI.draw(self,"info-frame",r)   # 钉扣说明卡（统筹 12-28 界面零件）
 	var before: Dictionary = columns[0]
 	var after: Dictionary = columns[1]
 	var subject: Dictionary = after if not after.is_empty() else before

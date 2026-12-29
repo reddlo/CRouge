@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="252" viewBox="0 0 232 252" data-at="29 278" data-pivot="116.0 126.0" data-margins="57 54 30 30" data-stretch="57 54 145 168" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>物品选中底</title>
+  <g transform="translate(-29 -278) scale(1.5)">
+    <g transform="translate(22.667 188.17) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H141.8Q148 0 148 6.2V152L138 162 H6.2 Q0 162 0 155.8Z" fill="#e6e7d4" stroke="#526236" stroke-width="3.6" />
+    </g>
+    <rect x="23.667" y="189.67" width="27" height="22" rx="2" fill="#526236" />
+    <g transform="translate(36.667 200.67) rotate(0) scale(0.8182)">
+      <path d="M-8 -1L-2 6L9 -7" fill="none" stroke="#fffcf3" stroke-width="2.95" />
+    </g>
+  </g>
+</svg>

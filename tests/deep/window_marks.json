@@ -1,0 +1,9 @@
+{
+ "scene": "res://tests/deep/window_real.gd",
+ "actions": [
+  {"call": "kind_page", "args": [3, ["plain", "tao"], 2]}, {"wait": 3},
+  {"call": "marks_page"}, {"sec": 2.0}, {"shot": "01-选开局页的赢过记号"},
+  {"call": "open_book", "args": [0]}, {"sec": 2.0}, {"shot": "02-图鉴物品页的赢过记号"},
+  {"call": "done"}
+ ]
+}

@@ -30,7 +30,7 @@ def watch(handle, pid, name):
     user = ctypes.WinDLL("user32", use_last_error=True)
     user.GetThreadDesktop.restype = ctypes.c_void_p
     seen, stolen = set(), set()
-    deadline = time.monotonic() + 55
+    deadline = time.monotonic() + float(os.environ.get("CAPTURE_DEADLINE", "55"))   # 分段量（parts）一次放几整场，要长一点
     checks = 0
     peak = 0
     while True:
@@ -51,7 +51,7 @@ def watch(handle, pid, name):
             break
         if time.monotonic() > deadline:
             win32process.TerminateProcess(handle, 1)
-            raise TimeoutError("截图超过 55 秒")
+            raise TimeoutError("截图超时")
     code = win32process.GetExitCodeProcess(handle)
     print(f"私有桌面 {checks} 次检查，前台命中 {len(stolen)}，峰值 {peak/1048576:.1f} MiB，退出 {code}")
     if stolen or code:

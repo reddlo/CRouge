@@ -176,9 +176,9 @@ static func unit_cases() -> Array:
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
 	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 大衣夹的「至多」没写杯：%s" % oil)
-	out.append_array(_both("wutan", [2], ["0.2 秒"], ["加成最多 28"], "5"))
+	out.append_array(_both("wutan", [2], ["攒着东西时多封"], ["加成最多 28"], "5"))   # 卡面第二批：换算率去掉，攒着东西就固定多封几秒
 	var jar := _static("wutan", 2)
-	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("攒着东西时多封 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 暖水瓶的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
@@ -351,7 +351,7 @@ static func plain2_cases() -> Array:
 	out.append_array(_both("chenggan", [0], ["少算一次，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
-	out.append_array(_both("douyanban", [0], ["放一个重 22"], [], "12-27"))
+	out.append_array(_both("douyanban", [0], ["放一个重 24"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
 		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="37" height="37" viewBox="0 0 37 37" data-at="28 312" data-pivot="18 18" stroke-linecap="round" stroke-linejoin="round">
+  <title>计时</title>
+  <g transform="translate(18 18) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(0.8182)">
+      <path d="M-9 0A9 9 0 1 1 9 0A9 9 0 1 1 -9 0ZM0 -5V1L4 3" fill="none" stroke="#748249" stroke-width="2.35" />
+    </g>
+  </g>
+</svg>

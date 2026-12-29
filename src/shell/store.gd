@@ -9,6 +9,7 @@ const DEFAULTS := {
 	"large": false, "motion": 2, "window": 0, "vsync": true, "patterns": false, "dialogue": 1,
 	"guide_done": false,
 	"auto_fast": true,
+	"battle_speed": 1.0,   # 战斗倍速记住上次选的（第七轮试玩）；0.5、1、2、4，暂停和逐步不记
 }
 
 var dir: String = RunSave.home()
@@ -56,6 +57,12 @@ func load_meta() -> Dictionary:
 
 ## 存跨局记录。回真是存成了；没存成时话已经记下（take_errors 取）。
 func save_meta(meta: Dictionary) -> bool:
+	var _c := FrameCost.begin()
+	var _r = _save_meta_raw(meta)
+	FrameCost.add("存档", _c)
+	return _r
+
+func _save_meta_raw(meta: Dictionary) -> bool:
 	var err := RunSave.write_json(RunSave.meta_path(dir), meta)
 	_note(err)
 	return err == ""
@@ -96,9 +103,20 @@ static func renamed() -> Dictionary:
 
 ## 存一局。回真是存成了。
 func save_run(state: Dictionary) -> bool:
+	var _c := FrameCost.begin()
+	var _r = _save_run_raw(state)
+	FrameCost.add("存档", _c)
+	return _r
+
+func _save_run_raw(state: Dictionary) -> bool:
 	if state.is_empty():
 		return true
+	var t0 := Time.get_ticks_msec()
 	var err := RunSave.save_run(dir, state)
+	var took := Time.get_ticks_msec() - t0
+	if took > 200:
+		# 存一次档平时几毫秒；慢到这样多半是盘忙或杀毒软件在扫，日志里留一笔（找那次 11.7 秒的卡顿）
+		print("SAVE_SLOW %d ms %s" % [took, RunSave.run_path(dir)])
 	_note(err)
 	return err == ""
 

@@ -6,13 +6,13 @@ class_name RunVerbs
 ## 数据里写了这里没有的键，当场 push_error 并当不满足，不许静默跳过，不许印给玩家。
 const NEED_SPEC := {
 	"money": "int", "free_cell": "int", "belly_empty": "int", "empty_belly": "int", "has": null, "here": "str",
-	"arch_free": "bool", "flag": "str", "no_flag": "str", "no_debt": "bool", "debt_payable": "bool", "has_away": null,
+	"arch_free": "bool", "flag": "str", "flag_any": null, "no_flag": "str", "no_debt": "bool", "debt_payable": "bool", "has_away": null,
 	"quest_left": {"who": "str", "min": "int"},
 }
 const DO_SPEC := {
 	"gain_plank": {"id": "str", "price": "int"}, "money": "int",
 	"gain_item": {"size": "int", "tier": null, "fam": "str", "from": "str", "tonight_only": "bool", "id": "str"},
-	"lose_item": "str", "quest_in": null, "quest_give": null, "take_out": "str", "nest": {"uid": "str", "into": "str"},
+	"lose_item": "str", "pawn": {"item": "str", "to": "str"}, "quest_in": null, "quest_give": null, "take_out": "str", "nest": {"uid": "str", "into": "str"},
 	"tier_up": "str", "dent": {"who": "str", "dent": "str", "id": "str"}, "flaw_off": {"who": "str", "to": "str"},
 	"off_tonight": "str", "switch": {"who": null, "key": "str", "v": null, "span": "str"}, "lock_inner": "str",
 	"arch": ["prop", "prop_lean", "carry"], "foe": "str", "flag": "str", "unflag": "str",
@@ -25,7 +25,7 @@ const DO_SPEC := {
 	"fam5": "str", "deliver": null,
 }
 ## 动词名单（老调用方用；和 DO_SPEC 的键一致，测试查）。
-const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
+const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "pawn", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
 	"flaw_off", "off_tonight", "switch", "lock_inner", "arch", "foe", "flag", "unflag", "person", "stall", "step",
 	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt", "repay", "recall",
 	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver", "peek"]
@@ -158,6 +158,8 @@ static func taken_refs(ch: Dictionary) -> Array:
 			continue
 		if v.has("lose_item"):
 			out.append(str(v["lose_item"]))
+		if v.has("pawn") and v["pawn"] is Dictionary:
+			out.append(str(v["pawn"].get("item", "")))
 		elif v.has("away") and v["away"] is Dictionary:
 			out.append(str(v["away"].get("item", "")))
 	return out
@@ -209,6 +211,10 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 			return "拱上占着" if state["flags"].has("你.拱.占着") else ""
 		"flag":
 			return "" if state["flags"].has(str(v)) else "还不行"
+		"flag_any":
+			# 几个标记有一个就行（第六天倒倒那拍：三处听来的任得一处；统筹 12-27 写作线第 4 条）
+			var fs: Array = v if v is Array else [v]
+			return "" if fs.any(func(f): return state["flags"].has(str(f))) else "还不行"
 		"no_flag":
 			return "已经办过了" if state["flags"].has(str(v)) else ""
 	return ""
@@ -274,6 +280,26 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 				item_of(state, bind, x)["inner"] = null
 			else:
 				RunShelf.take(state, ref(bind, x))
+		"pawn":
+			# 押给某位：东西从你这儿拿走，记在 kept_by 里，立「<to>.收了你的」；以后花钱能原样赎回（gain_item from 它），
+			# 它来当对手时挂在它架子最外头（统筹 12-27 写作线第 5 条：「在我这儿长大的」那场要有路可走）
+			var it := target(state, bind, x.get("item", ""))
+			var to := str(x.get("to", ""))
+			if it.is_empty() or to == "":
+				return true
+			var taken: Dictionary
+			if is_inner(bind, x.get("item", "")):
+				taken = (it as Dictionary).duplicate(true)
+				item_of(state, bind, x.get("item", ""))["inner"] = null
+			else:
+				taken = RunShelf.take(state, ref(bind, x.get("item", "")))
+			if taken.is_empty():
+				return true
+			taken["cell"] = 0
+			var kept: Array = state.get("kept_by", [])
+			kept.append({"to": to, "item": taken})
+			state["kept_by"] = kept
+			state["flags"]["%s.收了你的" % to] = true
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
 			if _into_pick(x):
@@ -410,11 +436,22 @@ static func arch_switches(how: String) -> Array:
 	return []
 
 
+## 一夜的觉送到垫子那儿（「垫子.今晚要你垫」）：它当晚睡这一夜，要你替它顶板——当晚照「站到板底下，站正」算，
+## 垫子算歇过（从此从一数起）。同一天已经顶过板的不再叠一层（统筹 12-27 写作线第 7 条）。
+static func dianzi_wants_you(state: Dictionary) -> void:
+	var day := int(state["day"])
+	if not state["switches"].any(func(w): return w is Dictionary and int(w.get("day", -1)) == day and str(w.get("from", "")) == "arch"):
+		_arch(state, "prop")
+	if not state["flags"].has("垫子.歇过"):
+		apply(state, {"flag": "垫子.歇过"}, {})
+
+
 static func _arch(state: Dictionary, how: String) -> void:
 	var day := int(state["day"])
 	for w in arch_switches(how):
 		var w2: Dictionary = w.duplicate(true)
 		w2["day"] = day
+		w2["from"] = "arch"  # 记一下是顶板来的：同一天别叠两层（写作线第 7 条）
 		state["switches"].append(w2)
 	if how == "carry":
 		state["flags"]["你.拱.能捎"] = true
@@ -429,6 +466,8 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 				state["spent_total"] = int(state.get("spent_total", 0)) - int(x)
 		"flag":
 			state["flags"][str(x)] = true
+			if str(x) == "垫子.今晚要你垫":
+				dianzi_wants_you(state)
 			if str(x) == "垫子.歇过" and int(state.get("dianzi_rest", 0)) == 0:
 				state["dianzi_rest"] = int(state["day"])  # 从第二天起垫子从一数起（审查二 剧情 2）
 		"unflag":

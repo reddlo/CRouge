@@ -20,6 +20,10 @@ CASES = [
     ({"when": {"flags_none": "a.b"}}, 1),             # 不是列表
     ({"when": {"flags_all": ["a.b"], "flags_none": ["a.b"]}}, 1),  # 永远不出
     ({"when": ["a.b"]}, 1),
+    ({"when": {"flags_any": ["a.b", "c.d"]}}, 0),
+    ({"when": {"helped_most": "撑着"}}, 0),
+    ({"when": {"helped_most": ["撑着", "浅浅"]}}, 0),
+    ({"when": {"helped_most": 3}}, 1),
 ]
 
 bad = 0

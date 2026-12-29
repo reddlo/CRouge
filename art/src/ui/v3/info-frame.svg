@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="606" height="482" viewBox="0 0 606 482" data-at="1297 91" data-pivot="303.0 241.0" data-margins="36 54 102 43" data-stretch="36 54 468 385" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>钉扣说明卡</title>
+  <g transform="translate(-1297 -91) scale(1.5)">
+    <g transform="translate(868.67 72) rotate(0) scale(1 1)">
+      <path d="M0 8.68 Q0 0 8.68 0H387.32Q396 0 396 8.68V292L382 306 H8.68 Q0 306 0 297.32Z" fill="#dcd7c9" stroke="#181926" stroke-width="2.8" />
+    </g>
+    <g transform="translate(866.67 68) rotate(0) scale(1 1)">
+      <path d="M0 8.68 Q0 0 8.68 0H391.32Q400 0 400 8.68V290L386 304 H8.68 Q0 304 0 295.32Z" fill="#fffcf3" stroke="#181926" stroke-width="2.8" />
+    </g>
+    <g transform="translate(1210.67 68) rotate(0) scale(1 1)">
+      <rect x="-6" y="-5" width="12" height="18" rx="3" fill="#594469" stroke="#181926" stroke-width="2.35" />
+      <circle cx="0" cy="7.2" r="2.1" fill="#fffcf3" />
+    </g>
+    <g transform="translate(1240.67 68) rotate(0) scale(1 1)">
+      <rect x="-6" y="-5" width="12" height="18" rx="3" fill="#594469" stroke="#181926" stroke-width="2.35" />
+      <circle cx="0" cy="7.2" r="2.1" fill="#fffcf3" />
+    </g>
+  </g>
+</svg>

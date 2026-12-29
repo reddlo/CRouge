@@ -144,7 +144,7 @@ func bought_at(owner: Dictionary) -> int:
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
 	var next: String = {"merge":"合成升级","nest":"放进去","bag":"收进背包","take_out":"取出来","sell":"卖给店主",
-		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
+		"swap_part":"装上"+str({"mouth":"触发配件","bottom":"效果配件","lining":"加成配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
 		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背包"
 	elif action["do"] == "move":
@@ -210,6 +210,12 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 	var after: Variant = entry.get("after",card)
 	var from: Dictionary = with_lines(card,before) if before is Dictionary else {}
 	var to: Dictionary = with_lines(card,after) if after is Dictionary else {}
+	if entry.get("plank",false) and str(card.get("text","")) != "":
+		# 木板的说法用卡上手写的那一句（写作线统一过），不用引擎拼的「下方那一段放了块时……」
+		for d: Dictionary in [from,to]:
+			if not d.is_empty():
+				d.erase("says")
+				d["lines"] = [{"on":str(card.text),"do":"","to":"","limit":""}]
 	var cell: int = 0 if entry.get("where") == "bag" else int(entry.get("cell",card.get("cell",0)))
 	if not to.is_empty() and entry.get("after") is Dictionary and not entry.after.has("tier") and merging:
 		# 合成只合同等级的两件，合完升一级（规则 ops.can_merge）；引擎预览不带等级，界面按这条补上
@@ -220,7 +226,11 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 	return [under(from,cell,arms),under(to,cell,arms)]
 
 func paint(s: Screen, owner: Dictionary, owners: Array, y: float) -> void:
-	var shows: Array[Dictionary] = cards_for(owner,owners,s.view.get("shelf",{}).get("planks",[]))
+	# 铺板时还没铺上的那块在 body.options 里（写作线 12-27：预览用卡上那一句）
+	var planks: Array = s.view.get("shelf",{}).get("planks",[]).duplicate()
+	if s.view.get("phase","") == "plank" and s.view.get("body",{}).get("options") is Array:
+		planks.append_array(s.view.body.options)
+	var shows: Array[Dictionary] = cards_for(owner,owners,planks)
 	note(s,shows[0],shows[1],113,y,false)
 	note(s,shows[1],shows[0],1051,y,true,error)
 	s.shape([0,0,59,0,59,-24,129,19,59,62,59,38,0,38],s.INK,Vector2(891,y+163))
@@ -236,7 +246,9 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 	s.slab(Rect2(x+13,y+11,188,117),bg,-6)
 	s.words(Rect2(x+24,y+11,163,115),"之后" if later else "现在",38,s.PAPER,true,1)
 	if why != "":
-		s.words(Rect2(x+48,y+152,650,161),"做不到",41,s.PLUM,true,1)
+		# 第六轮试玩二 4：写做不到的具体原因（「安装要 3 金币，你有 2」），不只写「做不到」
+		s.words(Rect2(x+48,y+140,650,70),"做不到",38,s.PLUM,true,1)
+		s.words(Rect2(x+48,y+214,650,150),why,30,s.INK,false,1,3)
 		return
 	if later and unchanged() and int(data.get("cell",0)) == 0:
 		s.words(Rect2(x+48,y+152,650,161),"在背包里，挂上才生效。",33,s.PLUM,false,1)

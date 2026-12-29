@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" data-at="1200 428" data-pivot="24 24" stroke-linecap="round" stroke-linejoin="round">
+  <title>路边战斗角标</title>
+  <g transform="translate(24 24) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1.1364)">
+      <path d="M-6 3L5 -9L10 -10L9 -5L-3 6M-9 1L-1 9M-6 6L-10 10M-3 -2L-9 -8L-9 -10L-5 -9L0 -5M4 0L7 4M2 8L9 1M6 5L10 9" fill="none" stroke="#fffcf3" stroke-width="2.35" />
+    </g>
+  </g>
+</svg>

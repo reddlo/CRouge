@@ -43,6 +43,12 @@ func _ready() -> void:
 
 
 func show_view(data: Dictionary) -> void:
+	var _c := FrameCost.begin()
+	_show_view_raw(data)
+	FrameCost.add("换页", _c)
+	
+
+func _show_view_raw(data: Dictionary) -> void:
 	view = data
 	var was := phase
 	phase = str(data.get("phase", ""))
@@ -107,6 +113,39 @@ func _process(_delta: float) -> void:
 	_wait.visible = _worker.busy() and _worker.waited_ms() > 150
 
 
+## 开机后在标题上把各页先备好（每帧备一页，先在后台线程读好场景和脚本，主线程只实例化），
+## 第一次进哪一页都不用当场建。顺序按一局里先碰到的先备。
+const WARM := ["map", "shop", "event", "pick", "rack", "battle", "night", "plank", "wild", "end", "handle", "seen", "settings", "pause"]
+var warmed: Dictionary = {}   # 页名 -> 实例化用了几毫秒（长跑脚本看）
+
+func warm() -> void:
+	for name: String in WARM:
+		var path: String = BATTLE if name == "battle" else SCREENS % name
+		if ResourceLoader.exists(path):
+			ResourceLoader.load_threaded_request(path, "", true)
+	for name: String in WARM:
+		if _pages.has(name):
+			continue
+		var path: String = BATTLE if name == "battle" else SCREENS % name
+		while ResourceLoader.exists(path) and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		if ResourceLoader.exists(path):
+			ResourceLoader.load_threaded_get(path)   # 留在资源缓存里，下面 load() 直接拿
+		if _pages.has(name):
+			continue
+		var t0 := Time.get_ticks_msec()
+		var node := _page(name)
+		if node != current:
+			node.visible = false
+		warmed[name] = Time.get_ticks_msec() - t0
+		await get_tree().process_frame
+	# 战斗里四种块的图和轮廓也一帧备一张：第一次落某种块那一帧不当场读（day9 验收 battle/d4 一帧 125 毫秒）
+	var t1 := Time.get_ticks_msec()
+	for i: int in BlockPrint.KEYS.size():
+		BlockPrint.warm(i)
+		await get_tree().process_frame
+	warmed["blocks"] = Time.get_ticks_msec() - t1
+
 func _page(name: String) -> Control:
 	var key := name
 	if not _pages.has(key):
@@ -119,6 +158,12 @@ func _page(name: String) -> Control:
 
 
 func _make(name: String) -> Control:
+	var _c := FrameCost.begin()
+	var _r = __make_raw(name)
+	FrameCost.add("建页", _c)
+	return _r
+
+func __make_raw(name: String) -> Control:
 	match name:
 		"battle":
 			if _usable(BATTLE):
@@ -163,6 +208,9 @@ func _need_log(me: Dictionary, foe: Dictionary, opts: Dictionary) -> void:
 		if _worker.busy("battle"):
 			return
 	_battle = {"key": key, "me": me, "foe": foe, "opts": opts}
+	if int(_primed.get("key", -1)) == key and _primed.has("run"):
+		_battle["run"] = _primed.run   # 后台已经算好了
+		return
 	var full: Dictionary = opts.duplicate(true)
 	full["log"] = true
 	# 当场算（第三轮 2）：带日志打一场只要 3 到 5 毫秒。原来丢给后台线程，算好之前战斗页上留的是上一场的收场
@@ -255,22 +303,61 @@ func _on_done(tag: String, result: Variant) -> void:
 ## 给战斗、战后两页的选项：骨架给的双方实战卡片原名转过去（me_cards 另给一份 shelf_cards），
 ## 双边要数几声（calls_need）取这一场的结果。
 func _replay_opts() -> Dictionary:
-	var o: Dictionary = _battle.opts.duplicate(true)
-	o["source"] = "%s-%s" % [view.get("top", {}).get("day", 0), phase]
-	o.merge(view.get("settings", {}), true)
-	var body: Dictionary = view.get("body", {})
+	return replay_opts_for(_battle.opts, view, phase, _battle.get("run", {}))
+
+static func replay_opts_for(battle_opts: Dictionary, data: Dictionary, which: String, run: Dictionary) -> Dictionary:
+	var o: Dictionary = battle_opts.duplicate(true)
+	o["source"] = "%s-%s" % [data.get("top", {}).get("day", 0), which]
+	o.merge(data.get("settings", {}), true)
+	var body: Dictionary = data.get("body", {})
 	for k: String in ["me_cards", "foe_cards"]:
 		if body.get(k) is Array:
 			o[k] = body[k]
 	if o.has("me_cards"):
 		o["shelf_cards"] = o["me_cards"]
-	o["calls_need"] = _battle.get("run", {}).get("calls_need", [])
+	o["calls_need"] = run.get("calls_need", [])
 	return o
 
 
+## 后台线程里先把下一场战斗算好、谱排好（外壳算动作时顺手做，main._act_and_view）：
+## 进战斗那一帧只要把排好的谱装上，不再当场把整场日志过一遍。data 是带着 settings 的战斗页画面。
+static func prepare(data: Dictionary, catalog: Variant) -> Dictionary:
+	var body: Dictionary = data.get("body", {})
+	var me: Dictionary = body.get("me", {})
+	var foe: Dictionary = body.get("foe", {})
+	var opts: Dictionary = body.get("opts", {})
+	var full: Dictionary = opts.duplicate(true)
+	full["log"] = true
+	var out := {"key": hash([me, foe, opts]), "run": RunBattle.run(me, foe, full)}
+	if out.run.has("error") or not out.run.get("log") is Array:
+		return out
+	var o := replay_opts_for(opts, data, "battle", out.run)
+	var replay: RefCounted = load("res://src/view/battle/battle_replay.gd").new()
+	if replay.call("setup", me, foe, out.run.log, catalog, o.duplicate()):
+		out["replay"] = replay
+		out["opts"] = o
+	return out
+
+var _primed: Dictionary = {}
+
+## 外壳把后台算好的那一场交过来；下一次装的正是这一场就直接用。
+func prime(prep: Dictionary) -> void:
+	_primed = prep
+
+
 func _setup_battle() -> void:
+	var _c := FrameCost.begin()
+	__setup_battle_raw()
+	FrameCost.add("装战斗", _c)
+	
+
+func __setup_battle_raw() -> void:
 	var log: Array = _battle.run.get("log", [])
-	if current.call("setup", _battle.me, _battle.foe, log, catalog, _replay_opts()):
+	var o := _replay_opts()
+	if int(_primed.get("key", -1)) == int(_battle.key) and _primed.has("replay") and str(o) == str(_primed.get("opts")):
+		o["_replay"] = _primed.replay   # 谱在后台排好了：战斗页直接装上
+	_primed = {}
+	if current.call("setup", _battle.me, _battle.foe, log, catalog, o):
 		_shown_key["battle"] = int(_battle.key)
 		battle_shown.emit(current, _battle.opts, log, int(view.get("top", {}).get("day", 1)), str(view.get("body", {}).get("kind", "night")))
 	else:

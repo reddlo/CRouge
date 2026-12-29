@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="158" viewBox="0 0 508 158" data-at="756 186" data-pivot="254.0 79.0" data-margins="249 26 30 54" data-stretch="249 26 229 78" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>结算对话框</title>
+  <g transform="translate(-756 -186) scale(1.5)">
+    <g transform="translate(506.67 126.67) rotate(0) scale(1 1)">
+      <path d="M10 0H323Q333 0 333 10V70Q333 80 323 80H160L142 100L140 80H10Q0 80 0 70V10Q0 0 10 0Z" fill="#fffcf3" stroke="#181926" stroke-width="3.1" />
+    </g>
+  </g>
+</svg>

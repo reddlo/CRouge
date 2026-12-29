@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="904" height="28" viewBox="0 0 904 28" data-at="176 800" data-pivot="452.0 14.0" stroke-linecap="round" stroke-linejoin="round">
+  <title>五格整杆含吊扣</title>
+  <g transform="translate(-176 -800) scale(1.5)">
+    <rect x="120.4667" y="537.1" width="596.4" height="10.4" rx="3.5" fill="#fffcf3" stroke="#181926" stroke-width="3.6" />
+    <rect x="120.6667" y="536.8" width="13" height="11" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.6" />
+    <circle cx="127.1667" cy="542.3" r="1.8" fill="#fffcf3" />
+    <rect x="703.6667" y="536.8" width="13" height="11" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.6" />
+    <circle cx="710.1667" cy="542.3" r="1.8" fill="#fffcf3" />
+    <rect x="172.6667" y="536.3" width="12" height="12" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.3" />
+    <rect x="177.0667" y="537.7" width="3.2" height="4.9" rx="1" fill="#fffcf3" />
+    <rect x="292.6667" y="536.3" width="12" height="12" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.3" />
+    <rect x="297.0667" y="537.7" width="3.2" height="4.9" rx="1" fill="#fffcf3" />
+    <rect x="412.6667" y="536.3" width="12" height="12" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.3" />
+    <rect x="417.0667" y="537.7" width="3.2" height="4.9" rx="1" fill="#fffcf3" />
+    <rect x="532.6667" y="536.3" width="12" height="12" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.3" />
+    <rect x="537.0667" y="537.7" width="3.2" height="4.9" rx="1" fill="#fffcf3" />
+    <rect x="652.6667" y="536.3" width="12" height="12" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.3" />
+    <rect x="657.0667" y="537.7" width="3.2" height="4.9" rx="1" fill="#fffcf3" />
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="222" viewBox="0 0 648 222" stroke-linejoin="round" stroke-linecap="round" data-anchor="364 -83" data-origin="596 756">
+  <g id="leg-left">
+    <path d="M275 6L378 15L118 217H12Q3 217 6 208Z" fill="#FFFCF3" stroke="#181926" stroke-width="10" />
+    <path d="M82 151L142 198" fill="none" stroke="#181926" stroke-width="7.5" />
+    <path d="M161 120L239 60M148 130L134 141" fill="none" stroke="#181926" stroke-width="4.35" />
+  </g>
+  <g id="leg-right">
+    <path d="M370 14L444 8L641 206Q646 217 635 217H544L334 44Z" fill="#FFFCF3" stroke="#181926" stroke-width="10" />
+    <path d="M596 160L531 206" fill="none" stroke="#181926" stroke-width="7.5" />
+    <path d="M502 142L448 92M513 152L520 159" fill="none" stroke="#181926" stroke-width="4.35" />
+  </g>
+  <g id="pivot">
+    <path d="M239 5H489L447 63Q442 70 432 70H294Q284 70 278 62Z" fill="#181926" stroke="#181926" stroke-width="7" />
+  </g>
+  <g id="pins">
+    <circle cx="304" cy="44" r="9" fill="#FFFCF3" />
+    <circle cx="344" cy="44" r="9" fill="#FFFCF3" />
+    <circle cx="384" cy="44" r="9" fill="#FFFCF3" />
+    <circle cx="424" cy="44" r="9" fill="#FFFCF3" />
+  </g>
+</svg>

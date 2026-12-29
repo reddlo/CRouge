@@ -294,12 +294,12 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		# 底数已经到顶：再按攒的、按金币加也不会更久，写封顶后的真数（第五轮试玩：卡上不许有假数）
 		text = text.replace(n_text + " 秒", unit(rule("goo_cap"), "sec") + " 秒")
 		limits.clear()
-		limits.append("已到上限")
+		limits.append("最久 %s 秒" % unit(rule("goo_cap"), "sec"))   # 说清是什么的上限（卡面第二批）
 		tail = ""
 	elif kind == "goo" and (not has_per or act.has("k10")):
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
-			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒（已到上限）")   # 一次减速最多 5 秒（第五轮试玩：写封顶后的真数）
+			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒（最久 %s 秒）" % unit(cap, "sec"))   # 一次减速最多 5 秒（第五轮试玩：写封顶后的真数）
 			var tps: Array = CatalogT.default_catalog().prices.get("tier", [100, 100, 100, 100])
 			var spill := T.fdiv(rule("goo_spill") * (n - cap) * int(tps[clampi(int(cx.get("tier", 0)), 0, tps.size() - 1)]), 100 * rule("ticks_per_sec"))
 			if spill > 0:                                 # 多出的秒数当场变成泥巴放下：直接写放多重的一团（第五轮试玩：括号里的秒数像公式）
@@ -346,7 +346,7 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 		who_text = "我方" + who_text                  # 倒退的是对方的，快进的是我方的，写明
 	text = text.replace("{obj}", target(act)).replace("{who}", who_text)
 	if kind == "pour" and int(cx.get("cap", 0)) > 0 and int(act.get("n", 0)) >= int(cx["cap"]) * CatalogT.POUR_MAX_PCT / 100:
-		limits.append("已到上限")                       # 一次快进不超过自己容量的九成：再升级、装配件也不会多（第五轮试玩）
+		limits.append("快进已是最高")                   # 一次快进不超过自己容量的九成：再升级、装配件也不会多（第五轮试玩）
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	return {"text": text, "limit": "，".join(limits)}
@@ -424,6 +424,10 @@ static func _per_second(act: Dictionary) -> Dictionary:
 		"limits": PackedStringArray(["不超过 %s 重量" % unit(int(act.get("n", 0)), "")])}
 
 
+## take_pct 写到这么大：攒着一点就拿满 top，等于「攒着东西时固定多加」
+const FLAT_TAKE := 1000
+
+
 ## 按什么算（钱、晚数、那一下……）的那一段：{n_text, tail, limits}。
 static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictionary:
 	var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": "+{k}", "p": "{p}"}).duplicate()
@@ -435,6 +439,8 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 		var noun := str(cx.get("ev", "那一下"))
 		per["k"] = str(per["k"]).replace("那一下", noun)
 		var stash: bool = act["a"] == "stash"            # 「攒下滚过去那颗圆球 60% 的重量」「重量是掉进水那些块的 50%」
+		if stash and noun == "放下那个块":
+			noun = "那个块"                              # 「攒下放下那个块」两个「下」连着断不开句（第八轮试玩，镜子）
 		per["p"] = (noun + " {p} 的重量") if stash and not noun.ends_with("水") else (noun + "的 {p}")
 		if act["a"] == "boost_next" and noun.ends_with("块"):   # 「下一个块加重，加掉水块重量的 50%」
 			per["p"] = noun + "重量的 {p}"
@@ -453,6 +459,11 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 		if act["per"] in MONEY_PER:                  # 金币类写进句子：「每有 1 金币，方块再重 0.7」
 			out["tail"] = "，%s，%s" % [MONEY_PER[act["per"]], _more(act, live, k_text)]
 			out["inline"] = true
+	elif act.has("top") and act["per"] == "stash" and int(act["take_pct"]) >= FLAT_TAKE:
+		# 攒着一点就加满：不写换算，只写「攒着东西时多封 2 秒」（卡面第二批，暖水瓶）
+		var verb: String = {"goo": "多减速", "lid": "多封", "open": "多加速"}.get(act["a"], "再多")
+		out["tail"] = "，攒着东西时%s %s%s" % [verb, unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"]
+		return out
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
 		out["limits"].append("这样最多多加 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])   # 第五轮盲读：「加成最高」读成总数

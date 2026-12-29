@@ -156,13 +156,21 @@ func sample(time: float) -> void:
 	power = [0.0,0.38,1.0][clampi(Cut.motion,0,2)]
 	if power == 0.0 and event:
 		phase = 0.68
+	var c := FrameCost.begin()
 	game.seek(score.state_at(sec))
 	state = game.state
+	FrameCost.add("·模拟", c)
+	c = FrameCost.begin()
 	_focus_action()
 	_transform_board()
+	FrameCost.add("·板角", c)
+	c = FrameCost.begin()
 	_arrange_piles()
+	FrameCost.add("·排堆", c)
+	c = FrameCost.begin()
 	_anticipate()
 	_update_items()
+	FrameCost.add("·物品更新", c)
 
 func _transform_board() -> void:
 	var key := _keys.bsearch(sec,false) - 1

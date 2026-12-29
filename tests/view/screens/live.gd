@@ -339,7 +339,10 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 		await create_timer(0.65).timeout   # 换屏后 0.4 秒内主按钮不接点击
 		await operate("buy")   # 17：头一次进店先点一件，再点「购买」
 	if phase == "plank" and commands.is_empty():
-		if not await operate(page.main_id):
+		# 第七轮试玩：拿起木板以后主按钮灰着，要点某一段才铺；挑第一个能铺的段
+		var open: int = int(page.call("first_open")) if page.has_method("first_open") else 0
+		var seg := "seg%d" % open if open > 0 else ""   # 跟原来主按钮一样挑第一个还有空位的段，不去顶掉铺好的
+		if not await operate(seg if seg != "" else page.main_id):
 			failed += 1
 			return {}
 		if commands.is_empty() and page.overlay == "replace":

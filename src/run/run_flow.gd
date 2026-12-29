@@ -5,7 +5,7 @@ class_name RunFlow
 const V := 1
 const ORGANIZE := ["move", "arrange", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
 const CAN := {
-	"handle": ["choose", "pick"],
+	"handle": ["choose", "pick", "fam"],
 	"map": ["go"] + ORGANIZE,
 	"shop": ["buy", "reroll", "leave", "scrap", "unflaw"] + ORGANIZE,
 	"event": ["choose", "next"] + ORGANIZE,   # 事件里也能打开架子照常整理（17 第三节 2）
@@ -40,19 +40,33 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null, "places": [], "fam_open": [], "later": []},
 		"switches": [], "stalls": [], "says": [], "loose_parts": [], "away": [], "debt": null, "skip_next": false,
 		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "plank_spare": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
+		"fam_pick": {}, "tally": RunSave.tally_of(meta),
+		"handle_best": (meta.get("handle_best", {}) as Dictionary).duplicate() if meta.get("handle_best") is Dictionary else {},
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0
 	if int(s["run_no"]) < int(RunRules.FROM_RUN["handle"]) and int(s["rank_open"]) == 0:
 		s["handle"] = "plain"  # 弯法、难度阶第三局起才给挑；通关一次（开了难度）就从下一局起给挑（第五轮 17）
 		s["rank"] = 0
-	if str(s["handle"]) != "":
+		s["handle_fixed"] = true
+	# 第二局起先挑一类这一局一定开（重玩诊断 1）。调用方直接给了开局的（测试、自动玩家）照旧不问。
+	if handle == "" and int(s["run_no"]) >= 2:
+		var cs: Array = RunPool.fam_choices(s, meta)
+		if not cs.is_empty():
+			s["fam_pick"] = {"options": cs, "i": 0}
+	if str(s["handle"]) != "" and (s["fam_pick"] as Dictionary).is_empty():
 		_begin(s)
 	return s
 
 
 ## 选好提法以后真正开局：抽族、定这局来的人、架上一件滚蛋、进第一天。
 static func _begin(s: Dictionary) -> void:
+	var fp: Dictionary = s.get("fam_pick", {}) if s.get("fam_pick") is Dictionary else {}
+	var opts: Array = fp.get("options", [])
+	if not opts.is_empty():
+		var f := str(opts[clampi(int(fp.get("i", 0)), 0, opts.size() - 1)]["fam"])
+		s["fam_force"] = [f] + (s.get("fam_force", []) as Array).filter(func(x): return str(x) != f)
+		s["fam_picked"] = f
 	s["fams"] = RunPool.roll_fams(s)
 	s["cast"] = RunPeople.cast(s)
 	for name in s["cast"]:
@@ -98,7 +112,16 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		events.append("%s：「%s」" % [x["who"], x["text"]] if _who(x) != "" else str(x["text"]))
 	_tidy_quests(s)
 	_keep_news(s)
+	_pin_next(s)
 	return {"ok": true, "error": "", "state": s, "events": events}
+
+
+## 回话里要报明晚的对手（{next_foe}、{next_trick}）的，选下去那一刻就抽定；留到看画面时才抽，等于看一眼就改了状态（深查甲）。
+static func _pin_next(s: Dictionary) -> void:
+	var now: Variant = s.get("now")
+	if str(s["phase"]) == "event" and now is Dictionary \
+			and JSON.stringify([now.get("reply"), now.get("after")]).contains("{next_"):
+		RunFoes.next_foe(s)
 
 
 ## 找不到东西的托付账（东西被拿走、老存档里的死账）当场清掉，路口、牌子不再出它（审查二 骨架 1）。

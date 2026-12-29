@@ -30,7 +30,7 @@ func p_result_slim() -> void:
 	var v := RunFlow.view(st)
 	var keys: Array = v["body"].keys()
 	keys.sort()
-	ok(keys == ["foe_say", "gain", "kind", "lives", "winner"], "战后只留胜负、拿到什么、还能输几次，加对手一句（统筹 12-27 写作线第 2 条） %s" % str(keys))
+	ok(keys == ["foe_say", "gain", "kind", "last", "lives", "next_last", "tip", "winner"], "战后只留胜负、拿到什么、还能输几次，加对手一句（统筹 12-27 写作线第 2 条）、第八晚和第七晚的标记（第六轮试玩一 1） %s" % str(keys))
 	var won := int(v["body"]["winner"]) == 0
 	ok(int(v["body"]["lives"]) == int(RunEconomy.e("high_max")) - int(st["high"]) - (0 if won else 1), "还能输几次算上这一场")
 	ok(not v["can"].has("retry") and not RunFlow.act(st, {"do": "retry"})["ok"], "没有重压")

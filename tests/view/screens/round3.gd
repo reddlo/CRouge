@@ -8,7 +8,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9","t13","t1","t10","t17","t12","t22"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t9_block","t13","t1","t10","t17","t12","t22"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -57,7 +57,8 @@ func t3() -> void:
 	check(numbers.size() >= 7,"对面的格号没标全")
 	check(not page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains(".0")),"格号写成了小数")
 	for e: Dictionary in numbers:
-		check(e.rect.end.y <= 298+28,"格号压在物品上 %s" % [e.rect])
+		# 统筹 12-28 界面零件：格号写在对方横杆的格号底上（中心 y≈341），物品从横杆下面挂起；格号不越过横杆下沿
+		check(e.rect.end.y <= 298+27+33,"格号压在物品上 %s" % [e.rect])
 	# 对面板材条的三段分界和下面架子的格子分界严丝合缝；「我的」那条不再单画
 	var split: Array = rack.edges()
 	var bars: Array = page.get("plank_rects")
@@ -180,20 +181,10 @@ func t21() -> void:
 func t7() -> void:
 	var more := Rect2(1360,942,480,98)
 	var page := await open("event")
-	var lines: Array = page.body.lines
 	page.trigger("all")
 	await redraw(page)
-	var drawn := ""
-	for e: Dictionary in page.audit:
-		drawn += str(e.text)
-	drawn = drawn.replace(" ","")
-	for l: Dictionary in lines:
-		var t: String = str(l.get("text",l.get("aside",""))).replace(" ","")
-		check(drawn.contains(t.left(8)),"一口气听完没把这句摆出来：%s" % t)
-	check(page.zone("answer0").is_empty(),"一口气听完直接跳到了选项")
-	# 听完以后才出选项；选项不压「再听一句」那块
-	page.trigger(page.main_id)
-	await redraw(page)
+	# 第七轮试玩：点了「跳过对话」直接到选项（原来先摆整段对白、再点「去选择」）；选项不压「再听一句」那块
+	check(not page.zone("answer0").is_empty() and page.zone("heard").is_empty(),"跳过对话后没直接到选项")
 	for i: int in page.body.choices.size():
 		var z: Dictionary = page.zone("answer%d" % i)
 		check(not z.is_empty() and not z.rect.intersects(more),"第 %d 个选项压在「再听一句」的位置 %s" % [i+1,z.get("rect")])
@@ -208,7 +199,7 @@ func t7() -> void:
 	page.free()
 	# 一句一句听到最后，再点「再听一句」的位置也不会落到选项上
 	page = await open("event")
-	for i: int in lines.size():
+	for i: int in page.body.lines.size():
 		page.trigger("more")
 		await redraw(page)
 	page.point_at(more.get_center())
@@ -289,6 +280,41 @@ func t9() -> void:
 	await redraw(page)
 	check(page.focus_id == "own1" and page.message.contains("拖到大物品上"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
 	page.free()
+
+## 9 补：清早那一屏开着时，底下的牌和按钮点不到、拖不起来；键盘除了这一屏自己的两个按钮（回车、空格）和 Esc 暂停，别的键都不动。
+## （验收自动打整局时清早那一屏一直没人点，底下照样在买卖；那是机器人直接交动作，真玩家这里得确实挡住。）
+func t9_block() -> void:
+	for base: String in ["shop","map","rack"]:
+		var plain := await open(base)
+		var below: Array = plain.zones.duplicate(true)
+		plain.free()
+		var v: Dictionary = Samples.data(base)
+		v.top["morning"] = {"title":"第三天清早","items":[
+			{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"}]}
+		var page := await open(v)
+		check(page.overlay == "morning","%s 清早那一屏没出来" % base)
+		var ids: Array = page.zones.map(func(z: Dictionary) -> String: return z.id)
+		check(ids.all(func(id: String) -> bool: return id in ["morning_read","morning_try"]),"%s 清早那一屏开着还能点 %s" % [base,ids])
+		var hit := 0
+		for z: Dictionary in below:
+			if not page.hit((z.rect as Rect2).get_center()).is_empty():
+				continue   # 正好落在这一屏自己的按钮上
+			page.point_at((z.rect as Rect2).get_center())
+			page.click(true)
+			page.point_at((z.rect as Rect2).get_center()+Vector2(40,30))   # 按住拖一下
+			page.click(false)
+			hit += 1
+		await redraw(page)
+		check(hit > 3,"%s 底下没几样可试 %d" % [base,hit])
+		check(sent.is_empty() and page.held.is_empty() and page.overlay == "morning","%s 点底下的东西有反应 %s held=%s overlay=%s" % [base,sent,page.held,page.overlay])
+		for k: Key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_H,KEY_Q,KEY_E,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			page.key(k)
+		await redraw(page)
+		check(sent.is_empty() and page.overlay == "morning","%s 按键动了底下 %s overlay=%s" % [base,sent,page.overlay])
+		check(page.focus_id in ["","morning_read","morning_try"],"%s 键盘焦点跑到底下 %s" % [base,page.focus_id])
+		page.key(KEY_ESCAPE)
+		check(sent == [{"do":"pause"}],"%s Esc 没暂停 %s" % [base,sent])
+		page.free()
 
 ## 13：挑一件塞托付，指到就写「放进去：……」（按预览里变了的那一行）；不能选写原因。
 func t13() -> void:

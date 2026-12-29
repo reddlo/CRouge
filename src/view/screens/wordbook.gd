@@ -3,6 +3,7 @@ extends RefCounted
 ## 按页排：上面一排分类，下面「上一页 / 第几页 / 下一页」；上下键、滚轮换一条，左右键、PageUp/PageDown 翻一页，全部条目都翻得到。不再分「这局碰到过的」和「全部」，也不放居民的话。
 const Page := preload("res://src/view/screens/screen.gd")
 const Pictures := preload("res://src/view/screens/term_pictures.gd")
+const UI := preload("res://src/view/screens/ui_kit.gd")
 const ROOT := "res://data/story/"
 const TOP := 186.0
 const BOTTOM := 990.0
@@ -121,7 +122,7 @@ func paint(s: Page) -> void:
 		var entry: String = flow[i]
 		if entry.begins_with("#"):
 			s.words(Rect2(r.position.x,r.position.y+16,r.size.x,r.size.y-16),entry.substr(1),26,s.PLUM,true)
-			s.draw_line(Vector2(r.position.x,r.end.y),Vector2(r.end.x,r.end.y),s.PLUM,2)
+			UI.draw(s,"info-rule",Rect2(r.position.x,r.end.y-4,r.size.x,8))
 		else:
 			row(s,entry,r)
 	pager(s)
@@ -133,7 +134,7 @@ func tabs(s: Page) -> void:
 	var mine: String = group_of(current)
 	for i: int in list.size():
 		var r := Rect2(LEFT+i*w,112,w-12,60)
-		s.slab(r,s.GREEN if list[i] == mine else s.INK,-2)
+		UI.draw(s,"book-tab-selected" if list[i] == mine else "book-tab",r.grow(1))   # 分页底（统筹 12-28）
 		s.words(r.grow(-4),list[i],28,s.PAPER,true,1)
 		s.target("wgroup_"+list[i],r)
 
@@ -148,8 +149,7 @@ func row(s: Page, key: String, r: Rect2) -> void:
 	var entry: Dictionary = words[key]
 	var active: bool = current == key
 	if active:
-		s.draw_rect(r,s.PAPER.lerp(s.GREEN,0.22))
-		s.draw_rect(r,s.INK,false,4)
+		UI.draw(s,"book-filter",r)   # 当前这一条的选中底
 	var icon := Rect2(r.position+Vector2(10,6),Vector2(r.size.y-12,r.size.y-12))
 	pictures.draw(s,key,icon)
 	var name_w: float = 220

@@ -7,7 +7,7 @@
   野物：data/foes/wild.json 里这一天的阵容，按白天小场打（第八天不上钉）。
 两把尺子：会摆的当场重摆（统筹定的线）和照原样（白天碰上野物，玩家多半不为它重摆）。任何一把超过当晚住户平均的，
 花招件留着，别的从外往里一件件拿掉，挑不超线里最强的一版；只剩花招件也超线的，标出来。
-分档按照原样的「野物 ÷ 住户平均」：不到一半是轻，一半到八成五是差不多，再往上是沉。
+分档按照原样时玩家的真实输率：不到四分之一是轻，到一半是差不多，再往上是沉。
 （只看重摆后的话几乎全是 0%，分不出轻重：会摆的玩家到晚上已经买齐摆好，野物格子少一格、份额七成。）
 写回 wild.json：by_day（拿掉过的）、smart（n、win、当晚住户平均 foe_avg）、heft（轻 / 差不多 / 沉），删掉旧尺子的 win。先要有 smart.py run 存的 out/snaps。
 """
@@ -21,7 +21,7 @@ from foes import FOES_DIR
 from smart import eval_day, foe_rates
 
 SLACK = 0.02            # 一场的误差：住户平均是 0 的头两天，野物赢一场也算没超
-HEFT = ((0.5, "轻"), (0.85, "差不多"), (9.0, "沉"))
+HEFT = ((0.25, "轻"), (0.5, "差不多"), (9.0, "沉"))
 
 
 def shrinks(items, key):
@@ -36,11 +36,9 @@ def shrinks(items, key):
 
 
 def heft_of(wild_h, foe_h):
-    """按「照原样」比：白天碰上野物，玩家多半不为它重摆架子。"""
-    if foe_h <= 0:
-        return "轻" if wild_h <= SLACK else "沉"
-    r = wild_h / foe_h
-    return next(name for top, name in HEFT if r < top)
+    """按玩家照原样打的真实输率标（统筹 12-28：标签要对得上真实输率）：输不到四分之一是轻，到一半是差不多，再往上是沉。
+    白天碰上野物，玩家多半不为它重摆架子，所以看「照原样」。foe_h（当晚住户）只用来卡上限，不再参与分档。"""
+    return next(name for top, name in HEFT if wild_h < top)
 
 
 def _rates(path_glob):

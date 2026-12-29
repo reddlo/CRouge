@@ -145,7 +145,50 @@ static func rank_items(state: Dictionary, x: Dictionary) -> Array:
 	var by: Variant = x.get("by_rank", {})
 	if r > 0 and by is Dictionary and (by as Dictionary).has(str(r)):
 		return by[str(r)]["items"]
+	if r == 0:
+		return soften(x["items"], soft_pct(state, int(x.get("day", 0))), x.get("key", []))
 	return x["items"]
+
+
+## 第 0 档分三段（统筹 12-28）：头一局、还没赢下过第八晚、赢过。前两段对手放软，赢过一次以后按全数。
+## 「赢过」看这一局开局时记下的 rank_open（通关一次就开下一档），存在这一局的状态里，中途退出再进来不变。
+static func soft_stage(state: Dictionary) -> String:
+	var run := int(state.get("run_no", 0))
+	if run <= 0 or int(state.get("rank_open", 0)) > 0:
+		return "won"
+	return "first" if run == 1 else "unwon"
+
+
+static func soft_pct(state: Dictionary, day: int) -> int:
+	var key := {"first": "first_run_foe_pct", "unwon": "unwon_foe_pct"}.get(soft_stage(state), "") as String
+	var arr: Array = RunEconomy.e(key, []) if key != "" else []
+	return int(arr[day - 1]) if day >= 1 and day <= arr.size() else 100
+
+
+## 把一套对手的家当（格数 × 等级价）压到 pct 成：一次给一件降一级，先降等级最高的、同级先降靠外的；
+## 花招件（keys）不动，招照样打得出来。展示、预览、实战都读 rank_items，所以三处是同一份。
+static func soften(items: Array, pct: int, keys: Variant = []) -> Array:
+	if pct >= 100:
+		return items
+	var cost: Array = RunEconomy.e("tier_cost")
+	var out: Array = items.duplicate(true)
+	var pts := func(arr: Array) -> int:
+		var n := 0
+		for u in arr:
+			n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[clampi(int(u.get("tier", 0)), 0, cost.size() - 1)])
+		return n
+	var target: int = pts.call(out) * pct / 100
+	while pts.call(out) > target:
+		var at := -1
+		for i in out.size():
+			if int(out[i].get("tier", 0)) <= 0 or (keys is Array and (keys as Array).has(str(out[i]["id"]))):
+				continue
+			if at < 0 or int(out[i]["tier"]) >= int(out[at]["tier"]):
+				at = i
+		if at < 0:
+			break
+		out[at]["tier"] = int(out[at]["tier"]) - 1
+	return out
 
 
 ## 模拟台的预制住户（data/foes/d<天>.json）：上架照 items 原样从里往外摆，第 3 到 6 晚带 trick。
@@ -263,19 +306,31 @@ static func foe_cells(day: int) -> int:
 const HEFT_CN := {"轻": "简单", "差不多": "普通", "沉": "困难"}
 
 
-## foe 给了（map 摆出来的那一排）时再比等级（17 第二节 6）：对面平均等级比我方高一整级写困难，高一点至少写普通。
-## 理由：高一级重量约乘 1.8，模拟台 heft 是按会摆的玩家量的，落后一级的玩家照「简单」去打会输。
+## 路边战斗的标签（统筹 12-29）：按「对面家当 ÷ 我架上家当」当场算，家当 = 格数 × 等级价。
+## 以前是模拟台按第 0 档会摆的玩家量出来的一张固定表，和玩家此刻架上有多少无关：量过，标「简单」的真实输率是 35%。
+## 按比值分，照原样打的真实输率是 简单 6%、普通 35%、困难 73%（tools/sim/balance/wild_ratio.gd，第 0 档和第 2 档各三千场，两档一致）。
+## 路边对手不随难度档变，但玩家在高档位会落后，比值自己就跟上了。foe 没给时退回旧表。
+const WILD_EASY_PCT := 105
+const WILD_HARD_PCT := 155
+
+
 static func wild_weight(state: Dictionary, w: Dictionary, foe: Dictionary = {}) -> String:
-	var base := _heft_word(state, w)
 	if foe.is_empty():
-		return base
-	var mine: Array = state.get("shelf", []).filter(func(h): return not bool(h.get("bench", false)))
-	var gap := _avg_tier(foe.get("items", [])) - _avg_tier(mine)
-	if gap >= 1.0:
-		return "困难"
-	if gap > 0.0 and (base == "" or base == "简单"):
-		return "普通"
-	return base
+		return _heft_word(state, w)
+	var mine := heft_points(state.get("shelf", []).filter(func(h): return not bool(h.get("bench", false))))
+	var pct := heft_points(foe.get("items", [])) * 100 / maxi(1, mine)
+	if pct < WILD_EASY_PCT:
+		return "简单"
+	return "普通" if pct < WILD_HARD_PCT else "困难"
+
+
+## 一排物品的家当：格数 × 等级价（和对手份额同一把尺子）。
+static func heft_points(items: Array) -> int:
+	var cost: Array = RunEconomy.e("tier_cost")
+	var n := 0
+	for u in items:
+		n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[clampi(int(u.get("tier", 0)), 0, cost.size() - 1)])
+	return n
 
 
 static func _avg_tier(items: Array) -> float:
@@ -456,7 +511,9 @@ static func opts(state: Dictionary, night: bool) -> Dictionary:
 				ticks = int(w["v"])  # 两边一起的；只拨一边的在 _side_switches 里写进那一边
 	if night and day == int(RunEconomy.e("days")):
 		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + extra + RunRules.rank_v(state, "nails_plus"))
-	var o := {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails, "log": true}
+	# 难度第 4 档起：装水的门槛高出一截（ranks.json 的 line_pct），界面上「今晚要比对方重 N」读的就是这里
+	var line := int(RunData.rules()["water_line"][day - 1]) * (100 + RunRules.rank_v(state, "line_pct")) / 100
+	var o := {"line": line, "nails": nails, "log": true}
 	if ticks != int(RunData.rules()["call_ticks"]):
 		o["call_ticks"] = ticks        # 只有开关改了一声几拍才写；不写时按规则的每桶最短时间（rules.call_ramp）
 	return o
@@ -501,8 +558,36 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 	return t
 
 
+## 空着肚子来的那位（「<who>.空着肚子」，托付没送到就立）：架子上少最小、级最低的那一件（统筹 12-27 写作线第 5 条；
+## 06「收件人空着肚子来找你」）。只少一件，只少不是你押给它的那件。
+const HUNGRY := ["撑着"]
+
+
+static func hungry(state: Dictionary, t: Dictionary) -> Dictionary:
+	var name := str(t.get("name", ""))
+	if bool(t.get("hungry", false)) or not HUNGRY.has(name) or str(t.get("kind", "")) != "住户" or not state["flags"].has("%s.空着肚子" % name):
+		return t
+	var items: Array = t.get("items", [])
+	if items.size() <= 1:
+		return t
+	var at := 0
+	for i in items.size():
+		var a: Dictionary = items[i]
+		var b: Dictionary = items[at]
+		var ka := [int(RunData.item(str(a["id"])).get("cells", 1)), int(a.get("tier", 0))]
+		var kb := [int(RunData.item(str(b["id"])).get("cells", 1)), int(b.get("tier", 0))]
+		if ka[0] < kb[0] or (ka[0] == kb[0] and ka[1] < kb[1]):
+			at = i
+	var out := t.duplicate(true)
+	out["items"].remove_at(at)
+	out["hungry"] = true
+	return out
+
+
 ## 扣着你东西的那位（state.kept_by）来当对手时，把那件挂到它自己架子最外头来压你；格子不够就撤掉外头的。
+## 空着肚子的先少一件，再挂扣着的那件。
 static func hang_kept(state: Dictionary, t: Dictionary) -> Dictionary:
+	t = hungry(state, t)
 	var name := str(t.get("name", ""))
 	var mine: Array = state.get("kept_by", []).filter(func(k): return str(k.get("to", "")) == name)
 	if mine.is_empty() or str(t.get("kind", "")) != "住户":

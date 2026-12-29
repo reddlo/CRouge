@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1084" height="28" viewBox="0 0 1084 28" data-at="176 800" data-pivot="542.0 14.0" data-margins="34 12 34 12" data-stretch="34 12 1016 4" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>平时横杆</title>
+  <g transform="translate(-176 -800) scale(1.5)">
+    <rect x="120.4667" y="537.1" width="716.4" height="10.4" rx="3.5" fill="#fffcf3" stroke="#181926" stroke-width="3.6" />
+    <rect x="120.6667" y="536.8" width="13" height="11" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.6" />
+    <circle cx="127.1667" cy="542.3" r="1.8" fill="#fffcf3" />
+    <rect x="823.6667" y="536.8" width="13" height="11" rx="2.2" fill="#748249" stroke="#181926" stroke-width="2.6" />
+    <circle cx="830.1667" cy="542.3" r="1.8" fill="#fffcf3" />
+  </g>
+</svg>

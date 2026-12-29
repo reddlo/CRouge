@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="207" viewBox="0 0 256 207" data-at="14 111" data-pivot="128.0 103.5" stroke-linecap="round" stroke-linejoin="round">
+  <title>对手画框</title>
+  <g transform="translate(-14 -111) scale(1.5)">
+    <path d="M24 77H164L177 90V183L145 208H48L13 184V89Z" fill="#594469" stroke="#181926" stroke-width="3.4" />
+    <path d="M28 85H160L169 94V178L140 199H51L21 179V94Z" fill="#fffcf3" stroke="#181926" stroke-width="2.3" />
+    <path d="M32 128L46 133M30 153L40 153M136 100L147 86M146 110L158 106" fill="none" stroke="#748249" stroke-width="3.6" />
+  </g>
+</svg>

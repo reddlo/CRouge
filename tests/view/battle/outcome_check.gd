@@ -69,6 +69,12 @@ func _run() -> void:
 	if went[0] != 2:
 		bad.append("路边战斗输了点「继续」没走 %d" % went[0])
 	_playtest4(view,bad)
+	_tip(bad)
+	# 第七轮试玩：「放了 552」读不出算没算倍数——写原重，再说落在哪段、再算几倍；赢输都这样
+	for side: int in [0,1]:
+		var line: String = HUD.push_line(view.frame,side)
+		if line != "" and not (line.contains(" 重，") and line.contains("算 ×")):
+			bad.append("出力那句没写清原重和倍数：" + line)
 	_banners(bad)
 	view.free()
 	for line: String in bad:
@@ -90,7 +96,7 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 	var raw := "我方变得更重时：在对方外侧放一个重 9 的方块"
 	var card := Replay.foe_voice({"says":[{"text":raw,"marks":Replay.Phrase.marks_of(raw)}]})
 	var said: Dictionary = card.says[0]
-	if said.text != "它变得更重时：在你的外侧放一个重 9 的方块":
+	if said.text != "对手变得更重时：在你的外侧放一个重 9 的方块":   # 写作线 12-27：对手一边叫「对手」不叫「它」
 		bad.append("对方的卡没换口气：" + str(said.text))
 	if not said.marks.any(func(m: Dictionary) -> bool: return m.kind == "num" and int(m.at) == said.text.find("9")):
 		bad.append("换口气后上色位置没重算")
@@ -99,6 +105,33 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 	var full := Board.lever_lines(note,false)
 	if full[0] != "内侧重量 ×2" or full[1] != "还剩 0.5 秒" or Board.lever_lines(note,true)[0] != "内侧 ×2":
 		bad.append("压牌写成「%s」" % "／".join(full))
+
+
+## 第七轮试玩：输了失败框多一句「可以试试：……」，最长的几种写法大字号下两行放得下；赢了不画。
+func _tip(bad: PackedStringArray) -> void:
+	const HUD := preload("res://src/view/battle/battle_hud.gd")
+	const Cut := preload("res://src/view/common/cut_theme.gd")
+	if not "OUTCOME_TIP" in HUD.new().get_script().get_script_constant_map():
+		bad.append("失败框没有「可以试试」那一行")
+		return
+	var keep := Cut.text_scale
+	for scale: float in [1.0,1.25]:
+		Cut.text_scale = scale
+		for tip: String in ["可以试试：把大铁球挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。",
+				"可以试试：再找一件 3 级潜水头盔，合成到 4 级。\n对方的潜水头盔放了 12120 重，你最重的手推车放了 4410 重。",
+				"还剩 6 根钉子：要比对方重 12150 才崩下一根。\n你最多比对方重 11918（第 22 秒）。",
+				"可以试试：把配件右牵垫装上。\n点背包上面的「配件」，再点要装的物品。",
+				"可以试试：把背包里的潜水头盔放进手推车。\n手推车里面空着。"]:
+			for i: int in 2:
+				var box: Rect2 = [HUD.OUTCOME_TIP,HUD.OUTCOME_TIP_WHY][i]
+				var font: Font = Cut.title() if i == 0 else Cut.body()
+				var wide := font.get_string_size(tip.get_slice("\n",i),HORIZONTAL_ALIGNMENT_LEFT,-1,24).x   # Cut.text 最小缩到 24
+				if wide > box.size.x:
+					bad.append("「%s」最小字也放不下一行（字号 %.2f）" % [tip.get_slice("\n",i),scale])
+				for ch: String in tip.get_slice("\n",i):
+					if not font.has_char(ch.unicode_at(0)):
+						bad.append("建议句缺字「%s」" % ch)
+	Cut.text_scale = keep
 
 
 ## 统筹（第五轮）：横条一秒最多一条；快进不到 0.5 秒、加减不到总重 2% 的不出。

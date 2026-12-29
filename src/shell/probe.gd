@@ -19,12 +19,32 @@ var guard: Object = null   # 外壳的 guard：卡顿时取最近几笔动作
 
 
 func _ready() -> void:
+	FrameCost.enabled = true
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_last = Time.get_ticks_usec()
 
 
+var _frames_seen := 0
+var _held: Dictionary = {}
+var slow_frames: Array = []   # 超过 33 毫秒的帧（各段、渲染、process），报告里带出去
+var _fresh := 0            # 换到一种没见过的页面后头几帧记成「头一回」
+var _phases_seen := {}
+
+var stage: Object = null    # 外壳的 stage：每帧看现在是哪一页（换页那一帧比自动玩记页面早）
+var _last_page := ""
+var _since_switch := 0
+var _page_stats: Dictionary = {}   # 页 -> {头一回那几帧最慢、之后换进来头 6 帧最慢、帧时合计、帧数}
+
 func mark(phase: String, day: int) -> void:
 	group = "%s/d%d" % [phase, day]
+
+## 换页统计：每种页面头一回进来那几帧的最慢、之后每次换进来头几帧的最慢、平时的平均。
+func page_summary() -> Dictionary:
+	var out := _page_stats.duplicate(true)
+	for k: String in out:
+		out[k] = {"first_max": snappedf(out[k].first_max, 0.1), "switch_max": snappedf(out[k].switch_max, 0.1),
+			"avg": snappedf(out[k].sum / maxi(1, out[k].n), 0.01), "frames": out[k].n}
+	return out
 
 
 func sample() -> void:
@@ -35,27 +55,73 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var ms := (now - _last) / 1000.0
 	_last = now
+	var cost := FrameCost.take()
+	var render_cpu := RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu()
+	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+	var on_page := str(stage.get("phase")) if stage != null else group
+	# 自动玩换页后要截完图才 mark：换页头几帧 group 还是上一页的。这一帧画的是哪一页按外壳当前的页记，天数照 group 的
+	# （day9 验收里路口页自己的头一帧被记成 night/d1、shop/d4，看着像藏起来的路口在白画）
+	var label := group
+	if stage != null and on_page != "" and group.contains("/"):
+		label = "%s/%s" % [on_page, group.get_slice("/", 1)]
+	if stage != null and on_page != _last_page:
+		_last_page = on_page
+		_since_switch = 0
+		if not _phases_seen.has(on_page):
+			_phases_seen[on_page] = true
+			_fresh = 6
+	_since_switch += 1
+	var row: Dictionary = _page_stats.get(on_page, {"first_max": 0.0, "switch_max": 0.0, "sum": 0.0, "n": 0})
+	if _fresh > 0:
+		row.first_max = maxf(row.first_max, ms)
+	elif _since_switch <= 6:
+		row.switch_max = maxf(row.switch_max, ms)
+	row.sum += ms
+	row.n += 1
+	_page_stats[on_page] = row
+	# 引擎记的「process 那一步用了多久」是上一帧的：上一帧的慢帧记录等到这一帧再补上、打出来
+	if not _held.is_empty():
+		_held["proc"] = snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1)
+		# 慢帧先攒在内存里，最后一起写进报告：每帧都打日志会拖慢下一帧（写盘慢时一串连着慢）
+		if slow_frames.size() < 3000:
+			slow_frames.append(_held)
+		_held = {}
+	if ms > 33.0 and _frames_seen > 3:
+		# 超过 33 毫秒的帧：哪组、是不是这一页头几帧、各段花了多少、渲染线程和显卡各多少
+		_held = {"ms": snappedf(ms, 0.1), "group": label, "mark": group, "page": on_page, "fresh": _fresh, "since": _since_switch,
+			"parts": cost, "render_cpu": snappedf(render_cpu, 0.1), "gpu": snappedf(gpu, 0.1)}
+	_frames_seen += 1
+	_fresh = maxi(0, _fresh - 1)
 	if ms > 500.0 and guard != null:
-		# 卡了半秒以上：记下在哪组、刚做过什么（长跑验收找卡顿用）
+		# 卡了半秒以上：记下在哪组、刚做过什么、这一帧各段（换页、存档、取图……）、process 那一步、渲染、内存，
+		# 下次再碰上能看出是游戏自己在算、在等盘，还是整个进程被挂起（各段都小、process 也小就是外面的事）
 		var trail: Array = guard.get("trail")
-		print("PROBE_HITCH %.0f %s %s" % [ms, group, " | ".join(trail.slice(maxi(0, trail.size() - 3)))])
+		print("PROBE_HITCH %.0f %s %s %s" % [ms, label, " | ".join(trail.slice(maxi(0, trail.size() - 3))), JSON.stringify({
+			"parts": cost, "render_cpu": snappedf(render_cpu, 0.1), "gpu": snappedf(gpu, 0.1),
+			"proc_prev": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
+			"static_mib": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1),
+			"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT))})])
 	var rid := get_viewport().get_viewport_rid()
-	_push(_frames, ms)
-	_push(_cpu, RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
-	_push(_gpu, RenderingServer.viewport_get_measured_render_time_gpu(rid))
+	_push(_frames, ms, label)
+	_push(_cpu, RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu(), label)
+	_push(_gpu, RenderingServer.viewport_get_measured_render_time_gpu(rid), label)
 	peak_static = maxi(peak_static, OS.get_static_memory_usage())
 	peak_video = maxf(peak_video, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 	peak_texture = maxf(peak_texture, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED))
 	peak_objects = maxi(peak_objects, int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 
 
-func _push(table: Dictionary, v: float) -> void:
-	if not table.has(group):
-		table[group] = PackedFloat32Array()
-	var arr: PackedFloat32Array = table[group]
+var lean := false   # --lean-probe：不留每帧的帧时（长跑量内存时，免得量的东西自己越攒越多）
+
+func _push(table: Dictionary, v: float, key: String) -> void:
+	if lean:
+		return
+	if not table.has(key):
+		table[key] = PackedFloat32Array()
+	var arr: PackedFloat32Array = table[key]
 	if arr.size() < 20000:
 		arr.append(v)
-		table[group] = arr
+		table[key] = arr
 
 
 static func stats(arr: PackedFloat32Array) -> Dictionary:

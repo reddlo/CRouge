@@ -35,8 +35,14 @@ static func seen(m: Node) -> Dictionary:
 		if table.has(str(id)):
 			var card: Dictionary = RunCards.card(holder(str(id)))
 			card["seen"] = true
+			card["won"] = (m.meta.get("won_with", []) as Array).has(str(id))   # 重玩 4：带它赢过第八晚
 			items.append(card)
-	return {"items": items, "people": [], "past": [], "marks": preload("res://src/shell/seen_marks.gd").book(m.meta)}
+	var ended: Array = []
+	for e: Variant in m.meta.get("endings", []):
+		if not ended.has(str(e)):
+			ended.append(str(e))
+	return {"items": items, "people": [], "past": [], "marks": preload("res://src/shell/seen_marks.gd").book(m.meta),
+		"endings": {"seen": ended.size(), "all": RunEnd.SCENE_OF.size(), "hints": RunEnd.hints(ended)}}
 
 
 static func holder(id: String) -> Dictionary:

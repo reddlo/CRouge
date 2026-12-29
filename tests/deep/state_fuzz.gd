@@ -27,7 +27,7 @@ func _init() -> void:
 			var t0 := Time.get_ticks_msec()
 			var day := play(str(b), seed0 + k, int(a.get("rank", 0)), int(a.get("run", 1)), str(a.get("handle", "plain")))
 			print("%s 种子 %d 到第 %d 天，%.1f 秒，问题累计 %d" % [b, seed0 + k, day, (Time.get_ticks_msec() - t0) / 1000.0, problems.size()])
-	print("真存真读 %d 回" % stored)
+	print("真存真读 %d 回；核过今晚的对手 %d 晚，其中预制住户按难度档 %s" % [stored, foes_checked, JSON.stringify(foe_sets)])
 	print("共 %d 步，核过价 %d 笔，问题 %d 条，动作 %s" % [steps, checked, problems.size(), JSON.stringify(acts_seen)])
 	for k in floats:
 		print("小数写法：", floats[k])
@@ -143,6 +143,7 @@ func play(bot: String, seed: int, rank: int, run_no: int, handle: String) -> int
 				problems.append("%s 卡住：%s → %s" % [tag, JSON.stringify(action), res["error"]])
 				break
 		_prices(v, s, action, res, tag)
+		_same_foe(v, s, action, res, tag)
 		var again := RunFlow.act(s, action)
 		var res2 := RunFlow.act(back, action)
 		var t1 := text(disk(res["state"]))
@@ -160,6 +161,41 @@ func play(bot: String, seed: int, rank: int, run_no: int, handle: String) -> int
 		if n == MAX_ACTS - 1:
 			problems.append("%s/%d 走了 %d 步还没完" % [bot, seed, MAX_ACTS])
 	return int(s.get("day", 0))
+
+
+## 今晚的对手只有一套：顶栏、战前页摆给你看的那排，和点了开打以后真上场的那排，逐件一样（编号、等级、格子）；
+## 预制住户在难度档 1 到 3 用的得是那一套写给这一档的阵容。
+var foes_checked := 0
+var foe_sets := {}
+
+
+func _same_foe(v: Dictionary, s: Dictionary, action: Dictionary, res: Dictionary, tag: String) -> void:
+	if str(s["phase"]) != "rack" or str(action.get("do", "")) != "fight" or not bool(res["ok"]):
+		return
+	foes_checked += 1
+	var key := func(arr: Array) -> String:
+		return JSON.stringify(arr.map(func(u: Dictionary) -> Array: return [str(u["id"]), int(u["tier"]), int(u["cell"])]))
+	var shown: String = key.call(v["body"]["foe"]["shelf"])
+	var top: String = key.call(v["top"]["tonight"].get("shelf", []))
+	var real: String = key.call(res["state"]["now"]["foe"]["items"])
+	if shown != real or top != real:
+		problems.append("%s 摆给你看的对手和真上场的不一样：战前页 %s，顶栏 %s，上场 %s" % [tag, shown.left(120), top.left(120), real.left(120)])
+	var t: Dictionary = s["tonight"]
+	var set_id := str(t.get("set", ""))
+	if set_id == "" or str(t.get("kind", "")) != "住户":
+		return
+	for x in RunData.cached_json("res://data/foes/d%s.json" % set_id.get_slice("-", 0).trim_prefix("d"), []):
+		if str(x.get("id", "")) != set_id:
+			continue
+		var r := mini(int(s.get("rank", 0)), 3)
+		var want: Array = x["by_rank"][str(r)]["items"] if r > 0 and x.get("by_rank", {}).has(str(r)) else x["items"]
+		if r == 0:   # 第 0 档头一局、还没赢过时放软（economy.json 的 first_run_foe_pct、unwon_foe_pct）
+			want = RunFoes.soften(want, RunFoes.soft_pct(s, int(s["day"])), x.get("key", []))
+		var want_ids: Array = want.map(func(u: Dictionary) -> Array: return [str(u["id"]), int(u["tier"])])
+		var got_ids: Array = (t["items"] as Array).map(func(u: Dictionary) -> Array: return [str(u["id"]), int(u["tier"])])
+		foe_sets["%d" % r] = int(foe_sets.get("%d" % r, 0)) + 1
+		if JSON.stringify(want_ids) != JSON.stringify(got_ids):
+			problems.append("%s 难度档 %d 的 %s 用的不是这一档的阵容：该是 %s，现在 %s" % [tag, int(s.get("rank", 0)), set_id, str(want_ids).left(120), str(got_ids).left(120)])
 
 
 ## 画面上标的价和真付的、真得的一样：买货、买配件、刷新、卖。

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="46" viewBox="0 0 204 46" data-at="532 249" data-pivot="102 23" data-margins="49 15 20 16" data-stretch="49 15 135 15" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>升级签底</title>
+  <g transform="translate(102 23) scale(1.5)">
+    <g transform="translate(-65 -13) rotate(0) scale(1 1)">
+      <path d="M0 3.1 Q0 0 3.1 0H126.9Q130 0 130 3.1V21L125 26 H3.1 Q0 26 0 22.9Z" fill="#748249" stroke="#181926" stroke-width="2" />
+    </g>
+    <g transform="translate(-49 0) rotate(0) scale(0.7273)">
+      <path d="M-8 7L0 0L8 7M-8 -1L0 -8L8 -1" fill="none" stroke="#fffcf3" stroke-width="2.95" />
+    </g>
+  </g>
+</svg>

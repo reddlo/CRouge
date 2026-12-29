@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="360" viewBox="0 0 690 360" data-at="615 360" data-pivot="345.0 180.0" data-margins="171 81 171 42" data-stretch="171 81 348 237" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>弹窗与挂绳</title>
+  <g transform="translate(3 3) scale(1.5)">
+    <path d="M76 4V35M380 4V35" fill="none" stroke="#181926" stroke-width="8" />
+    <path d="M76 4V35M380 4V35" fill="none" stroke="#fffcf3" stroke-width="2.5" />
+    <g transform="translate(14 24) rotate(0) scale(1 1)">
+      <path d="M0 7.44 Q0 0 7.44 0H420.56Q428 0 428 7.44V199L416 211 H7.44 Q0 211 0 203.56Z" fill="#181926" stroke="#181926" stroke-width="3" />
+    </g>
+    <g transform="translate(14 18) rotate(0) scale(1 1)">
+      <path d="M0 7.44 Q0 0 7.44 0H420.56Q428 0 428 7.44V199L416 211 H7.44 Q0 211 0 203.56Z" fill="#fffcf3" stroke="#181926" stroke-width="3.6" />
+    </g>
+    <g transform="translate(93 6) rotate(0) scale(1 1)">
+      <path d="M0 4.96 Q0 0 4.96 0H265.04Q270 0 270 4.96V32L262 40 H4.96 Q0 40 0 35.04Z" fill="#181926" stroke="#181926" stroke-width="2.6" />
+    </g>
+    <circle cx="76" cy="29" r="5" fill="#181926" />
+    <circle cx="76" cy="29" r="2.2" fill="#fffcf3" />
+    <circle cx="380" cy="29" r="5" fill="#181926" />
+    <circle cx="380" cy="29" r="2.2" fill="#fffcf3" />
+  </g>
+</svg>

@@ -4,7 +4,7 @@ class_name RunMarks
 ## 什么都不动的写（没有奖励），只改剧情的写（会影响之后的剧情）；不写「有变化」这类空话。用词照 docs/design/15-plain-text.md。
 
 ## 得失类：钱和东西进出。排在前面。
-const GAIN_LOSS := ["peek", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
+const GAIN_LOSS := ["peek", "money", "gain_item", "lose_item", "pawn", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
 	"gain_plank", "debt", "repay", "recall", "away"]
 const MAX_MARKS := 2
 const NONE := "没有得失"
@@ -62,7 +62,7 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 
 
 ## 说得清后果的标记：结局要看的那几个写出来（其余标记说不清好坏，不写）。
-const FLAG_SAY := {"封口.谈成": "这一局结局时少一条路可选"}
+const FLAG_SAY := {"封口.谈成": "打赢第八晚后，少一个结局可选"}
 
 const GOOD := "＋"
 const BAD := "－"
@@ -88,7 +88,7 @@ static func is_loss(k: String, x: Variant) -> bool:
 	match k:
 		"money":
 			return int(x) < 0
-		"lose_item", "debt", "away", "quest_give":
+		"lose_item", "pawn", "debt", "away", "quest_give":
 			return true
 		"switch":
 			if not x is Dictionary:
@@ -238,6 +238,10 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return "得到一件%s物品" % (" %d 格的" % int(size) if size != null else "")
 		"lose_item":
 			return _with(_n(state, bind, x), "交出%s")
+		"pawn":
+			if not x is Dictionary:
+				return ""
+			return _with(_n(state, bind, x.get("item", "")), "%s押给" + RunWords.who_show(str(x.get("to", ""))) + "（以后能花钱赎回）")
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x, state)
 			var into := "你的一件大物品" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
@@ -353,7 +357,7 @@ static func _with(name: String, fmt: String) -> String:
 ## 开关写真效果：「这件今晚快 10%」「今晚对方的物品都慢一点」。
 static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> String:
 	var who := str(x.get("who", "me"))
-	var whose := "你"  # 从玩家这边说（统筹 12-27）：「今晚你放的块重 4%」
+	var whose := "你"  # 从玩家这边说（统筹 12-27）：「今晚你放的块重量 +4%」
 	if who.begins_with("$"):
 		whose = _n(state, bind, who)
 		if whose == "":
@@ -370,7 +374,7 @@ static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> Strin
 		"flat":
 			return "%s放的每块%s %d" % [sub, "重量 +" if n > 0 else "重量 −", absi(n)] if n != 0 else ""
 		"pct", "belly", "plank":
-			return "%s放的块%s %d%%" % [sub, "重" if n > 0 else "轻", absi(n)] if n != 0 else ""
+			return "%s放的块重量 %s%d%%" % [sub, "+" if n > 0 else "−", absi(n)] if n != 0 else ""  # 第六轮试玩一 5：「重 25%」少字
 		"speed":
 			return "%s触发%s %d%%" % [sub, "快" if n > 0 else "慢", absi(n)] if n != 0 else ""  # 盲评：只写「快 4%」看不懂快什么
 		"start_water":

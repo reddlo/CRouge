@@ -90,7 +90,7 @@
   {
    "n": 1,
    "id": "changding",
-   "name": "一包长钉",
+   "name": "Bag of Long Nails",
    "from": "封口",
    "to": "撑着",
    "days": 3,
@@ -105,7 +105,7 @@
   {
    "n": 2,
    "id": "disisheng",
-   "name": "多数的一桶",
+   "name": "The Fourth Bucket",
    "from": "垫子",
    "to": "",
    "days": 0,
@@ -120,7 +120,7 @@
   {
    "n": 3,
    "id": "shengtou",
-   "name": "一截绳头",
+   "name": "Bit of Rope",
    "from": "倒倒",
    "to": "漏网",
    "days": 2,
@@ -136,7 +136,7 @@
   {
    "n": 4,
    "id": "dianbei",
-   "name": "一张垫背",
+   "name": "Seat Cushion",
    "from": "垫子",
    "to": "掂掂",
    "days": 3,
@@ -151,7 +151,7 @@
   {
    "n": 5,
    "id": "man",
-   "name": "一张「满」",
+   "name": "\"FULL\" Sign",
    "from": "掂掂",
    "to": "封口",
    "days": 2,
@@ -166,7 +166,7 @@
   {
    "n": 6,
    "id": "geyeyu",
-   "name": "一碗隔夜雨",
+   "name": "Bowl of Old Rain",
    "from": "浅浅",
    "to": "晒两天",
    "days": 2,
@@ -181,7 +181,7 @@
   {
    "n": 7,
    "id": "menkan",
-   "name": "半块旧门槛",
+   "name": "Half a Door Sill",
    "from": "晒两天",
    "to": "封口",
    "days": 4,
@@ -194,7 +194,7 @@
   {
    "n": 8,
    "id": "duoyili",
-   "name": "多出来的一颗",
+   "name": "The Extra Bean",
    "from": "一堆",
    "to": "浅浅",
    "days": 4,
@@ -209,7 +209,7 @@
   {
    "n": 9,
    "id": "shibali",
-   "name": "十八颗的口袋",
+   "name": "Bag of 18 Beans",
    "from": "一堆",
    "to": "隔代",
    "days": 3,
@@ -222,7 +222,7 @@
   {
    "n": 10,
    "id": "xunqishi",
-   "name": "寻一颗的启事",
+   "name": "Lost Bean Poster",
    "from": "一堆",
    "to": "过堂",
    "days": 2,
@@ -241,7 +241,7 @@
   {
    "n": 11,
    "id": "maoming",
-   "name": "冒名的一颗",
+   "name": "The Fake Bean",
    "from": "漏网",
    "to": "一堆",
    "days": 2,
@@ -260,7 +260,7 @@
   {
    "n": 12,
    "id": "laosangai",
-   "name": "老三的盖子",
+   "name": "Middle Box's Lid",
    "from": "隔代",
    "to": "封口",
    "days": 3,
@@ -277,12 +277,12 @@
     }
    },
    "dent": "gai",
-   "text": "放的块重 15%；放完自己停 1 秒。"
+   "text": "放的块重量 +15%；放完自己停 1 秒。"
   },
   {
    "n": 13,
    "id": "douhao",
-   "name": "一句「都好」",
+   "name": "An \"All Good\"",
    "from": "过堂",
    "to": "隔代",
    "days": 2,
@@ -300,7 +300,7 @@
   {
    "n": 14,
    "id": "chicun",
-   "name": "一截量尺绳",
+   "name": "Measuring String",
    "from": "隔代",
    "to": "掂掂",
    "days": 3,
@@ -318,7 +318,7 @@
   {
    "n": 15,
    "id": "huili",
-   "name": "一罐回礼",
+   "name": "Thank-You Jar",
    "from": "撑着",
    "to": "晒两天",
    "days": 2,
@@ -333,7 +333,7 @@
   {
    "n": 16,
    "id": "zhanzuo",
-   "name": "一块占座的布",
+   "name": "Seat-Saver Cloth",
    "from": "晒两天",
    "to": "撑着",
    "days": 3,
@@ -348,7 +348,7 @@
   {
    "n": 17,
    "id": "cuitiao",
-   "name": "一张催条",
+   "name": "\"Hurry Up\" Note",
    "from": "撑着",
    "to": "拿着呢",
    "days": 2,
@@ -367,7 +367,7 @@
   {
    "n": 18,
    "id": "shitou",
-   "name": "别人的石头",
+   "name": "Someone's Rock",
    "from": "拿着呢",
    "to": "一肚子",
    "days": 2,
@@ -378,12 +378,12 @@
     }
    },
    "dent": "zhanzhu",
-   "text": "放的块重 30%，触发慢 20%。"
+   "text": "放的块重量 +30%，触发慢 20%。"
   },
   {
    "n": 19,
    "id": "baode",
-   "name": "薄的那包",
+   "name": "The Thin Pack",
    "from": "两片（薄）",
    "to": "两片（厚）",
    "days": 2,
@@ -398,7 +398,7 @@
   {
    "n": 20,
    "id": "houde",
-   "name": "厚的那包",
+   "name": "The Thick Pack",
    "from": "两片（厚）",
    "to": "两片（薄）",
    "days": 2,
@@ -413,7 +413,7 @@
   {
    "n": 21,
    "id": "youyudi",
-   "name": "一张「有余地」",
+   "name": "\"Room Left\" Sign",
    "from": "掂掂",
    "to": "没拆",
    "days": 2,
@@ -425,7 +425,7 @@
   {
    "n": 22,
    "id": "xiaoli",
-   "name": "一样小礼",
+   "name": "Small Present",
    "from": "浅浅",
    "to": "没拆",
    "days": 2,
@@ -449,7 +449,7 @@
   {
    "n": 23,
    "id": "huleqian",
-   "name": "糊了的签",
+   "name": "Smudged Label",
    "from": "没拆",
    "to": "漏网",
    "days": 4,
@@ -462,7 +462,7 @@
   {
    "n": 24,
    "id": "jiuqi",
-   "name": "一口旧气",
+   "name": "Puff of Old Air",
    "from": "一肚子",
    "to": "别晃",
    "days": 2,
@@ -482,7 +482,7 @@
   {
    "n": 25,
    "id": "duibuzhu",
-   "name": "一句「对不住」",
+   "name": "A \"Sorry\"",
    "from": "挨个儿",
    "to": "一肚子",
    "days": 3,
@@ -499,7 +499,7 @@
   {
    "n": 26,
    "id": "dangshe",
-   "name": "一截铃舌",
+   "name": "Piece of a Bell",
    "from": "先押着",
    "to": "响得很",
    "days": 2,
@@ -518,7 +518,7 @@
   {
    "n": 27,
    "id": "xiaosheng",
-   "name": "小声的一句",
+   "name": "A Quiet Word",
    "from": "响得很",
    "to": "垫子",
    "days": 3,
@@ -531,12 +531,12 @@
     }
    },
    "dent": "xiaosheng",
-   "text": "它放块时不会带动相邻的物品；块重 20%。"
+   "text": "它放块时不会带动相邻的物品；块重量 +20%。"
   },
   {
    "n": 28,
    "id": "zuilitou",
-   "name": "最里头那截绳",
+   "name": "Middle of the Rope",
    "from": "挨个儿",
    "to": "一肚子",
    "days": 3,
@@ -551,7 +551,7 @@
   {
    "n": 29,
    "id": "huanzhang",
-   "name": "浅浅的还账",
+   "name": "Drip's Payment",
    "from": "浅浅",
    "to": "挨个儿",
    "days": 2,
@@ -564,7 +564,7 @@
   {
    "n": 30,
    "id": "xinquan",
-   "name": "五片新牌",
+   "name": "Five New Tags",
    "from": "撑着",
    "to": "挨个儿",
    "days": 2,
@@ -583,7 +583,7 @@
   {
    "n": 31,
    "id": "zizou",
-   "name": "会自己走的一团",
+   "name": "The Walking Blob",
    "from": "先押着",
    "to": "漏网",
    "days": 2,
@@ -607,7 +607,7 @@
   {
    "n": 32,
    "id": "shutiao",
-   "name": "一张赎条",
+   "name": "Pawn Ticket",
    "from": "隔代",
    "to": "先押着",
    "days": 4,
@@ -631,7 +631,7 @@
   {
    "n": 33,
    "id": "banjuhua",
-   "name": "卡住的半句话",
+   "name": "Half a Sentence",
    "from": "过堂",
    "to": "倒倒",
    "days": 4,
@@ -674,7 +674,7 @@
   {
    "n": 34,
    "id": "zhaojiu",
-   "name": "一句「照旧」",
+   "name": "A \"Same as Ever\"",
    "from": "封口",
    "to": "过堂",
    "days": 2,
@@ -689,7 +689,7 @@
   {
    "n": 35,
    "id": "qingshui",
-   "name": "一层清水",
+   "name": "A Little Clean Water",
    "from": "别晃",
    "to": "浅浅",
    "days": 2,
@@ -709,7 +709,7 @@
   {
    "n": 36,
    "id": "dini",
-   "name": "一层底泥",
+   "name": "Mud from the Bottom",
    "from": "别晃",
    "to": "漏网",
    "days": 4,
@@ -737,7 +737,7 @@
   {
    "n": 37,
    "id": "jiaowo",
-   "name": "一对脚窝",
+   "name": "Pair of Footprints",
    "from": "漏网",
    "to": "隔代",
    "days": 3,
@@ -752,7 +752,7 @@
   {
    "n": 38,
    "id": "heli",
-   "name": "一份贺礼",
+   "name": "Party Gift",
    "from": "沾光",
    "to": "封口",
    "days": 3,
@@ -777,7 +777,7 @@
   {
    "n": 39,
    "id": "wuguan",
-   "name": "与本户无关的通知",
+   "name": "Wrong-Door Letter",
    "from": "封口",
    "to": "沾光",
    "days": 2,
@@ -792,7 +792,7 @@
   {
    "n": 40,
    "id": "shengfan",
-   "name": "一盆剩饭",
+   "name": "Party Leftovers",
    "from": "撑着",
    "to": "浅浅",
    "days": 2,
@@ -812,7 +812,7 @@
   {
    "n": 41,
    "id": "guajiao",
-   "name": "一层刮下来的浆糊",
+   "name": "Scraped-Off Paste",
    "from": "沾光",
    "to": "倒倒",
    "days": 2,
@@ -827,7 +827,7 @@
   {
    "n": 42,
    "id": "zhaoshui",
-   "name": "一洼照得见人的水",
+   "name": "Mirror Puddle",
    "from": "浅浅",
    "to": "倒倒",
    "days": 2,
@@ -846,7 +846,7 @@
   {
    "n": 43,
    "id": "sijie",
-   "name": "一个打死的结",
+   "name": "A Very Tight Knot",
    "from": "倒倒",
    "to": "掂掂",
    "days": 3,
@@ -861,7 +861,7 @@
   {
    "n": 44,
    "id": "meishaowan",
-   "name": "没送完的一件",
+   "name": "The Late Package",
    "from": "旧提手",
    "to": "原来那位",
    "days": 3,
@@ -877,7 +877,7 @@
   {
    "n": 45,
    "id": "shuansheng",
-   "name": "一截拴绳",
+   "name": "Short Leash",
    "from": "一肚子",
    "to": "隔代",
    "days": 2,
@@ -890,7 +890,7 @@
   {
    "n": 46,
    "id": "xiaode",
-   "name": "小的那个",
+   "name": "The Little One",
    "from": "隔代",
    "to": "拿着呢",
    "days": 2,
@@ -910,7 +910,7 @@
   {
    "n": 47,
    "id": "tiantou",
-   "name": "一勺添头",
+   "name": "One Extra Scoop",
    "from": "掂掂",
    "to": "响得很",
    "days": 2,
@@ -935,7 +935,7 @@
   {
    "n": 48,
    "id": "yiyejiao",
-   "name": "一夜没用掉的觉",
+   "name": "A Good Night's Sleep",
    "from": "别晃",
    "to": "垫子",
    "days": 3,

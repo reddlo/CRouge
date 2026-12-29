@@ -20,7 +20,7 @@ from boot import OUT, ROOT
 GODOT = "F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe"
 SNAPS = OUT / "snaps"            # 会摆的玩家（BotSmart）存的
 CASUAL = OUT / "snaps_casual"     # 随手玩家（BotBrain random：随手买、随手摆、不重摆）存的
-PROCS = 5
+PROCS = 4          # 主人在用这台电脑：批量进程至多 4 个（统筹 12-28）
 
 
 def godot(args, timeout=3600):

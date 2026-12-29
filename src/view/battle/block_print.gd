@@ -4,6 +4,7 @@ extends RefCounted
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Parts := preload("res://src/view/battle/battle_parts.gd")
 
 ## 绿边一条直口、紫边两道斜口。分量签和板头用同一组刻法。
 static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
@@ -15,23 +16,57 @@ static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
 		Cut.poly(c,[8,-10,14,-10,3,10,-4,10],Cut.PAPER)
 	Cut.place(c,Vector2.ZERO)
 
-## 21 号文档：块的图源，assets/art/blocks/v2/<名>-<1..3>.png，每张一块。方块、圆球 1:1，泥巴、气泡 2:1。
+## 21 号文档：块的图源，assets/art/blocks/v3/<名>-<1..3>.png，每张一块（战斗定稿零件 art/src/battle/v3，由那里的 pack.py 出）。方块、圆球 1:1，泥巴、气泡 2:1。
 ## 外形轮廓从图的透明边自动取（只留最大的一块），按 0..1 存，画外线用。
-const V2 := "res://assets/art/blocks/v2/"
+const V2 := "res://assets/art/blocks/v3/"
 const V2_NAME := {"方":"fang","圆":"yuan","软":"ni","气":"qi"}
 const LINE := 3.0        # 外线宽：1920×1080 坐标里 3 个单位 = 1280×720 下 2 像素、4K 下 6 像素，块多大都不变
 static var _sources: Dictionary = {}
+## 轮廓打包前就算好（tools/art/block_outlines.gd 出 outlines.res，跟当场算的同一套、点一个不差）：
+## 当场从图上描轮廓一张要七到十五毫秒，第一次落某种块那一帧会卡一下（day9 验收 battle/d4 一帧 125 毫秒）。
+## 文件没有或缺这一张才当场算，built 记当场算了几张（检查看它）。
+const OUTLINES := V2 + "outlines.res"
+static var _baked: Dictionary = {}
+static var _baked_loaded := false
+static var built := 0
+const KEYS := ["方0","方1","方2","圆0","圆1","圆2","软0","软1","软2","气0","气1","气2"]
+
+static func baked() -> Dictionary:
+	if not _baked_loaded:
+		_baked_loaded = true
+		if ResourceLoader.exists(OUTLINES):
+			var res: Resource = load(OUTLINES)
+			if res != null and res.has_meta("rings"):
+				_baked = res.get_meta("rings")
+	return _baked
+
+## 当场描一张的轮廓（打包工具和检查也用这一个）。
+static func trace(shape: String, tex: Texture2D) -> PackedVector2Array:
+	var ring := _contour(tex, Rect2(Vector2.ZERO, tex.get_size()))
+	if shape != "方":
+		ring = _smooth(_smooth(ring))   # 描出来的是像素台阶，曲线形状磨两遍，4K 下外线不起毛
+	return ring
+
+static func path_of(shape: String, variant: int) -> String:
+	return V2 + "%s-%d.png" % [V2_NAME[shape], posmod(variant, 3) + 1]
+
+## 标题空闲时一帧备一张（外壳 stage.warm 调）：图读进来、轮廓从文件取，进战斗第一次落块不用当场读。
+static func warm(i: int) -> void:
+	var key: String = KEYS[i]
+	source(key.left(1), int(key.right(1)))
 
 static func source(shape: String, variant: int) -> Dictionary:
 	var key := "%s%d" % [shape, posmod(variant, 3)]
 	if _sources.has(key):
 		return _sources[key]
-	var path := V2 + "%s-%d.png" % [V2_NAME[shape], posmod(variant, 3) + 1]
-	var tex: Texture2D = load(path)
+	var tex: Texture2D = load(path_of(shape, variant))
 	var region := Rect2(Vector2.ZERO, tex.get_size())
-	var ring := _contour(tex, region)
-	if shape != "方":
-		ring = _smooth(_smooth(ring))   # 描出来的是像素台阶，曲线形状磨两遍，4K 下外线不起毛
+	var ring: PackedVector2Array
+	if baked().has(key):
+		ring = baked()[key]
+	else:
+		ring = trace(shape, tex)
+		built += 1
 	var out := {"tex": tex, "region": region, "outline": ring, "aspect": region.size.x / region.size.y}
 	_sources[key] = out
 	return out
@@ -80,24 +115,47 @@ static func _area(pts: PackedVector2Array) -> float:
 
 ## 外线：轮廓按这块的实际大小放好，往外扩一道线宽，整块涂敌我色垫在图后面，图盖住里面，露出来的就是一道等宽的边。
 ## 用填充不用粗折线：粗折线在拐角处会出尖刺。外圈再描一道 1 个单位的细线做抗锯齿。线宽不随块的大小变。
+## 外扩那一圈只跟形状、变体和这块在自己画笔里的框有关（框是相对落点的，跟板转到哪、块在哪都无关）：
+## 扩边、三角化算一次记下来，堆没变就不再每帧重算。气泡、泥巴的轮廓五六百个点，三角化一次就要半毫秒多，
+## 第八晚满板时这一步一帧八九毫秒（性能 12-28）。三角形交给 canvas_item_add_triangle_array，
+## 和 draw_colored_polygon 每次自己三角化出来的是同一组，画出来一个像素不差。
+static var _rings: Dictionary = {}
+const RINGS_MAX := 1024
+
 static func outline(c: CanvasItem, shape: String, variant: int, face: Rect2, color: Color) -> void:
 	var norm: PackedVector2Array = source(shape, variant).outline
 	if norm.size() < 3:
 		c.draw_rect(face.grow(LINE * 0.5), color, false, LINE)
 		return
+	var key := [shape, posmod(variant, 3), face]
+	var ring: Dictionary
+	if _rings.has(key):
+		ring = _rings[key]
+	else:
+		ring = _ring(norm, face)
+		if _rings.size() >= RINGS_MAX:
+			_rings.clear()   # 动画里框一直在变的那些不留着越攒越多
+		_rings[key] = ring
+	if ring.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), ring.tris, ring.points, PackedColorArray([color]))
+	c.draw_polyline(ring.edge, color, 1.0, true)
+
+## 轮廓放进框、往外扩一道线宽，连三角形和描边用的闭合折线一起返回；扩不出来或三角化不了返回空（不画）。
+static func _ring(norm: PackedVector2Array, face: Rect2) -> Dictionary:
 	var pts := PackedVector2Array()
 	for q: Vector2 in norm:
 		pts.append(face.position + q * face.size)
 	var grown := Geometry2D.offset_polygon(pts, LINE, Geometry2D.JOIN_ROUND)
 	if grown.is_empty():
-		return
+		return {}
 	var ring: PackedVector2Array = grown[0]
-	if Geometry2D.triangulate_polygon(ring).is_empty():
-		return
-	c.draw_colored_polygon(ring, color)
+	var tris := Geometry2D.triangulate_polygon(ring)
+	if tris.is_empty():
+		return {}
 	var edge := ring.duplicate()
 	edge.append(ring[0])
-	c.draw_polyline(edge, color, 1.0, true)
+	return {"points": ring, "tris": tris, "edge": edge}
 
 ## 按图的宽高比放进这堆的框，不单向拉伸：气泡贴着框顶（挂在板下），其余贴着框底（压在板上）。
 static func fit(shape: String, dims: Vector2, aspect: float) -> Rect2:
@@ -290,9 +348,14 @@ static func _weights(c: CanvasItem, rows: Array[Dictionary]) -> void:
 		var rect := box.grow_individual(-27,0,-5,0) if row.side==1 else box.grow_individual(-4,0,-20,0)
 		Cut.text(c,row.text,rect,Cut.px(27),Cut.PAPER,true)
 
-static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float) -> void:
+## 钉子（零件 nail-fixed / nail-flying.svg，转心 (34,32)）。plate 是钉着时的紫色垫片，trail 是崩飞时的短线。
+const NAIL_PIN := Vector2(34,32)
+
+static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float, plate: bool = false, trail: bool = false) -> void:
 	Cut.place(c,at,angle,Vector2.ONE*scale)
-	Cut.poly(c, [-5,-16,8,-16,3,27,-4,38,-7,2], Cut.PAPER)
-	Cut.poly(c, [-19,-25,16,-28,21,-13,-17,-9],Cut.INK)
-	Cut.poly(c, [-16,-21,13,-23,15,-15,-14,-13], Cut.PAPER)
+	if plate:
+		Parts.put(c,"nail-plate",-NAIL_PIN)
+	if trail:
+		Parts.put(c,"nail-trail",-NAIL_PIN)
+	Parts.put(c,"nail",-NAIL_PIN)
 	Cut.place(c,Vector2.ZERO)

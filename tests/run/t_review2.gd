@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "e_ending_cause", "l_loss_tip", "l_nail_tip", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -115,15 +115,20 @@ func s3_all_handles_all_endings() -> void:
 
 ## 第 hi 局顺手做到下一种弯法的解锁条件。一身坑要真交赎条。
 func _earn_next_unlock(s: Dictionary, hi: int) -> void:
+	# 解锁改成累计了（重玩 2）：数从 handles.json 的 need 取，这一局一口气做够
+	var need := {}
+	for h in RunSys.handles():
+		if h.get("need") is Dictionary:
+			need[str(h["id"])] = int(h["need"]["n"])
 	match hi:
 		0:
-			s["tier3_made"] = 3
+			s["tier3_made"] = int(need["jia"])
 		1:
-			s["scraps"] = 5
+			s["swaps"] = int(need["gou"])
 		2:
-			s["delivered"] = 3
+			s["delivered"] = int(need["dou"])
 		3:
-			s["nested_night_max"] = 3
+			s["nests"] = int(need["tao"])
 		4:
 			var r := deliver_quest(s, int(RunQuests.by_id("shutiao").get("no", 32)))
 			if r["ok"]:
@@ -628,12 +633,14 @@ func m_map_variety() -> void:
 	ok(dup == 0, "路口 同一步没有两个一样的小板或托付（%d 次）" % dup)
 
 
-## 路口不重摆（day5 包截图：第一局第一天三步都摆着「凑数」）：同一天摆过没选的「事」后面几步不再摆；
-## 第一局头三天，场面种类够就不跨天重摆。这里每步都不选「事」，看下一步摆什么。
+## 路口不重摆（day5 包截图：第一局第一天三步都摆着「凑数」）：同一天摆过没选的「事」后面几步不再摆，
+## 只开到今天的主线例外：第一步、最后一步各摆一次（统筹 12-27）；
+## 第一局头三天，场面种类够就不跨天重摆（开好几天的主线例外：没选隔天再来）。这里每步都不选「事」，看下一步摆什么。
 func m_map_no_repeat() -> void:
 	var same_day := 0
 	var cross_day := 0
 	var filler := 0
+	var no_tag := 0
 	for seed in 60:
 		var s := RunFlow.new_run(700 + seed, "plain", 0, {"runs": 0})
 		var by_day := {}
@@ -650,19 +657,121 @@ func m_map_no_repeat() -> void:
 					var key := str(pay["scene"]) if pay.has("scene") else ("offer_%d" % int(pay["offer"]) if pay.has("offer") else "")
 					if key == "":
 						continue
-					if today.has(key):
+					var again_ok: bool = step == 3 and str(o.get("last", "")) == RunMap.LAST_CHANCE
+					if today.has(key) and not again_ok:
+						same_day += 1
+					if step == 2 and key == "day1_filler":
 						same_day += 1
 					today.append(key)
 					if key == "day1_filler":
 						filler += 1
+						if step == 3 and not again_ok:
+							no_tag += 1
 					if pay.has("scene"):
+						# 开好几天的主线没选就隔天再来一次（封口坛那包东西开在第 2 到 4 天），不算重摆
+						var main: bool = str(RunScenesData.by_id(key).get("kind", "")) == "mainline"
 						for d in by_day:
-							if int(d) != day and (by_day[d] as Array).has(key) and fresh > 0:
+							if not main and int(d) != day and (by_day[d] as Array).has(key) and fresh > 0:
 								cross_day += 1
 			by_day[day] = today
 	ok(same_day == 0, "路口 同一天摆过没选的「事」不再摆（%d 次）" % same_day)
 	ok(cross_day == 0, "路口 第一局头三天场面够就不跨天重摆（%d 次）" % cross_day)
-	ok(filler == 60, "路口 第一天的「凑数」只摆一次（60 局共 %d 次）" % filler)
+	# 牌上那句要真的送到界面（day7 漏传，标签在真局里从没出过）
+	var s8 := RunFlow.new_run(700, "plain", 0, {"runs": 0})
+	s8["phase"] = "map"
+	s8["now"] = {"options": [{"i": 0, "kind": RunMap.KIND_EVENT, "place": "当中", "who": "", "name": "试", "line": "试。", "reward": "", "pay": {}, "last": RunMap.LAST_CHANCE}]}
+	ok(str(RunView._map(s8)["options"][0].get("last", "")) == RunMap.LAST_CHANCE, "路口 「今天过了就没了」传到界面")
+	ok(filler == 120 and no_tag == 0, "路口 第一天的「凑数」第一步、最后一步各摆一次，最后那次写「今天过了就没了」（60 局共 %d 次，没写 %d 次）" % [filler, no_tag])
+
+
+## 结局开头按真实原因（第六轮试玩一 1）：输满三晚照原文；第八晚没拿下、还没输满的，头一句换成第八晚那句。
+func e_ending_cause() -> void:
+	var s := RunFlow.new_run(77, "plain", 0, {"runs": 1})
+	s["day"] = 8
+	s["high"] = 1
+	var last := str(RunEnd.ending_data("先住下", s)["stage"])
+	ok(not last.contains("输满") and last.begins_with("第八晚"), "结局 第八晚没拿下不写输满三晚（%s）" % last.left(24))
+	s["high"] = 3
+	var full := str(RunEnd.ending_data("先住下", s)["stage"])
+	ok(full.contains("输满"), "结局 输满三晚照原文（%s）" % full.left(24))
+	ok(bool(RunView.top(s).get("last_night", false)), "顶栏 第八天标最后一晚")
+	s["day"] = 7
+	ok(not bool(RunView.top(s).get("last_night", false)), "顶栏 第七天还不是最后一晚")
+
+
+## 第八晚输在钉子上：说还剩几根、要重多少、最多重过多少（第八轮试玩：总重比对方大却判输，不知道差多少）。
+## 用第一晚的两副架子真打一场带钉子的：弱对弱崩不光，三档门槛各打一次，数和引擎自己记的对得上。
+func l_nail_tip() -> void:
+	var bad: Array = []
+	var seen := 0
+	for line in [60, 200, 1150]:
+		for flip in [false, true]:
+			var s := RunFlow.new_run(3300, "plain", 0, {"runs": 2})
+			var me := RunFoes.my_side(s)
+			var foe := RunFoes.foe_side(s, s["tonight"])
+			var opts := {"line": line, "nails": 4, "log": true}
+			var res := RunBattle.run(foe if flip else me, me if flip else foe, opts)
+			var tip := RunLossTip.nails(opts, res)
+			if str(res["reason"]) != "钉子没崩完":
+				if tip != "":
+					bad.append("不是输在钉子上也写了：%s" % tip)
+				continue
+			seen += 1
+			var popped: int = res["log"].filter(func(e): return str(e["k"]) == "崩").size()
+			var need := ceili(line * (popped + 1) / 4.0)
+			if not tip.begins_with("还剩 %d 根钉子：要比对方重 %d 才崩下一根。\n" % [4 - popped, need]):
+				bad.append("数不对：%s" % tip)
+			var m := RegEx.create_from_string("最多比对方重 (\\d+)").search(tip)
+			if m != null and int(m.get_string(1)) >= need:
+				bad.append("最多重过的已经够崩了：%s" % tip)
+	ok(seen >= 2 and bad.is_empty(), "第八晚输在钉子上说清差多少（%d 场）%s" % [seen, str(bad.slice(0, 3))])
+
+
+## 输了失败框多一句「可以试试：……」（第七轮试玩）：输了才有、第八晚输了没有、赢了没有；
+## 挪到外侧那条照做再打同一场，我方确实更重。
+func l_loss_tip() -> void:
+	var lost := 0
+	var nailed := 0
+	var bad: Array = []
+	for seed in 8:
+		var s := RunFlow.new_run(3100 + seed, "plain", 0, {"runs": 1})
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3100 + seed
+		for step in 700:
+			var v := RunFlow.view(s)
+			if str(v["phase"]) == "end":
+				break
+			if str(s["phase"]) == "battle":
+				var now: Dictionary = s["now"]
+				var sum: Dictionary = now["sum"]
+				var tip := str(sum.get("tip", ""))
+				var last := str(now["kind"]) == "night" and int(s["day"]) >= 8
+				if int(sum["winner"]) == 1 and not last:
+					lost += 1
+					if not tip.begins_with("可以试试："):
+						bad.append("输了没给：%s" % tip)
+				elif last and str(sum.get("reason", "")) == "钉子没崩完" and int(sum["winner"]) == 1:
+					nailed += 1
+					if not tip.begins_with("还剩 ") or not "才崩下一根" in tip:
+						bad.append("第八晚输在钉子上没说差多少：%s" % tip)
+				elif tip != "":
+					bad.append("不该给：第 %d 天 %s 胜负 %d" % [int(s["day"]), now["kind"], int(sum["winner"])])
+				if tip.contains("{") or tip.contains("%"):
+					bad.append("露出原始数据：%s" % tip)
+				if tip != "" and lost <= 6 and not last:
+					var res := RunBattle.run(now["me"], now["foe"], now["opts"])
+					var p := RunLossTip.plan(s, now["me"], now["foe"], now["opts"], res)
+					if str(p.get("kind", "")) == "move":
+						var t: Dictionary = s.duplicate(true)
+						RunShelf.move(t, int(p["uid"]), int(p["cell"]))
+						var again := RunBattle.run(RunFoes.my_side(t), now["foe"], now["opts"])
+						if int(again["pressure"][0]) <= int(res["pressure"][0]):
+							bad.append("照做没更重：%s" % p["text"])
+			var r := RunFlow.act(s, BotBrain.decide("random", v, rng))
+			if not r["ok"]:
+				r = RunFlow.act(s, BotBrain.fallback(v))
+			s = r["state"]
+	ok(lost > 0 and bad.is_empty(), "可以试试 输了给、该不给的不给、挪外侧照做更重（输 %d 场）%s" % [lost, str(bad.slice(0, 3))])
 
 
 ## 换对手是换人：没拆第六晚没有自己的阵容，就用他最近一天的那套，不是别人的阵容改个名字。
@@ -674,7 +783,7 @@ func f_override_own_lineup() -> void:
 	for d in [5, 4, 3, 2, 1]:
 		for x in RunData.cached_json("res://data/foes/d%d.json" % d, []):
 			if str(x["who"]) == "没拆":
-				sets.append(RunFoes.lay(x["items"]))
+				sets.append(RunFoes.lay(RunFoes.rank_items(s, x)))  # 还没赢过的那一段第 3–5 晚的阵容是放软的
 		if not sets.is_empty():
 			break
 	ok(str(s["tonight"]["name"]) == "没拆" and sets.has(s["tonight"]["items"]), "换对手 第六晚的没拆用的是他自己的阵容")

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="114" height="195" viewBox="0 0 114 195" data-at="1131 196" data-pivot="53 189" stroke-linecap="round" stroke-linejoin="round">
+  <title>路边草丛</title>
+  <g transform="translate(53 189) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1.13)">
+      <path d="M0 0Q-7 -29 -29 -43Q-7 -42 4 -12Q10 -52 29 -61Q22 -44 13 -2Z" fill="#748249" stroke="#181926" stroke-width="3.6" />
+      <path d="M6 -1Q10 -61 -13 -89" fill="none" stroke="#181926" stroke-width="3.4" />
+      <g transform="rotate(-19 -13 -89)">
+        <rect x="-18" y="-104" width="12" height="32" rx="6" fill="#181926" />
+      </g>
+    </g>
+  </g>
+</svg>

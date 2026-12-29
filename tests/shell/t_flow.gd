@@ -17,6 +17,7 @@ func all() -> void:
 	await second_instance()
 	await pause_resume_battle()
 	await new_battle_first_frame()
+	await speed_remembered()
 	await no_after_page()
 	await seed_per_run()
 	await editor_never_touches_player_dir()
@@ -100,23 +101,36 @@ func seed_per_run() -> void:
 	m.args["seed"] = 77
 	m.meta["runs"] = 0
 	m.new_run()
+	await _idle(m)
 	var first := int(m.state.seed)
 	m.meta["runs"] = 1
 	m.new_run()
+	await _idle(m)
 	t.ok(first == 77, "第一局用 --seed")
 	t.ok(int(m.state.seed) != first, "第二局的种子跟第一局不同")
 	await _done(m)
+
+
+## 开局、继续在后台线程算（换页不卡），等它算完。
+func _idle(m: Node) -> void:
+	var guard := 0
+	while m.busy() and guard < 600:
+		await tree.process_frame
+		guard += 1
+	await tree.process_frame
 
 
 ## 第 6 条：有局在打时点「新的一局」先问；选「收起它」才开新的，旧的另存。
 func confirm_new() -> void:
 	var m := await _main("new")
 	m.new_run()
+	await _idle(m)
 	m.state = {}
 	m.on_action({"do": "new"})
 	t.ok(m.dialog.is_open(), "有局时点新的一局要问")
 	t.ok(m.state.is_empty(), "问的时候不开新局")
 	m.dialog._pick(1)
+	await _idle(m)
 	t.ok(not m.state.is_empty(), "选「开始新游戏」才开")
 	var files := Array(DirAccess.get_files_at(m.store.dir))
 	t.ok(files.any(func(n: String) -> bool: return n.begins_with("abandoned-")), "旧的那局另存了")
@@ -193,6 +207,27 @@ func pause_resume_battle() -> void:
 	await _done(m)
 
 
+## 第七轮试玩：战斗倍速记住上次选的，下一场照用，存进设置；没选过（第一局第一场）是 1 倍。
+func speed_remembered() -> void:
+	var m := await _main("speed")
+	var put := func(name: String) -> Control:
+		var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battles/%s.json" % name))
+		var s := RunFlow.new_run(5, "plain", 0, {})
+		s["phase"] = "battle"
+		s["now"] = {"me": rec.me, "foe": rec.foe, "opts": {"line": int(rec.line), "nails": int(rec.nails)}, "kind": "night", "foe_name": "x"}
+		m.state = s
+		m.refresh()
+		return m.stage.page()
+	var first: Control = put.call("day3-1")
+	t.ok(float(first.speed) == 1.0, "第一场是 1 倍（%s）" % first.speed)
+	first.set_speed(4.0)
+	var second: Control = put.call("day5-0")
+	t.ok(float(second.speed) == 4.0, "第二场照上一场选的 4 倍开（%s）" % second.speed)
+	var saved: Dictionary = m.store.load_settings()
+	t.ok(float(saved.get("battle_speed", 0)) == 4.0, "倍速存进了设置（%s）" % saved.get("battle_speed"))
+	await _done(m)
+
+
 ## 第三轮 2：点「压」以后第一帧就是这一场：不许留上一场的收场，也不许是一张空白页。
 func new_battle_first_frame() -> void:
 	var m := await _main("fight")
@@ -233,15 +268,25 @@ func no_after_page() -> void:
 	t.ok(page == bv, "结果那一步还是战斗画面，不换战后分析页")
 	t.ok(not m.stage._pages.has("result"), "战后分析页一次都没建")
 	t.ok(absf(float(page.clock) - float(page.replay.score.duration)) < 0.01, "停在这一场的收场")
-	# 正常打完点「继续」：结果那一步不再单独停一下，直接往下走
+	# 正常打完（第六轮试玩一 3）：结果那一步停住、盖上胜负，等点「继续」才往下走，几倍速都一样
 	m.state = s
 	m.refresh()
 	m.on_action({"do": "next"})
 	for i: int in 120:
 		await tree.process_frame
+		if not m.busy() and str(m.state.get("phase", "")) == "result":
+			break
+	for i: int in 30:
+		await tree.process_frame
+	t.ok(str(m.state.get("phase", "")) == "result", "打完停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
+	var shown: Control = m.stage.page()
+	t.ok(shown.has_method("outcome_shown") and bool(shown.call("outcome_shown")), "结果那一步盖着胜负，等点继续")
+	m.on_action({"do": "next"})
+	for i: int in 120:
+		await tree.process_frame
 		if not m.busy() and str(m.state.get("phase", "")) not in ["battle", "result"]:
 			break
-	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "打完点继续，不停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
+	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "点了继续才往下走（现在是 %s）" % m.state.get("phase", ""))
 	await _done(m)
 
 

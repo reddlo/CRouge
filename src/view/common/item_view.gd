@@ -7,6 +7,7 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 const Belly := preload("res://src/view/common/belly.gdshader")
 const Motion := preload("res://src/view/common/water_motion.gd")
+const Derived := preload("res://src/view/common/art_derived.gd")
 
 var card: Dictionary = {}
 var mode: String = "shelf"
@@ -50,7 +51,7 @@ func _init() -> void:
 	_over.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_face)
 	add_child(_over)
-	_over.draw.connect(_paint_details)
+	_over.draw.connect(_timed_details)
 	resized.connect(_arrange)
 	mouse_filter = MOUSE_FILTER_PASS
 	set_process(false)
@@ -61,6 +62,12 @@ func _ready() -> void:
 	set_process(_flash_left > 0.0)
 
 func setup(data: Dictionary, display_mode: String = "shelf") -> void:
+	var _c := FrameCost.begin()
+	_setup_raw(data, display_mode)
+	FrameCost.add("物品控件", _c)
+	
+
+func _setup_raw(data: Dictionary, display_mode: String = "shelf") -> void:
 	card = data
 	mode = display_mode
 	water = 0.0
@@ -199,21 +206,36 @@ func _mark_rects() -> Array[Rect2]:
 	return out.filter(func(r: Rect2) -> bool: return r.has_area())
 
 static func _alpha_of(tex: Texture2D) -> PackedByteArray:
+	var _c := FrameCost.begin()
+	var _r = __alpha_of_raw(tex)
+	FrameCost.add("读回像素", _c)
+	return _r
+
+static func __alpha_of_raw(tex: Texture2D) -> PackedByteArray:
 	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
 	if _alpha.has(key):
 		return _alpha[key]
+	var pre: Variant = Derived.alpha(key)   # 打包前算好的（tools/art/derive_art.gd），不用从显卡读回整张图
+	var out: PackedByteArray = pre if pre != null else alpha_image(_image(tex))
+	_alpha[key] = out
+	return out
+
+static func alpha_image(img: Image) -> PackedByteArray:
 	var out := PackedByteArray()
 	out.resize(24 * 24)
-	var img := tex.get_image()
 	if img != null and not img.is_empty():
-		if img.is_compressed():
-			img.decompress()
 		for y: int in 24:
 			for x: int in 24:
 				var at := Vector2i(((Vector2(x, y) + Vector2.ONE * 0.5) / 24.0 * Vector2(img.get_size())).floor())
 				out[y * 24 + x] = 1 if img.get_pixelv(at).a >= 0.5 else 0
-	_alpha[key] = out
 	return out
+
+## 读回整张图（解压好）；只在没有预先算好的数据时才走这里。
+static func _image(tex: Texture2D) -> Image:
+	var img := tex.get_image() if tex != null else null
+	if img != null and img.is_compressed():
+		img.decompress()
+	return img
 
 func cover_of(box: Rect2, ink: Array[Rect2]) -> float:
 	var bits := _alpha_of(_art.base)
@@ -371,21 +393,26 @@ static var _used: Dictionary = {}
 
 ## 图上不透明像素的外框（UV）。读不到图就当整张。
 static func used_of(tex: Texture2D) -> Rect2:
+	var _c := FrameCost.begin()
+	var _r = _used_of_raw(tex)
+	FrameCost.add("读回像素", _c)
+	return _r
+
+static func _used_of_raw(tex: Texture2D) -> Rect2:
 	if tex == null:
 		return Rect2(0, 0, 1, 1)
 	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
 	if not _used.has(key):
-		var img := tex.get_image()
-		var whole := Rect2(0, 0, 1, 1)
-		if img != null and not img.is_empty():
-			if img.is_compressed():
-				img.decompress()
-			var r := img.get_used_rect()
-			var dims := Vector2(img.get_size())
-			if r.size.x > 0 and r.size.y > 0:
-				whole = Rect2(Vector2(r.position) / dims, Vector2(r.size) / dims)
-		_used[key] = whole
+		var pre: Variant = Derived.used(key)
+		_used[key] = pre if pre != null else used_image(_image(tex))
 	return _used[key]
+
+static func used_image(img: Image) -> Rect2:
+	if img == null or img.is_empty():
+		return Rect2(0, 0, 1, 1)
+	var r := img.get_used_rect()
+	var dims := Vector2(img.get_size())
+	return Rect2(Vector2(r.position) / dims, Vector2(r.size) / dims) if r.size.x > 0 and r.size.y > 0 else Rect2(0, 0, 1, 1)
 
 func set_motion(m: Dictionary, seed: float = 0.0) -> void:
 	water = clampf(float(m.get("level", water)), 0.0, 1.0)
@@ -420,20 +447,26 @@ static func apply_motion(mat: ShaderMaterial, box: Vector2, bounds: Vector2, m: 
 
 ## 肚子遮罩左右沿（UV），起伏按这段宽度平均为零。
 static func span_of(mask: Texture2D) -> Vector2:
+	var _c := FrameCost.begin()
+	var _r = _span_of_raw(mask)
+	FrameCost.add("读回像素", _c)
+	return _r
+
+static func _span_of_raw(mask: Texture2D) -> Vector2:
 	if mask == null:
 		return Vector2(0, 1)
 	var key := mask.resource_path if mask.resource_path != "" else str(mask.get_rid())
 	if not _spans.has(key):
-		var img := mask.get_image()
-		if img == null or img.is_empty():
-			_spans[key] = Vector2(0, 1)
-		else:
-			if img.is_compressed():
-				img.decompress()
-			var used := img.get_used_rect()
-			var w := float(img.get_width())
-			_spans[key] = Vector2(used.position.x / w, used.end.x / w) if used.size.x > 0 else Vector2(0, 1)
+		var pre: Variant = Derived.used(key)
+		_spans[key] = Vector2(pre.position.x, pre.end.x) if pre != null else span_image(_image(mask))
 	return _spans[key]
+
+static func span_image(img: Image) -> Vector2:
+	if img == null or img.is_empty():
+		return Vector2(0, 1)
+	var used := img.get_used_rect()
+	var w := float(img.get_width())
+	return Vector2(used.position.x / w, used.end.x / w) if used.size.x > 0 else Vector2(0, 1)
 
 func set_mouth(state: String) -> void:
 	if mouth != state:
@@ -476,7 +509,17 @@ func _process(delta: float) -> void:
 	if _flash_left <= 0.0:
 		set_process(false)
 
+func _timed_details() -> void:
+	var c := FrameCost.begin()
+	_paint_details()
+	FrameCost.add("物品细节", c)
+
 func _draw() -> void:
+	var c := FrameCost.begin()
+	_draw_raw()
+	FrameCost.add("物品底", c)
+
+func _draw_raw() -> void:
 	if _box.size.x < 1.0:
 		return
 	if emphasis > 0.0:
@@ -522,14 +565,23 @@ func _draw_ring() -> void:
 
 ## 底图的外形轮廓（0..1），按图缓存；一张图第一次用时取一次。
 static func ring_of(tex: Texture2D) -> Array:
+	var _c := FrameCost.begin()
+	var _r = _ring_of_raw(tex)
+	FrameCost.add("描轮廓", _c)
+	return _r
+
+static func _ring_of_raw(tex: Texture2D) -> Array:
 	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
 	if _rings.has(key):
 		return _rings[key]
+	var pre: Variant = Derived.ring(key)
+	var out: Array = pre if pre != null else ring_image(_image(tex))
+	_rings[key] = out
+	return out
+
+static func ring_image(img: Image) -> Array:
 	var out: Array = []
-	var img := tex.get_image()
 	if img != null and not img.is_empty():
-		if img.is_compressed():
-			img.decompress()
 		var bits := BitMap.new()
 		bits.create_from_image_alpha(img, 0.5)
 		var size := Vector2(img.get_size())
@@ -544,7 +596,6 @@ static func ring_of(tex: Texture2D) -> Array:
 			for i: int in norm.size():
 				norm[i] = norm[i] / size
 			out.append(norm)
-	_rings[key] = out
 	return out
 
 static func _chaikin(pts: PackedVector2Array) -> PackedVector2Array:
@@ -610,7 +661,7 @@ func _paint_details() -> void:
 			Cut.slab(_over,rect.grow(2.0),Cut.PAPER,1)
 			_over.draw_texture_rect(mark,rect,false)
 	_draw_tier()
-	if mode == "fill":
+	if mode == "fill" and not bool(card.get("hide_cells",false)):   # 图鉴里没见过的涂黑，不露占几格
 		draw_cells(_over,Rect2(Vector2.ZERO,size),int(card.get("cells",1)))
 
 func _draw_changes(u: float) -> void:
@@ -766,11 +817,20 @@ func _draw_mark_icons() -> void:
 			Cut.slab(_over,r,Cut.INK)
 			Cut.text(_over,str(m.get("label","+%d" % int(m.more))),r,MORE_PX,Cut.PAPER,true)
 
+const UI := preload("res://src/view/screens/ui_kit.gd")
+const TIER_FACE_W := 41.0   # tier-* 零件里牌面的宽（逻辑单位）
+
 func _draw_tier() -> void:
 	var rect := tier_rect()
 	if not rect.has_area() or bool(card.get("hide_tier",false)):
 		return   # 商店的货卡下面已经写了「1 级」，图上不再挂等级牌
 	var tier := clampi(int(card.tier),0,3)
+	# 统筹 12-28 界面零件：tier-1..4（满级头上一顶冠），牌面约 41×38，锚点是牌面中心，按等级牌框的宽缩放
+	var art: Texture2D = UI.tex("tier-%d" % (tier+1))
+	if art != null:
+		var k: float = rect.size.x/TIER_FACE_W
+		_over.draw_texture_rect(art,Rect2(rect.get_center()-UI.pivot("tier-1")*k,UI.size("tier-1")*k),false)
+		return
 	# 等级牌：纸色细边的墨色方牌，顶上几道等宽短竖是几级，数字放大到 1280×720 下一眼读得出
 	_over.draw_rect(rect.grow(1),Cut.PAPER)
 	_over.draw_rect(rect.grow(-1),Cut.INK)

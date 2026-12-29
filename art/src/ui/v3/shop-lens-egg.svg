@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="282" height="267" viewBox="0 0 282 267" data-at="1454 238" data-pivot="135 118" stroke-linecap="round" stroke-linejoin="round">
+  <title>放大镜与木蛋</title>
+  <g transform="translate(135 118) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1.15)">
+      <g transform="translate(33 33) rotate(-43) scale(1 1)">
+        <rect x="-8" y="-11" width="16" height="73" rx="6" fill="#594469" stroke="#181926" stroke-width="4.6" />
+        <path d="M-7 2H7m-14 46H7" fill="none" stroke="#181926" stroke-width="3.2" />
+        <path d="M-2 12V24" fill="none" stroke="#fffcf3" stroke-width="2.4" />
+      </g>
+      <circle cx="0" cy="0" r="52" fill="#fffcf3" stroke="#181926" stroke-width="5.6" />
+      <circle cx="0" cy="0" r="42" fill="#e6e7d4" stroke="#181926" stroke-width="3.5" />
+      <path d="M-34 -10Q-30 -27 -16 -30" fill="none" stroke="#fffcf3" stroke-width="3" />
+      <g transform="translate(-47 -37) rotate(-3) scale(0.95)">
+        <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+      </g>
+      <g transform="translate(55 -23) rotate(95) scale(0.77)">
+        <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+      </g>
+      <g transform="translate(0 1) scale(0.1269) translate(-256.0 -270.5)">
+        <g />
+        <g>
+          <path d="M256 64C190.1 64 134 193.9 134 302C134 384 195 429 256 429S378 384 378 302C378 193.9 321.9 64 256 64Z" fill="#FFFCF3" />
+        </g>
+        <g>
+          <path d="M135 312l32.9 24 41.5 -43 52.5 51 51.2 -54 35.4 34 27.3 -33Q378 375 330 401H182Q134 373 135 312Z" fill="#748249" />
+          <path d="M135 312l32.9 24 41.5 -43 52.5 51 51.2 -54 35.4 34 27.3 -33" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" />
+          <path d="M256 64C190.1 64 134 193.9 134 302C134 384 195 429 256 429S378 384 378 302C378 193.9 321.9 64 256 64Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" />
+          <path d="M175 290q6 -88 65.9 -124q-45.1 38 -65.9 124Z M208.4 294l10 -29 1 43Z" fill="#181926" />
+          <path d="M72 358Q256 399 440 358Q430 425 309 432L348 465Q256 489 164 465L203 432Q82 425 72 358Z" fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="round" />
+          <path d="M203 432Q256 444 309 432" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" />
+        </g>
+        <g>
+          <path d="M100 376q72 15 129 15q-69 11 -129 -15Z M195 467Q246 477 301 470L263 476Z" fill="#FFFCF3" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

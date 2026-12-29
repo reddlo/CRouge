@@ -20,10 +20,26 @@ static func level_name(tier: int) -> String:
 static func star_line(tier_label: String, text: String) -> String:
 	if RegEx.create_from_string("^\\s*\\d+\\s*级时").search(text) != null:
 		return text
+	# 「2 级解锁：改成：放……」两个冒号连着（第八轮试玩）：换成「2 级解锁，改成：放……」
+	for head: String in ["改成：","还会：","不再：","多一条：","减到：","加强到："]:
+		if text.begins_with(head):
+			return "%s解锁，%s" % [tier_label,text]
 	return "%s解锁：%s" % [tier_label,text]
 
+## 第六轮试玩一 8：「（58% 效果）」看不懂。里面装着的那件写成「里面那件每次按 58% 的力道跟着触发：……」，
+## 别处的写「（按 N% 的力道）」。
+static var _inner_rx: RegEx
+static var _pct_rx: RegEx
 static func clean(value: String) -> String:
-	return value
+	if not value.contains("% 效果"):
+		return value
+	if _inner_rx == null:
+		_inner_rx = RegEx.create_from_string("^(\\s*)里面装的物品也会触发：(.*)（(\\d+)% 效果）(。?)$")
+		_pct_rx = RegEx.create_from_string("（(\\d+)% 效果）")
+	var m := _inner_rx.search(value)
+	if m != null:
+		return "%s里面那件每次按 %s%% 的力道跟着触发：%s%s" % [m.get_string(1),m.get_string(3),m.get_string(2),m.get_string(4)]
+	return _pct_rx.sub(value,"（按 $1% 的力道）",true)
 
 static func effect(line: Dictionary, _previous: Dictionary = {}) -> String:
 	# 变化的原因由 PhraseLive 算在 do 里。不能把换件前的数字再拼到新效果上。
@@ -33,7 +49,7 @@ static func effect(line: Dictionary, _previous: Dictionary = {}) -> String:
 	var cap := clean(str(line.get("limit","")))
 	if to == "自己":
 		to = "这件"
-	return (when+"  " if when else "")+what+(" → "+to if to else "")+("（"+cap+"）" if cap else "")
+	return clean((when+"  " if when else "")+what+(" → "+to if to else "")+("（"+cap+"）" if cap else ""))
 
 ## 引擎一张卡最多四行（Phrase.MAX_LINES）。on 空着的是接上一行的续行：缩进，不写「什么时候」。
 const MAX_LINES := 4
@@ -50,20 +66,22 @@ static func line(lines: Array, i: int) -> String:
 	return (INDENT if is_follow(lines,i) else "")+effect(value)
 
 ## 第五轮 2：画在对手架子上的卡（看今晚的对手、路边战斗、战前、战斗里点开对手的物品），句子是照那件物品主人写的，
-## 「对方」其实是玩家、「我方」是对手。统一在这里换：对方→你，我方→它。卡片数据带 foe_view 就换，数据本身不改。
+## 「对方」其实是玩家、「我方」是对手。统一在这里换：对方→你，我方→对手。卡片数据带 foe_view 就换，数据本身不改。
 const POV_NOUNS := ["物品","圆球","方块","泥巴","气泡","块","桶"]
 static var _pov: Array = []
 ## 先换「我方圆球」「对方的」这种带名词的（写成「它的圆球」「你的」），剩下的「对方」「我方」再换成「你」「它」。
 static func pov_pairs() -> Array:
 	if _pov.is_empty():
-		_pov = [["我方的","它的"],["对方的","你的"]]
+		# 写作线 12-27：「它」读者以为说的是那件物品，对手一边改叫「对手」
+		_pov = [["我方的","对手的"],["对方的","你的"]]
 		for seg: String in ["内侧","中间","外侧"]:   # 「对方外侧」→「你的外侧」（统筹定的叫法）
 			_pov.append(["对方"+seg,"你的"+seg])
-			_pov.append(["我方"+seg,"它的"+seg])
+			_pov.append(["我方"+seg,"对手的"+seg])
 		for n: String in POV_NOUNS:
-			_pov.append(["我方"+n,"它的"+n])
+			_pov.append(["我方"+n,"对手的"+n])
 			_pov.append(["对方"+n,"你的"+n])
-		_pov.append_array([["对方","你"],["我方","它"]])
+		_pov.append_array([["对方","你"],["我方","对手"]])
+		_pov.append(["每有 1 金币","对手每有 1 金币"])   # 第六轮试玩二 10：对手卡上的钱是它自己的
 	return _pov
 
 static func pov_text(text: String) -> String:
@@ -91,15 +109,54 @@ static func pov_row(row: Dictionary) -> Dictionary:
 	out.marks = marks
 	return out
 
+## 引擎整句（带标色位置）也照 clean 换说法：把「（N% 效果）」那段挪掉、句头换掉，后面的标色跟着挪。
+static func clean_row(row: Dictionary) -> Dictionary:
+	var text: String = str(row.get("text",""))
+	var fixed: String = clean(text)
+	if fixed == text:
+		return row
+	var marks: Array = []
+	for m: Variant in row.get("marks",[]):
+		marks.append((m as Dictionary).duplicate() if m is Dictionary else m)
+	# 换掉的只有句头和括号两处：括号前的标色按句头长度差挪，括号后的不会有数（括号在句末）
+	var head_old: int = text.find("：")
+	var head_new: int = fixed.find("：")
+	var shift: int = head_new-head_old if text.begins_with("里面装的物品也会触发") or text.strip_edges().begins_with("里面装的物品也会触发") else 0
+	var paren: int = text.find("（")
+	for m: Variant in marks:
+		if m is Dictionary:
+			var at: int = int(m.get("at",0))
+			var token: String = text.substr(at,int(m.get("len",0)))
+			var near: int = -1
+			if paren >= 0 and at >= paren:
+				near = fixed.find(token)   # 原来标在括号里的数，句头那个百分数上照样标
+			else:
+				near = fixed.find(token,maxi(0,at+(shift if at > head_old else 0)-2))
+			m.at = near if near >= 0 else clampi(at,0,fixed.length())
+	var out: Dictionary = row.duplicate()
+	out.text = fixed
+	out.marks = marks
+	return out
+
 static func foe_view(data: Dictionary) -> bool:
 	return bool(data.get("foe_view",false))
+
+## 对手卡上讲钱的那句后面补「（它现在有 N 金币）」。
+static func foe_money_note(data: Dictionary, text: String) -> String:
+	if not text.contains("对手每有 1 金币") or not data.has("foe_money") or text.contains("对手现在有"):
+		return text
+	return text+"（对手现在有 %d 金币）" % int(data.foe_money)
 
 ## 卡上的句子：有 says（引擎整句）就照它，一句一条；没有再退回旧的 lines。
 static func says(data: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row: Variant in data.get("says",[]):
 		if row is Dictionary and str(row.get("text","")) != "":
-			out.append(pov_row(row) if foe_view(data) else row)
+			var r: Dictionary = clean_row(row)
+			if foe_view(data):
+				r = pov_row(r)
+				r.text = foe_money_note(data,str(r.text))
+			out.append(r)
 	if out.is_empty():
 		for text: String in rows(data):
 			out.append({"text":text,"marks":[]})
@@ -109,7 +166,7 @@ static func rows(data: Dictionary) -> Array[String]:
 	var out: Array[String] = _rows(data)
 	if foe_view(data):
 		for i: int in out.size():
-			out[i] = pov_text(out[i])
+			out[i] = foe_money_note(data,pov_text(out[i]))
 	return out
 
 static func _rows(data: Dictionary) -> Array[String]:
@@ -117,7 +174,7 @@ static func _rows(data: Dictionary) -> Array[String]:
 	var said: Array = data.get("says",[])
 	if not said.is_empty():
 		for row: Variant in said.slice(0,MAX_LINES):
-			out.append(str(row.get("text","")) if row is Dictionary else str(row))
+			out.append(clean(str(row.get("text","")) if row is Dictionary else str(row)))
 		return out
 	var lines: Array = data.get("lines",[])
 	for i: int in mini(MAX_LINES,lines.size()):
@@ -136,10 +193,13 @@ static func badges(card: Dictionary) -> Array[Dictionary]:
 		for b: Variant in card.badges:
 			if b is Dictionary:
 				out.append({"text":str(b.get("text","")),"key":str(b.get("key",""))})
-		return out
-	for ch: Variant in card.get("tags",[]):
-		if BADGE_OF_TAG.has(str(ch)):
-			out.append({"text":BADGE_OF_TAG[str(ch)][0],"key":BADGE_OF_TAG[str(ch)][1]})
+	else:
+		for ch: Variant in card.get("tags",[]):
+			if BADGE_OF_TAG.has(str(ch)):
+				out.append({"text":BADGE_OF_TAG[str(ch)][0],"key":BADGE_OF_TAG[str(ch)][1]})
+	# 第七轮试玩（1001）：套娃类却自己要用里面（抽屉这类），卡头另写一行小字（骨架按 uses_belly 给 no_inner）
+	if bool(card.get("no_inner",false)):
+		out.append({"text":"里面不能放物品","key":""})
 	return out
 
 static func describe(value: Variant) -> String:

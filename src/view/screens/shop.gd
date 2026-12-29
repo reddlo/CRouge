@@ -72,24 +72,53 @@ func paint() -> void:
 	side_panel()
 	# 场景区左边：上面一排五件货（高卡），下面店主和它的话（对话框）；右边说明栏和按钮（16）。
 	var pitch: float = 1250.0/maxi(body.goods.size(),1)
-	for i: int in body.goods.size():
-		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
+	if not selling_drag():   # 拖着自己的物品时货架整片换成卖区，不画货（第六轮试玩二 3）
+		bays(pitch)
+		for i: int in body.goods.size():
+			goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
 	if not guiding():
-		# 店主放大到约两倍（统筹 12-27），站在话框左边，名字贴脚下
+		# 店主放大到约两倍（统筹 12-27），站在柜台里、话框左边，名字贴脚下
+		UI.put(self,"shop-counter")
 		standing(body.who,150,728,230,mood(body))
 		words(Rect2(10,730,280,40),with_role(str(body.who)),24,PLUM,true,1)
 		if str(body.get("trait","")) != "":   # 这家店的特色，写在店主名字旁边
 			words(Rect2(320,694,940,32),str(body.trait),24,GREEN,true,0)
 		if held.is_empty() and str(body.line) != "":
 			var bubble := Rect2(320,540,940,150)
-			draw_rect(bubble,PAPER)
-			draw_rect(bubble,INK,false,3)
-			shape([0,0,-34,40,24,0],PAPER,Vector2(320,640))
-			draw_line(Vector2(320,640),Vector2(286,680),INK,3)
+			UI.put(self,"shop-dialog")   # 话框零件自带朝店主的尖
 			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
 	money_hint(L.MONEY)
+	sell_zone()
 	paint_shelf()
+
+## 第六轮试玩二 3：拿着自己的物品时，整片货架变成「放这里卖掉，得 N 金币」，松手就卖（三四级、里面装着东西的再问一下）。
+## 点物品再点「出售」的老办法照旧。
+const SELL_AREA := Rect2(16,100,1236,400)
+## 只在真拖着自己的物品时：点一下拿起来再去点货看说明，不能误卖
+func selling_drag() -> bool:
+	return not held.is_empty() and dragged and not held.id.begins_with("good") and can("sell") and overlay == ""
+
+func sell_zone() -> void:
+	if not selling_drag():
+		return
+	var hot: bool = SELL_AREA.has_point(pointer) and not keyboard
+	slab(SELL_AREA,LIVE.lerp(PAPER,0.55) if hot else BASE)
+	draw_rect(SELL_AREA.grow(-4),LIVE if hot else PLUM,false,8 if hot else 5)
+	# 手里那件跟着指针走：字挪到框的上沿或下沿，挑离指针远的那边，不被盖住
+	var top_edge: bool = pointer.y > SELL_AREA.get_center().y or keyboard
+	var line := Rect2(SELL_AREA.position.x+40,SELL_AREA.position.y+16 if top_edge else SELL_AREA.end.y-96,SELL_AREA.size.x-80,80)
+	words(line,"放这里卖掉，得 %d 金币" % int(held.card.get("sell",0)),56 if hot else 46,INK,true,1)
+	target("sell_zone",SELL_AREA,{},"",{})
+
+## 卖之前要再问一下的：三级、四级，或者里面装着东西。
+static func sell_asks(card: Dictionary) -> String:
+	var belly: Variant = card.get("belly")
+	if belly is Dictionary and str(belly.get("name","")) != "":
+		return "里面装着%s" % belly.name
+	if int(card.get("tier",0)) >= 2:
+		return "这是 %d 级的" % (int(card.tier)+1)
+	return ""
 
 func default_reading() -> Dictionary:
 	if overlay == "" and not body.goods.is_empty() and selected >= 0:
@@ -127,55 +156,73 @@ func _buy_reason(g: Dictionary, index: int) -> String:
 func short_of(g: Dictionary) -> int:
 	return maxi(0,int(g.price)-spendable())
 
+## 货架（统筹 12-28 界面零件）：五件货用整架 shop-shelf，别的件数每件一格 shop-bay（九宫格拉到这一格宽）。
+const BAY_TOP := 91.0
+const BAY_H := 239.0
+const PRICE_Y := 461.0                         # 价签锚点（中心）的高
+const PRICE_TILT := [-2.0,2.0,-2.0,1.5,-2.0]   # 一排价签各歪一点（度）
+
+func bays(pitch: float) -> void:
+	var n: int = body.goods.size()
+	if n == 5:
+		UI.put(self,"shop-shelf")
+		return
+	for i: int in n:
+		var cx: float = 16+i*pitch+(pitch-14)*0.5
+		UI.draw(self,"shop-bay",Rect2(cx-(pitch+13)*0.5,BAY_TOP,pitch+13,BAY_H))
+
 func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var id: String = "good%d" % i
 	var reason: String = buy_reason(g,i)
 	var card: Dictionary = g.card
+	var cx: float = r.get_center().x
 	if g.sold:
-		# 第五轮 4：买走的留一个空位写「已买走」，跟买不起的分得开
-		draw_rect(r,PAPER)
-		for side: Array in [[r.position,Vector2(r.end.x,r.position.y)],[Vector2(r.end.x,r.position.y),r.end],
-				[r.end,Vector2(r.position.x,r.end.y)],[Vector2(r.position.x,r.end.y),r.position]]:
-			draw_dashed_line(side[0],side[1],IDLE_INK,3,12)
-		words(Rect2(r.position.x,r.get_center().y-30,r.size.x,60),"已买走",32,IDLE_INK,true,1)
+		# 第五轮 4：买走的挂「已买走」牌（零件自带字），下面名字价签那块换成空位虚线
+		UI.at(self,"shop-sold",Vector2(cx,116))
+		UI.at(self,"shop-empty",Vector2(cx,417))
 		target(id,r,{"do":"buy","i":i},"已买走",card,false)
 		return
-	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
-	# 货卡底色、描边只看选没选中，不看图（新旧图混着出现也一样）
-	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
+	if selected == i:
+		draw_rect(Rect2(r.position.x+10,112,r.size.x-20,184),Color(GREEN,0.22))
+	# 货的图落在格子里，底对齐搁板（y 294）
+	var art := Rect2(r.position.x+14,116,r.size.x-28,178)
 	var top_tags: bool = card.get("flaw") is Dictionary or bool(g.get("half",false))
 	var twin: bool = can_merge_with_owned(card)
 	var shown: Dictionary = card.duplicate()
 	shown["hide_tier"] = true
 	shown["hide_flaw"] = true
 	# 图撑满自己的图框（留一成边），左上「半价」、右上「缺陷」、下面「能合成升级」各让一条，不压图
-	item(shown,art.grow_individual(0,-44 if top_tags else 0,0,-40 if twin else 0),false,-1,true)
+	item(shown,art.grow_individual(0,-44 if top_tags else 0,0,-46 if twin else 0),false,-1,true)
 	goods_tags(g,card,art,r,twin)
-	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
 	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
 	kind_line(card,Rect2(r.position.x+4,r.position.y+282,r.size.x-8,40))
-	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
-	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
+	price_tag(i,g,Vector2(cx,PRICE_Y))
+	option(id)
+	target(id,r,{"do":"buy","i":i},reason,card,true)
+
+## 价签：常价 price-normal；买不起 price-short（价钱在上、差几个在下）；折价 price-sale（左边划掉的标价、右边实付）。
+## 价签图绕锚点歪一点，字不歪。
+func price_tag(i: int, g: Dictionary, c: Vector2) -> void:
 	var listed: int = int(g.get("list_price",g.price))
 	if bool(g.get("half",false)) and listed == int(g.price):
 		listed = int(g.price)*2   # 半价：没给标价就按两倍写原价
-	if listed != int(g.price):
-		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
-		words(old,str(listed),28,PLUM,false,1)
-		# 划线细一点、淡一点，原价几个金币要看得清（17 之后）
-		var mid: float = old.get_center().y
-		var w: float = width(_body,str(listed),35 if large else 28)
-		draw_line(Vector2(old.get_center().x-w*0.5-4,mid+1),Vector2(old.get_center().x+w*0.5+4,mid-1),Color(PLUM,0.5),1.5)
-		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
 	var short: int = short_of(g)
-	if short > 0 and can("buy"):
-		var need := Rect2(tag.position.x,tag.position.y+33,tag.size.x,34)
-		tag = Rect2(tag.position.x,tag.position.y-2,tag.size.x,36)
-		words(need,"差 %d 金币" % short,24,PLUM,true,1)
-	words(tag,"%d 金币" % int(g.price),34,INK,true,1)
-	draw_rect(r,INK,false,6 if selected == i else 2)
-	option(id)
-	target(id,r,{"do":"buy","i":i},reason,card,true)
+	var shorting: bool = short > 0 and can("buy")
+	var sale: bool = listed != int(g.price)
+	var kind: String = "price-short" if shorting else ("price-sale" if sale else "price-normal")   # 又折价又买不起：用高一点的差价签放三样
+	UI.turned(self,kind,c,deg_to_rad(float(PRICE_TILT[i % PRICE_TILT.size()])),Transform2D(0.0,margin))
+	# 折价：划掉的标价缩小放左边、划一道；现价和差价挪到右边那栏（统筹 12-28）
+	var col: Rect2 = Rect2(c.x+35-62,0,124,0) if sale else Rect2(c.x+9-80,0,160,0)
+	var paid := Rect2(col.position.x,c.y-30,col.size.x,60)
+	if shorting:
+		paid = Rect2(col.position.x,c.y-18-20,col.size.x,40)
+		words(Rect2(col.position.x,c.y+18-17,col.size.x,34),"差 %d 金币" % short,24,PLUM,true,1)
+	if sale:
+		var old := Rect2(c.x-74,c.y-(34 if shorting else 16),52,32)
+		words(old,str(listed),24,PLUM,false,1)
+		var w: float = width(_body,str(listed),30 if large else 24)
+		draw_line(Vector2(old.get_center().x-w*0.5-4,old.get_center().y+1),Vector2(old.get_center().x+w*0.5+4,old.get_center().y-1),PLUM,2)
+	words(paid,"%d 金币" % int(g.price),34,INK,true,1)
 
 ## 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
 func can_merge_with_owned(card: Dictionary) -> bool:
@@ -197,9 +244,10 @@ func goods_tags(g: Dictionary, card: Dictionary, art: Rect2, r: Rect2, twin: boo
 		draw_rect(half_tag,LIVE)
 		words(half_tag,"半价",24,INK,true,1)
 	if twin:
-		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
-		draw_rect(tag_twin,GREEN)
-		words(tag_twin,"能合成升级",24,PAPER,true,1)
+		# 升级签底（自带向上的图标），字排在图标右边
+		var tag_twin := Rect2(art.get_center().x-102,art.end.y-44,204,46)
+		UI.draw(self,"shop-twin-base",tag_twin)
+		words(tag_twin.grow_individual(-44,0,-8,0),"能合成升级",24,PAPER,true,1)
 
 ## 第二行：类型图标 + 「滚球 · 1 格 · 1 级」。占几格用字说，图都一样大（图鉴同一句）。
 func kind_line(card: Dictionary, box: Rect2) -> void:
@@ -224,7 +272,11 @@ func actions() -> void:
 		buy_label = "购买"
 		reason = "先点一件物品"
 		if peek == null or not peek.visible:
+			# 还没点货：钉扣说明卡里一句「点一件物品看说明」、一道分隔线、一只放大镜
+			UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
 			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
+			UI.draw(self,"info-rule",Rect2(1324,198,556,8))
+			UI.put(self,"shop-lens-egg")
 	elif not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
 		if changes.query.is_valid() and not g.sold:
@@ -253,16 +305,18 @@ func actions() -> void:
 		buy_label = "购买"
 		reason = "货卖完了"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
-	var n: int = 3 if not services.is_empty() else 2
-	row_button(0,n,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
+	row_button(0,3,"reroll","刷新  "+cost,{"do":"reroll"},short)
 	if short != reroll:
 		zones[zones.size()-1].why = reroll
-	row_button(1,n,"leave","离开",{"do":"leave"})
 	if not services.is_empty():
 		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
-		row_button(2,n,"service",services[0] if services.size() == 1 else "改装和修理",{})
+		row_button(1,3,"service",services[0] if services.size() == 1 else "改装和修理",{})
+	row_button(2,3,"leave","离开",{"do":"leave"})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
+	if str(z.get("id","")) == "sell_zone" and not card.is_empty():
+		return {"do":"sell","uid":int(card.uid)}
 	if held.is_empty() and z.get("id","") == "good%d" % inspected:
 		return {}
 	return super.hover_action(z,card)
@@ -334,6 +388,14 @@ func take(z: Dictionary) -> void:
 	super.take(z)
 
 func drop(z: Dictionary) -> void:
+	if str(z.get("id","")) == "sell_zone" and not held.is_empty() and not held.id.begins_with("good"):
+		var ask: String = sell_asks(held.card)
+		if ask == "":
+			send({"do":"sell","uid":int(held.card.uid)})
+		else:
+			# 手上留着这件，右边主按钮就是「出售，得 N 金币」，点它才卖
+			show_error("%s%s，点右边「出售」确认" % [held.card.name,ask])
+		return
 	if overlay == "swap" or not held.id.begins_with("good"):
 		super.drop(z)
 		return
@@ -370,8 +432,7 @@ func paint_overlay() -> void:
 		super.paint_overlay()
 
 func service_menu() -> void:
-	slab(Rect2(125,95,1670,890),PAPER,-7)
-	words(Rect2(179,136,1343,108),"倒倒的配件",61,INK,true)
+	popup(Rect2(125,56,1670,929),"倒倒的配件",44)
 	for i: int in body.get("parts",[]).size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
@@ -388,12 +449,24 @@ func service_menu() -> void:
 		if mark("parts",part.get("id",part.name),icon,true):
 			tip(icon,"配件 · "+str(part.name),str(part.text))
 		words(Rect2(296,y,224,99),part.name,36,PAPER,true)
+		# 第六轮试玩二 4：装上去另要钱，买之前写清楚「买 N，装上再付 M」（写成「买 3 ＋ 安装 3」会以为一下付 6，第八轮试玩）；钱只够买不够装，按钮下写明
+		var fit: int = install_price(part)
 		words(Rect2(528,y,841,99),part.text,28,PAPER,false,0,2)
-		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 金币" % part.price,
-			{"do":"buy","part":int(part.get("i",i))},false,why,30)
+		var label: String = "买 %d，装上再付 %d" % [int(part.price),fit] if fit > 0 else "买 %d 金币" % int(part.price)
+		if why == "" and fit > 0 and spendable() < int(part.price)+fit:
+			why = "买了今天装不上，还差 %d" % (int(part.price)+fit-spendable())
+			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,"",26)
+			words(Rect2(1432,y+101,292,22),why,20,LIVE,true,1)
+		else:
+			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,why,26)
 	if body.get("service") != null:
 		service_buttons()
 	button("back",Rect2(698,844,506,88),"回商店里",{},true)
+
+## 这个配件装上去要多少：衬（lining）走「加成配件」那一项，其余口、底走「改装」。没有这项服务给 0。
+func install_price(part: Dictionary) -> int:
+	var svc: Dictionary = service("lining" if str(part.get("slot","")) == "lining" else "swap")
+	return int(svc.get("price",0)) if not svc.is_empty() else 0
 
 func service_buttons() -> void:
 	var labels := {"swap":"改装","scrap":"拆件","unflaw":"卸缺陷"}

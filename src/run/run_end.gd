@@ -42,6 +42,17 @@ static func _choices(s: Dictionary) -> Array:
 const SCENE_OF := {"先住下": "ending_settle", "动了一下": "ending_moved", "本户": "ending_household", "今晚我来": "ending_tonight", "平": "ending_flat"}
 
 
+## 没见过的结局各一句线索（重玩 3）：[{who（显示名）, text}]，按五个结局的次序。seen 是见过的结局名。
+static func hints(seen: Array) -> Array:
+	var table: Dictionary = RunData.cached_json("res://data/story/ending_hints.json", {})
+	var out: Array = []
+	for kind in SCENE_OF:
+		var row: Variant = table.get(kind)
+		if not seen.has(kind) and row is Dictionary and str(row.get("text", "")) != "":
+			out.append({"who": RunWords.who_show(str(row.get("who", ""))), "text": str(row["text"])})
+	return out
+
+
 ## 结局的字：先用剧情线的结局场面（frames 一张图一段），没有就用 data/run/endings.json。
 static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 	var id := str(SCENE_OF.get(kind, ""))
@@ -53,18 +64,53 @@ static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 		var lines: Array = []
 		for f in frames.slice(1):
 			lines.append({"who": "", "text": str(f)})
-		for l in sc.get("lines", []):
-			lines.append(l)
+		lines.append_array(scene_lines(s, sc))
 		var last: Variant = sc.get("last", null)
 		if last is Dictionary:
 			lines.append(last)
 		elif last is String and str(last) != "":
 			lines.append({"who": "", "text": str(last)})
-		return {"kind": kind, "stage": str(frames[0]), "lines": lines}
+		return {"kind": kind, "stage": _cause(kind, s, str(frames[0])), "lines": lines}
 	for e in RunData.read_json("res://data/run/endings.json", []):
 		if str(e["kind"]) == kind:
-			return e
+			var out: Dictionary = e.duplicate(true)
+			out["stage"] = _cause(kind, s, str(e.get("stage", "")))
+			return out
 	return {"kind": kind, "stage": "", "lines": []}
+
+
+## 先住下的开头按真实原因写（第六轮试玩一 1）：输满三晚照原文；第八晚没拿下（还没输满）把头一句换成第八晚那句。
+static func _cause(kind: String, s: Dictionary, stage: String) -> String:
+	if kind != "先住下" or s.is_empty() or int(s.get("high", 0)) >= int(RunEconomy.e("high_max")):
+		return stage
+	var first := stage.find("。")
+	if first < 0 or not stage.left(first).contains("输满"):
+		return stage
+	var foe := str(s.get("tonight", {}).get("name", ""))
+	var head := ("第八晚没压过%s，这一局完了。" % RunWords.who_show(foe)) if foe != "" else "第八晚没拿下，这一局完了。"
+	return head + stage.substr(first + 1)
+
+
+## 结局的 lines 可以带条件（when：flags_all、flags_none、flags_any、shelf、helped_most）和占位符（{helped_most} 这一局帮得最多的那位）；
+## 条件不满足、占位符缺数据的那句不出（统筹 12-27 写作线第 6 条）。s 为空（只看数据）时全出、不填。
+static func scene_lines(s: Dictionary, sc: Dictionary) -> Array:
+	var lines: Array = []
+	var ls: Array = sc.get("lines", [])
+	for k in ls.size():
+		var l: Variant = ls[k]
+		if not l is Dictionary:
+			lines.append({"who": "", "text": str(l)})
+			continue
+		if not s.is_empty() and not RunEvents.gate_ok(s, sc, "lines", k, l):
+			continue
+		var text: Variant = RunWords.fill_line(s, str(l.get("text", ""))) if not s.is_empty() else str(l.get("text", ""))
+		if text == null:
+			continue
+		var row: Dictionary = (l as Dictionary).duplicate()
+		row.erase("when")
+		row["text"] = text
+		lines.append(row)
+	return lines
 
 
 ## pick 吞一件（动了一下）；choose 板底下或盖子；next 收尾（先住下、本户，或选完以后）。
@@ -104,12 +150,15 @@ static func _finish(s: Dictionary) -> void:
 	delta["end"] = {"kind": kind, "handle": s["handle"], "rank": s["rank"], "won": bool(now["won"]),
 		"day": s["day"], "high": s["high"], "run": s["run_no"], "scraps": int(s.get("scraps", 0)),
 		"delivered": int(s.get("delivered", 0)), "tier3_made": int(s.get("tier3_made", 0)),
-		"nested_night": int(s.get("nested_night_max", 0)), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
+		"nested_night": int(s.get("nested_night_max", 0)), "counts": RunSave.run_counts(s), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
 	if kind == "动了一下":
 		delta["past"] = past_record(s, now.get("swallowed", {}))
 	if kind == "先住下":
 		delta["last_shelf"] = last_shelf(s)
 	delta["nights"] = s["history"].size()
+	# 重玩 4：赢下第八晚时架上有哪几件（图鉴记「带它赢过」）
+	delta["won_shelf"] = (s["shelf"] as Array).map(func(h): return str(h["id"])) if bool(now["won"]) else []
+	delta["fams"] = (s.get("fams", []) as Array) + ([str(s["fam5"])] if str(s.get("fam5", "")) != "" else [])   # 下一局挑一类时，至少给一类这一局没开过的
 	var held: Array = []
 	for r in s["quests"]:
 		held.append(str(r["id"]))
