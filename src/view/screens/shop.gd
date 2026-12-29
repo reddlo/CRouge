@@ -108,16 +108,16 @@ func sell_zone() -> void:
 	# 手里那件跟着指针走：字挪到框的上沿或下沿，挑离指针远的那边，不被盖住
 	var top_edge: bool = pointer.y > SELL_AREA.get_center().y or keyboard
 	var line := Rect2(SELL_AREA.position.x+40,SELL_AREA.position.y+16 if top_edge else SELL_AREA.end.y-96,SELL_AREA.size.x-80,80)
-	words(line,"放这里卖掉，得 %d 金币" % int(held.card.get("sell",0)),56 if hot else 46,INK,true,1)
+	words(line,"Drop to sell for "+Cut.coin_text(int(held.card.get("sell",0))),56 if hot else 46,INK,true,1)
 	target("sell_zone",SELL_AREA,{},"",{})
 
 ## 卖之前要再问一下的：三级、四级，或者里面装着东西。
 static func sell_asks(card: Dictionary) -> String:
 	var belly: Variant = card.get("belly")
 	if belly is Dictionary and str(belly.get("name","")) != "":
-		return "里面装着%s" % belly.name
+		return " holds %s" % belly.name
 	if int(card.get("tier",0)) >= 2:
-		return "这是 %d 级的" % (int(card.tier)+1)
+		return " is level %d" % (int(card.tier)+1)
 	return ""
 
 func default_reading() -> Dictionary:
@@ -127,28 +127,28 @@ func default_reading() -> Dictionary:
 
 func buy_reason(g: Dictionary, index: int) -> String:
 	var why: String = _buy_reason(g,index)
-	if why.contains("金币不够") and short_of(g) > 0:
-		return "还差 %d 金币" % short_of(g)   # 第五轮 4：写明差几个
+	if why.contains("Not enough coins.") and short_of(g) > 0:
+		return "Need %d more." % short_of(g)   # 第五轮 4：写明差几个
 	return why
 
 func _buy_reason(g: Dictionary, index: int) -> String:
 	if g.sold:
-		return "已买走"
+		return "Sold"
 	if g.get("lock",false):
-		return "锁着"
+		return "Locked"
 	# 同时缺钱、缺空位时，价签、悬停和提交都采用流程层选出的原因。
 	if can("buy") and (not rack.has_room(g.card) or g.price > spendable() or not g.get("ok",true)):
 		var preview: Dictionary = changes.request({"do":"buy","i":index})
 		if not preview.is_empty():
-			return "" if preview.ok else str(preview.error).replace("块不够","金币不够")
+			return "" if preview.ok else str(preview.error)
 	if g.get("why","") != "":
-		return str(g.why).replace("块不够","金币不够")
+		return str(g.why)
 	if not can("buy") or not g.get("ok",true):
-		return "不能买"
+		return "Can't buy."
 	if g.price > spendable():
-		return "金币不够"
+		return "Not enough coins."
 	if not rack.has_room(g.card):
-		return "没有空格"
+		return "No room."
 	return ""
 
 ## 一件货一张高卡：上面是图（左上类型图标，右上缺陷），下面依次写名字、类型和等级、价钱。
@@ -178,9 +178,13 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var cx: float = r.get_center().x
 	if g.sold:
 		# 第五轮 4：买走的挂「已买走」牌（零件自带字），下面名字价签那块换成空位虚线
-		UI.at(self,"shop-sold",Vector2(cx,116))
+		draw_line(Vector2(cx,116),Vector2(cx,192),INK,5)
+		var sign := Rect2(cx-90,188,180,67)
+		slab(sign,INK)
+		slab(sign.grow(-5),BASE)
+		words(sign,"Sold",38,PLUM,true,1)
 		UI.at(self,"shop-empty",Vector2(cx,417))
-		target(id,r,{"do":"buy","i":i},"已买走",card,false)
+		target(id,r,{"do":"buy","i":i},"Sold",card,false)
 		return
 	if selected == i:
 		draw_rect(Rect2(r.position.x+10,112,r.size.x-20,184),Color(GREEN,0.22))
@@ -216,13 +220,13 @@ func price_tag(i: int, g: Dictionary, c: Vector2) -> void:
 	var paid := Rect2(col.position.x,c.y-30,col.size.x,60)
 	if shorting:
 		paid = Rect2(col.position.x,c.y-18-20,col.size.x,40)
-		words(Rect2(col.position.x,c.y+18-17,col.size.x,34),"差 %d 金币" % short,24,PLUM,true,1)
+		words(Rect2(col.position.x,c.y+18-17,col.size.x,34),"Need %d" % short,24,PLUM,true,1)
 	if sale:
 		var old := Rect2(c.x-74,c.y-(34 if shorting else 16),52,32)
 		words(old,str(listed),24,PLUM,false,1)
 		var w: float = width(_body,str(listed),30 if large else 24)
 		draw_line(Vector2(old.get_center().x-w*0.5-4,old.get_center().y+1),Vector2(old.get_center().x+w*0.5+4,old.get_center().y-1),PLUM,2)
-	words(paid,"%d 金币" % int(g.price),34,INK,true,1)
+	words(paid,Cut.coin_text(int(g.price)),34,INK,true,1)
 
 ## 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
 func can_merge_with_owned(card: Dictionary) -> bool:
@@ -237,17 +241,17 @@ func goods_tags(g: Dictionary, card: Dictionary, art: Rect2, r: Rect2, twin: boo
 		var label := Rect2(r.end.x-120,r.position.y+8,112,40)
 		draw_rect(label,PLUM)
 		mark("flaws",card.flaw,Rect2(label.position+Vector2(4,3),Vector2(34,34)),true)
-		tip(label,"缺陷 · "+str(card.flaw.get("name","")),str(card.flaw.get("clause","")))
-		words(Rect2(label.position+Vector2(40,0),Vector2(70,40)),"缺陷",22,PAPER,false,1)
+		tip(label,"Flaw · "+str(card.flaw.get("name","")),str(card.flaw.get("clause","")))
+		words(Rect2(label.position+Vector2(40,0),Vector2(70,40)),"Flaw",22,PAPER,false,1)
 	if bool(g.get("half",false)):
 		var half_tag := Rect2(r.position.x+8,r.position.y+8,84,40)
 		draw_rect(half_tag,LIVE)
-		words(half_tag,"半价",24,INK,true,1)
+		words(half_tag,"Half",24,INK,true,1)
 	if twin:
 		# 升级签底（自带向上的图标），字排在图标右边
 		var tag_twin := Rect2(art.get_center().x-102,art.end.y-44,204,46)
 		UI.draw(self,"shop-twin-base",tag_twin)
-		words(tag_twin.grow_individual(-44,0,-8,0),"能合成升级",24,PAPER,true,1)
+		words(tag_twin.grow_individual(-44,0,-8,0),"Merge",24,PAPER,true,1)
 
 ## 第二行：类型图标 + 「滚球 · 1 格 · 1 级」。占几格用字说，图都一样大（图鉴同一句）。
 func kind_line(card: Dictionary, box: Rect2) -> void:
@@ -258,7 +262,9 @@ func kind_line(card: Dictionary, box: Rect2) -> void:
 	if width(_body,kind,px) > box.size.x-icon:
 		icon = 0.0   # 大字号连图标放不下：只留字
 		kind = fit_line(Copy.kind_text(card),24,box.size.x)
-	var kw: float = width(_body,kind,px)
+	if width(_body,kind,px) > box.size.x:
+		kind = "%s · %d · L%d" % [Copy.family_name(family),int(card.cells),int(card.tier)+1]
+	var kw: float = minf(box.size.x-4,width(_body,kind,px))
 	var kx: float = maxf(box.position.x,box.get_center().x-(kw+icon)*0.5)
 	if icon > 0:
 		mark("families",family,Rect2(kx,box.position.y+6,26,26),false)
@@ -269,12 +275,12 @@ func actions() -> void:
 	var buy_label: String = ""
 	var reason: String = ""
 	if selected < 0:
-		buy_label = "购买"
-		reason = "先点一件物品"
+		buy_label = "Buy"
+		reason = "Pick an item."
 		if peek == null or not peek.visible:
 			# 还没点货：钉扣说明卡里一句「点一件物品看说明」、一道分隔线、一只放大镜
 			UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
-			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
+			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"Pick an item for details.",32,PLUM,false,1)
 			UI.draw(self,"info-rule",Rect2(1324,198,556,8))
 			UI.put(self,"shop-lens-egg")
 	elif not body.goods.is_empty():
@@ -283,36 +289,36 @@ func actions() -> void:
 			changes.request({"do":"buy","i":selected})   # 点选了一件就先算好买下会怎样，右侧卡和主按钮用同一份
 		reason = buy_reason(g,selected)
 		buyable = reason == ""
-		buy_label = "购买 %s  %d 金币" % [g.card.name,g.price]
+		buy_label = "Buy %s  %s" % [g.card.name,Cut.coin_text(g.price)]
 	# 重看能不能点只听骨架的 reroll_ok / reroll_why；白送的重看价是 0。
 	var reroll: String = ""
 	if not can("reroll"):
-		reroll = "不能刷新"
+		reroll = "Can't reroll."
 	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
-		reroll = str(body.get("reroll_why","")).replace("块不够","金币不够") if str(body.get("reroll_why","")) != "" else "金币不够"
-	var cost: String = "免费" if int(body.reroll) == 0 else "%d 金币" % int(body.reroll)
-	var short: String = reroll.get_slice("（",0).strip_edges() if reroll != "" else ""
+		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "Not enough coins."
+	var cost: String = "Free" if int(body.reroll) == 0 else Cut.coin_text(int(body.reroll))
+	var short: String = reroll.get_slice(" (",0).strip_edges() if reroll != "" else ""
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
-		services.append("配件")
+		services.append("Part")
 	if not service("swap").is_empty() or not service("scrap").is_empty():
-		services.append("改装")
+		services.append("Swap parts")
 	if not service("unflaw").is_empty():
-		services.append("去缺陷")
+		services.append("Fix flaw")
 	# 主人 12-27：按钮位置固定，买不起也不让「离开」挪到「购买」的位置上（连点会误走）。
 	# 主按钮永远是「购买」，买不了就灰掉写原因；副按钮依次是刷新、离开、服务。
 	if buy_label == "":
-		buy_label = "购买"
-		reason = "货卖完了"
+		buy_label = "Buy"
+		reason = "Sold out"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
 	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
-	row_button(0,3,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	row_button(0,3,"reroll","Reroll  "+cost,{"do":"reroll"},short)
 	if short != reroll:
 		zones[zones.size()-1].why = reroll
 	if not services.is_empty():
 		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
-		row_button(1,3,"service",services[0] if services.size() == 1 else "改装和修理",{})
-	row_button(2,3,"leave","离开",{"do":"leave"})
+		row_button(1,3,"service",services[0] if services.size() == 1 else "Workshop",{})
+	row_button(2,3,"leave","Leave",{"do":"leave"})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if str(z.get("id","")) == "sell_zone" and not card.is_empty():
@@ -394,7 +400,7 @@ func drop(z: Dictionary) -> void:
 			send({"do":"sell","uid":int(held.card.uid)})
 		else:
 			# 手上留着这件，右边主按钮就是「出售，得 N 金币」，点它才卖
-			show_error("%s%s，点右边「出售」确认" % [held.card.name,ask])
+			show_error("%s%s. Click Sell to confirm." % [held.card.name,ask])
 		return
 	if overlay == "swap" or not held.id.begins_with("good"):
 		super.drop(z)
@@ -415,7 +421,7 @@ func drop(z: Dictionary) -> void:
 	elif z.get("id","") != "buy":
 		held = {}
 		if not z.is_empty() and z.id != "leave":
-			show_error("挑一个空位")
+			show_error("Pick an empty slot.")
 		return
 	send(action)
 
@@ -432,36 +438,36 @@ func paint_overlay() -> void:
 		super.paint_overlay()
 
 func service_menu() -> void:
-	popup(Rect2(125,56,1670,929),"倒倒的配件",44)
+	popup(Rect2(125,56,1670,929),"Flip's parts",44)
 	for i: int in body.get("parts",[]).size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
 		var why: String = str(part.get("why",""))
 		if part.get("sold",false):
-			why = "卖了"
+			why = "Sold"
 		elif view.bag.get("loose",[]).size() >= view.bag.get("loose_max",6):
-			why = "配件满了"
+			why = "No room for parts."
 		elif why == "" and spendable() < part.price:
-			why = "金币不够"
+			why = "Not enough coins."
 		slab(Rect2(191,y,1220,99),INK)   # 原来绿紫隔行没有含义，统一墨底
 		# 每个配件：图标加名字（悬停看名字和效果）
 		var icon := Rect2(205,y+10,79,79)
 		if mark("parts",part.get("id",part.name),icon,true):
-			tip(icon,"配件 · "+str(part.name),str(part.text))
+			tip(icon,"Part · "+str(part.name),str(part.text))
 		words(Rect2(296,y,224,99),part.name,36,PAPER,true)
 		# 第六轮试玩二 4：装上去另要钱，买之前写清楚「买 N，装上再付 M」（写成「买 3 ＋ 安装 3」会以为一下付 6，第八轮试玩）；钱只够买不够装，按钮下写明
 		var fit: int = install_price(part)
 		words(Rect2(528,y,841,99),part.text,28,PAPER,false,0,2)
-		var label: String = "买 %d，装上再付 %d" % [int(part.price),fit] if fit > 0 else "买 %d 金币" % int(part.price)
+		var label: String = "Buy %d, fit later for %d" % [int(part.price),fit] if fit > 0 else "Buy · "+Cut.coin_text(int(part.price))
 		if why == "" and fit > 0 and spendable() < int(part.price)+fit:
-			why = "买了今天装不上，还差 %d" % (int(part.price)+fit-spendable())
+			why = "Need %d more to fit it today." % (int(part.price)+fit-spendable())
 			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,"",26)
 			words(Rect2(1432,y+101,292,22),why,20,LIVE,true,1)
 		else:
 			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,why,26)
 	if body.get("service") != null:
 		service_buttons()
-	button("back",Rect2(698,844,506,88),"回商店里",{},true)
+	button("back",Rect2(698,844,506,88),"Back",{},true)
 
 ## 这个配件装上去要多少：衬（lining）走「加成配件」那一项，其余口、底走「改装」。没有这项服务给 0。
 func install_price(part: Dictionary) -> int:
@@ -469,7 +475,7 @@ func install_price(part: Dictionary) -> int:
 	return int(svc.get("price",0)) if not svc.is_empty() else 0
 
 func service_buttons() -> void:
-	var labels := {"swap":"改装","scrap":"拆件","unflaw":"卸缺陷"}
+	var labels := {"swap":"Swap parts","scrap":"Remove","unflaw":"Fix flaw"}
 	var ids: Array[String] = []
 	for key: String in labels:
 		if not service(key).is_empty():
@@ -484,8 +490,8 @@ func service_buttons() -> void:
 			continue
 		var why: String = "" if svc.ok else str(svc.why)
 		if why == "" and spendable() < svc.price:
-			why = "金币不够"
+			why = "Not enough coins."
 		if why == "" and rack.owners.size() < (2 if id == "swap" else 1):
-			why = "没有够用的物品"
-		var label: String = "%s  %d 金币" % [labels[id],svc.price]
+			why = "No items fit."
+		var label: String = "%s  %s" % [labels[id],Cut.coin_text(svc.price)]
 		button(id,Rect2(195+pitch*i,677,pitch-31,114),label,{},false,why)

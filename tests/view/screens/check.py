@@ -113,7 +113,7 @@ def run(project, name, *args, marker="PASS", timeout=240, appdata=".appdata"):
 def screen_test(test, args):
     """tests/view/screens 下的一项：(显示名, 引擎参数)。"""
     return (test + ("-large" if "--large" in args else ""),
-            ["--fixed-fps", "60", "--quit-after", "20000", "-s", f"res://tests/view/screens/{test}.gd", "--", *args])
+            ["--fixed-fps", "60", "--quit-after", "20000", "-s", f"res://tests/view/screens/{test}.gd", "--", *args, "--data", (OUT/"saves"/test).as_posix()])
 
 
 def live_groups(project):

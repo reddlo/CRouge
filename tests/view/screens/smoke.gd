@@ -7,7 +7,7 @@ var glyphs := FontFile.new()
 var coverage: Dictionary = {}
 
 func _initialize() -> void:
-	if glyphs.load_dynamic_font("res://assets/font/CRougeCut.ttf") != OK:
+	if glyphs.load_dynamic_font("res://assets/font/LilitaOne-Regular.ttf") != OK:
 		printerr("无法打开标题字库")
 		quit(1)
 		return
@@ -40,6 +40,10 @@ func run() -> void:
 	var bad: int = 0
 	Screen.guard_seconds = 0.0   # 截图时按样例的步骤连点；换屏 0.4 秒的防护另有检查，这里不拦（有窗口时也一样）
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.has("--data"):
+		var at := args.find("--data")
+		args.remove_at(at+1)
+		args.remove_at(at)
 	var folder: String = ""
 	if not args.is_empty() and args[0].begins_with("@"):
 		folder = args[0].substr(1)

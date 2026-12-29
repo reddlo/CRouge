@@ -17,7 +17,7 @@ const ITEM_HEIGHT := 248.0
 const SEG := 214.0
 const SIGN_HEIGHT := 66.0
 const SIGN_STEP := SIGN_HEIGHT+4.0
-const SEGMENTS := ["","内侧","中间","外侧"]
+const SEGMENTS := ["","Inner","Middle","Outer"]
 const OFF := -999.0
 
 var game: Replay

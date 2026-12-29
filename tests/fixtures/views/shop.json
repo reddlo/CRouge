@@ -1,7 +1,7 @@
 {
  "phase": "shop",
  "top": {
-  "lost_text": "输了 0/3 晚",
+  "lost_text": "Losses: 0/3",
   "day": 1,
   "step": 2,
   "steps": 3,
@@ -13,9 +13,9 @@
   "last_night": false,
   "sky": 0.25,
   "tonight": {
-   "name": "一肚子",
+   "name": "Balloon",
    "who": "一肚子",
-   "show": "气球",
+   "show": "Balloon",
    "kind": "住户",
    "origin": "住户",
    "hint": "憋",
@@ -23,11 +23,11 @@
     {
      "uid": 0,
      "id": "nifeng",
-     "name": "信封",
+     "name": "Letter",
      "cells": 1,
      "cell": 1,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "软"
      ],
@@ -40,7 +40,7 @@
      ],
      "lines": [
       {
-       "on": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "on": "Every 7s: Freeze their fastest item for 3.8s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -49,10 +49,10 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "改成：封住对方触发最勤的两件物品 6 秒",
+      "text": "Freeze their 2 fastest items for 6s.",
       "on": false
      },
-     "flavor": "封好了，不许偷看。",
+     "flavor": "Closed. Don't look.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -66,7 +66,7 @@
      "partners": [],
      "says": [
       {
-       "text": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "text": "Every 7s: Freeze their fastest item for 3.8s.",
        "marks": [
         {
          "at": 2,
@@ -94,7 +94,7 @@
       }
      ],
      "badges": [],
-     "every": "每 7 秒",
+     "every": "Every 7s",
      "every_secs": 7.0
     }
    ],
@@ -102,7 +102,7 @@
     {
      "says": [
       {
-       "text": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "text": "Every 7s: Freeze their fastest item for 3.8s.",
        "marks": [
         {
          "at": 2,
@@ -131,7 +131,7 @@
      ],
      "lines": [
       {
-       "on": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "on": "Every 7s: Freeze their fastest item for 3.8s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -142,17 +142,17 @@
       "触发"
      ],
      "n": 3,
-     "every": "每 7 秒",
+     "every": "Every 7s",
      "badges": [],
      "cell": 1,
      "id": "nifeng",
-     "name": "信封",
+     "name": "Letter",
      "plank": false
     }
    ],
-   "trick": "信封每次触发，都封住你触发最勤的物品。",
+   "trick": "Envelope freezes your fastest item.",
    "planks": [],
-   "line": "别跟我讲理！一讲理我就漏气！",
+   "line": "Stop! I'm losing air!",
    "money": 3
   },
   "handle": "plain",
@@ -172,11 +172,11 @@
   "money_pressure": 40,
   "news": [],
   "opens": {
-   "merge": "第二天开",
-   "nest": "第三天开",
-   "quest": "第三天开",
-   "plank": "第四天开",
-   "lining": "第五天开"
+   "merge": "Opens Day 2",
+   "nest": "Opens Day 3",
+   "quest": "Opens Day 3",
+   "plank": "Opens Day 4",
+   "lining": "Opens Day 5"
   },
   "money_note": "",
   "morning": null
@@ -187,11 +187,11 @@
    {
     "uid": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "cells": 1,
     "cell": 1,
     "tier": 0,
-    "tier_name": "薄",
+    "tier_name": "Level 1",
     "tags": [
      "圆"
     ],
@@ -204,7 +204,7 @@
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -213,10 +213,10 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "改成：放一个重 20 的圆球（我方更重时放到更外一段）",
+     "text": "Drop a 20 ball. One zone out if heavier.",
      "on": false
     },
-    "flavor": "叫它走，它真走。",
+    "flavor": "Tell it to go. It goes.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -230,7 +230,7 @@
     "partners": [],
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
         "at": 2,
@@ -258,12 +258,12 @@
      }
     ],
     "badges": [],
-    "every": "每 3 秒",
+    "every": "Every 3s",
     "every_secs": 3.0,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": "第三天开"
+    "belly_lock": "Opens Day 3"
    }
   ],
   "planks": [],
@@ -281,7 +281,7 @@
    {
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
         "at": 2,
@@ -310,7 +310,7 @@
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -321,11 +321,11 @@
      "圆球"
     ],
     "n": 12,
-    "every": "每 3 秒",
+    "every": "Every 3s",
     "badges": [],
     "cell": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "plank": false
    }
   ]
@@ -338,19 +338,19 @@
  },
  "body": {
   "who": "隔代",
-  "line": "小的也在这儿，挑一件吧。",
-  "money_note": "剩余 10 金币：开局增加 40 重量",
+  "line": "Little One's here too. Pick something!",
+  "money_note": "Coins left: 10. Start with +40 weight.",
   "goods": [
    {
     "half": false,
     "card": {
      "uid": 0,
      "id": "beilou",
-     "name": "背篓",
+     "name": "Back Basket",
      "cells": 1,
      "cell": 0,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "方"
      ],
@@ -364,7 +364,7 @@
      ],
      "lines": [
       {
-       "on": "每 5 秒：把内侧 50 重量的块搬到这里。",
+       "on": "Every 5s: move 50 from Inner here.",
        "do": "",
        "to": "",
        "limit": ""
@@ -373,10 +373,10 @@
      "day_line": "",
      "star": {
       "tier": 1,
-      "text": "还会：固定下方 37 重量的块",
+      "text": "Also pin 37 below.",
       "on": false
      },
-     "flavor": "顺路的事。",
+     "flavor": "Going your way anyway.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -390,7 +390,7 @@
      "partners": [],
      "says": [
       {
-       "text": "每 5 秒：把内侧 50 重量的块搬到这里。",
+       "text": "Every 5s: move 50 from Inner here.",
        "marks": [
         {
          "at": 2,
@@ -418,7 +418,7 @@
       }
      ],
      "badges": [],
-     "every": "每 5 秒",
+     "every": "Every 5s",
      "every_secs": 5.0
     },
     "price": 3,
@@ -433,11 +433,11 @@
     "card": {
      "uid": 0,
      "id": "pingsai",
-     "name": "瓶塞",
+     "name": "Cork",
      "cells": 1,
      "cell": 0,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "滑"
      ],
@@ -452,7 +452,7 @@
      ],
      "lines": [
       {
-       "on": "每 8 秒：封住正对面的物品 3.5 秒。",
+       "on": "Every 8s: Freeze the item across for 3.5s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -461,10 +461,10 @@
      "day_line": "",
      "star": {
       "tier": 1,
-      "text": "改成：封住对方马上要触发的物品 4.4 秒",
+      "text": "Freeze their next item for 4.4s.",
       "on": false
      },
-     "flavor": "塞谁都合适。",
+     "flavor": "Fits any big mouth.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -478,7 +478,7 @@
      "partners": [],
      "says": [
       {
-       "text": "每 8 秒：封住正对面的物品 3.5 秒。",
+       "text": "Every 8s: Freeze the item across for 3.5s.",
        "marks": [
         {
          "at": 2,
@@ -507,12 +507,12 @@
      ],
      "badges": [
       {
-       "text": "不会被减速",
+       "text": "No Slow",
        "key": "防减速",
-       "says": "不会被减速"
+       "says": "No Slow"
       }
      ],
-     "every": "每 8 秒",
+     "every": "Every 8s",
      "every_secs": 8.0
     },
     "price": 3,
@@ -527,11 +527,11 @@
     "card": {
      "uid": 0,
      "id": "wangdou",
-     "name": "网兜",
+     "name": "String Bag",
      "cells": 1,
      "cell": 0,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "方"
      ],
@@ -546,13 +546,13 @@
      ],
      "lines": [
       {
-       "on": "每 5 秒：放一个重 23 的圆球。",
+       "on": "Every 5s: drop a 23 ball.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "我方的圆球滚动时：把滚动那一堆的 15 重量搬到这里。",
+       "on": "When your ball rolls: move 15 from that pile here.",
        "do": "",
        "to": "",
        "limit": ""
@@ -560,7 +560,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "球兜得住。",
+     "flavor": "Good for balls. Bad for sand.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -574,7 +574,7 @@
      "partners": [],
      "says": [
       {
-       "text": "每 5 秒：放一个重 23 的圆球。",
+       "text": "Every 5s: drop a 23 ball.",
        "marks": [
         {
          "at": 2,
@@ -601,7 +601,7 @@
        ]
       },
       {
-       "text": "我方的圆球滚动时：把滚动那一堆的 15 重量搬到这里。",
+       "text": "When your ball rolls: move 15 from that pile here.",
        "marks": [
         {
          "at": 3,
@@ -630,7 +630,7 @@
       }
      ],
      "badges": [],
-     "every": "每 5 秒",
+     "every": "Every 5s",
      "every_secs": 5.0
     },
     "price": 3,
@@ -645,11 +645,11 @@
     "card": {
      "uid": 0,
      "id": "menkan",
-     "name": "捕鼠夹",
+     "name": "Mouse Trap",
      "cells": 1,
      "cell": 0,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "方",
       "沿"
@@ -665,7 +665,7 @@
      ],
      "lines": [
       {
-       "on": "每 5 秒：放一个重 13 的方块。",
+       "on": "Every 5s: drop a 13 block.",
        "do": "",
        "to": "",
        "limit": ""
@@ -674,10 +674,10 @@
      "day_line": "",
      "star": {
       "tier": 1,
-      "text": "多一条：自己挡住圆球时，放一个重 8 的方块",
+      "text": "Stop a ball: drop an 8 block.",
       "on": false
      },
-     "flavor": "滚过来试试。",
+     "flavor": "Come on. Roll closer.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -691,7 +691,7 @@
      "partners": [],
      "says": [
       {
-       "text": "每 5 秒：放一个重 13 的方块。",
+       "text": "Every 5s: drop a 13 block.",
        "marks": [
         {
          "at": 2,
@@ -720,12 +720,12 @@
      ],
      "badges": [
       {
-       "text": "有挡板",
+       "text": "Wall",
        "key": "挡板",
-       "says": "我方圆球滚到它下方会停下，不会滚走"
+       "says": "Your balls stop here."
       }
      ],
-     "every": "每 5 秒",
+     "every": "Every 5s",
      "every_secs": 5.0
     },
     "price": 3,
@@ -740,11 +740,11 @@
     "card": {
      "uid": 0,
      "id": "jieqiuluo",
-     "name": "接球箩",
+     "name": "Ball Basket",
      "cells": 2,
      "cell": 0,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "方"
      ],
@@ -760,13 +760,13 @@
      ],
      "lines": [
       {
-       "on": "每 7 秒：放一个重 61 的方块。",
+       "on": "Every 7s: drop a 61 block.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "有块从对方那边过来时：把过来的那一堆的 75 重量变成方块。",
+       "on": "When their pieces cross over: turn 75 into blocks.",
        "do": "",
        "to": "",
        "limit": ""
@@ -775,10 +775,10 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "3 级时，每 7 秒：放一个重 156 的方块。有块从对方那边过来时：吃掉过来的那一堆的 577 重量，把过来的那一堆的 170 重量变成方块（以上每场三次）。",
+      "text": "At level 3, every 7s: drop a 156 block. When pieces cross over: eat 577 and turn 170 into blocks. Up to 3 times per fight.",
       "on": false
      },
-     "flavor": "滚来的，先收着。",
+     "flavor": "Nice throw. Mine now.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -792,7 +792,7 @@
      "partners": [],
      "says": [
       {
-       "text": "每 7 秒：放一个重 61 的方块。",
+       "text": "Every 7s: drop a 61 block.",
        "marks": [
         {
          "at": 2,
@@ -819,7 +819,7 @@
        ]
       },
       {
-       "text": "有块从对方那边过来时：把过来的那一堆的 75 重量变成方块。",
+       "text": "When their pieces cross over: turn 75 into blocks.",
        "marks": [
         {
          "at": 16,
@@ -848,7 +848,7 @@
       }
      ],
      "badges": [],
-     "every": "每 7 秒",
+     "every": "Every 7s",
      "every_secs": 7.0
     },
     "price": 5,

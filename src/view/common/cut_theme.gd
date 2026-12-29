@@ -8,9 +8,9 @@ const WATER := Color("#60d6e6")
 const ORANGE := Color("#ff722e")
 const FOE := Color("#594469")
 const ME := Color("#748249")
-const TIERS := ["1 级", "2 级", "3 级", "4 级"]   # 15：等级写数字
+const TIERS := ["Level 1", "Level 2", "Level 3", "Level 4"]   # 15：等级写数字
 const BASE := Vector2(1920, 1080)
-const BODY_PATHS := ["NotoSansSC.ttf"]
+const BODY_PATHS := ["AtkinsonHyperlegible-Regular.ttf"]
 
 static var text_scale: float = 1.0
 ## 战斗画面的字框登记：每块画布画字时记下屏上占的框，分量签据此让位，检查据此查两两不相交。
@@ -41,7 +41,7 @@ static func _font_file(path: String) -> FontFile:
 			return font
 	return null
 
-## 正文一律用随包的思源黑体子集（assets/font/NotoSansSC.ttf，OFL），不用系统字体，所有机器看到的一样。
+## 正文一律用随包的Atkinson Hyperlegible（assets/font/AtkinsonHyperlegible-Regular.ttf，OFL），不用系统字体，所有机器看到的一样。
 static func body() -> Font:
 	if not _body:
 		for file: String in BODY_PATHS:
@@ -50,13 +50,13 @@ static func body() -> Font:
 				_body = font
 				break
 		if not _body:
-			push_error("正文字体缺失：res://assets/font/NotoSansSC.ttf，先用标题字体顶上")
+			push_error("正文字体缺失：res://assets/font/AtkinsonHyperlegible-Regular.ttf，先用标题字体顶上")
 			_body = title()
 	return _body
 
 static func title() -> Font:
 	if not _title:
-		_title = _font_file("res://assets/font/CRougeCut.ttf")
+		_title = _font_file("res://assets/font/LilitaOne-Regular.ttf")
 	return _title
 
 static func px(base: float = 24.0) -> int:
@@ -78,7 +78,7 @@ static func team(side: int) -> Color:
 	return ME if side == 0 else FOE
 
 static func who(side: int) -> String:
-	return "我方" if side == 0 else "对方"
+	return "You" if side == 0 else "Rival"
 
 static func poly(c: CanvasItem, coords: Array, color: Color = INK) -> void:
 	var pts := PackedVector2Array()
@@ -123,12 +123,12 @@ static func text(c: CanvasItem, line: String, r: Rect2, size: int, color: Color 
 		point = maxi(24, floori(point * r.size.x / width))
 		width = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
 	var p := Vector2(r.position.x, r.get_center().y + (font.get_ascent(point) - font.get_descent(point)) * 0.5)
-	c.draw_string(font, p.round(), line, align, r.size.x, point, color)
+	ink(c,font,p.round(),line,align,maxf(width,r.size.x),point,color)
 	var id := c.get_instance_id()
 	if texts.has(id):
 		var left := r.position.x + (r.size.x - width) * (0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else (1.0 if align == HORIZONTAL_ALIGNMENT_RIGHT else 0.0))
 		# 按字身（字号见方）记，不含行距；转过的字记四角，查相交按真实朝向。
-		var used := Rect2(left, r.get_center().y - point * 0.5, minf(width, r.size.x), point)
+		var used := Rect2(left, r.get_center().y - point * 0.5, width, point)
 		var corners := PackedVector2Array([used.position, Vector2(used.end.x, used.position.y), used.end, Vector2(used.position.x, used.end.y)])
 		texts[id].append({"text": line, "rect": _xform * used, "poly": _xform * corners})
 
@@ -144,3 +144,40 @@ static func track(c: CanvasItem) -> void:
 
 static func tracked(c: CanvasItem) -> Array:
 	return texts.get(c.get_instance_id(), [])
+
+## 只在词间断行。数字、带正负号的小数、百分数都和后一个词一起量。
+static func wrap(face: Font, msg: String, point: int, limit: float) -> PackedStringArray:
+	var rows := PackedStringArray()
+	for line: String in msg.split("\n"):
+		if face.get_string_size(line,0,-1,point).x <= limit:
+			rows.append(line)
+			continue
+		var words := line.split(" ",false)
+		var row := ""
+		var i := 0
+		while i < words.size():
+			var group := words[i]
+			while i+1 < words.size() and words[i].trim_prefix("(").trim_suffix("%").is_valid_float():
+				i += 1
+				group += " "+words[i]
+			var candidate := row+" "+group if row else group
+			if row and face.get_string_size(candidate,0,-1,point).x > limit:
+				rows.append(row)
+				row = group
+			else:
+				row = candidate
+			i += 1
+		rows.append(row)
+	return rows
+
+## 只在验收时记录送去绘制的实际字符串（包括分色、逐字、悬停提示）。
+static var record_text := false
+static var drawn := {}
+static func ink(c: CanvasItem, face: Font, pos: Vector2, line: String, align: HorizontalAlignment,
+		span: float, point: int, color: Color) -> void:
+	if record_text:
+		drawn[line] = true
+	c.draw_string(face,pos,line,align,span,point,color)
+
+static func coin_text(n: int) -> String:
+	return "1 coin" if n == 1 else "%d coins" % n

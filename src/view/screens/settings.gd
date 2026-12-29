@@ -1,15 +1,15 @@
 extends "res://src/view/screens/screen.gd"
 const Parts := preload("res://src/view/screens/page_parts.gd")
 ## 外壳应用设置、读写存档。这里只保存拖动预览和持续按住的时长。
-const VOLUMES := {"master":"总音量","music":"音乐","sfx":"音效","ambient":"环境"}
+const VOLUMES := {"master":"Volume","music":"Music","sfx":"Effects","ambient":"Ambient"}
 const SWITCHES := {
-	"large":["字号",["通常","大"],false],
-	"motion":["动效",["关","少","全"],2],
-	"window":["画面",["窗口","无边框","全屏"],0],
-	"vsync":["垂直同步",["关","开"],true],
-	"patterns":["块的图案",["关","开"],false],
-	"dialogue":["对白速度",["慢","通常","快"],1],
-	"auto_fast":["自动快进空档",["关","开"],true]
+	"large":["Text size",["Normal","Large"],false],
+	"motion":["Motion",["Off","Low","Full"],2],
+	"window":["Display",["Window","Borderless","Full screen"],0],
+	"vsync":["VSync",["Off","On"],true],
+	"patterns":["Patterns",["Off","On"],false],
+	"dialogue":["Text speed",["Slow","Normal","Fast"],1],
+	"auto_fast":["Skip gaps",["Off","On"],true]
 }
 var adjusting: String = ""
 var preview_value: int
@@ -32,32 +32,32 @@ func back() -> void:
 
 ## 每一项是做什么的：鼠标停在哪一项，右边说明栏就写哪一项。
 const NOTES := {
-	"master":"总音量：所有声音一起调。拖动滑块，或者用左右键一次调 5。",
-	"music":"音乐：背景音乐的音量。","sfx":"音效：放块、触发、按钮这些声音的音量。",
-	"ambient":"环境：风声、水声这些背景声音的音量。",
-	"large":"字号：所有字放大一档，小屏幕上更好读。",
-	"motion":"动效：画面晃动、翻页这些动画多不多。选「关」最省眼。",
-	"window":"画面：在窗口里玩、无边框窗口，还是全屏。",
-	"vsync":"垂直同步：打开可以防止画面撕裂。",
-	"patterns":"块的图案：方块、圆球、泥巴上加花纹，不靠颜色也分得清。",
-	"dialogue":"对白速度：居民说话时，字一个一个出来的快慢。",
-	"auto_fast":"自动快进空档：战斗里一段时间没有物品触发时，自动加速跳过。",
-	"tutorial":"重看引导：下一局开头再教一遍怎么玩。",
-	"clear":"清掉存档：这一局的进度和所有解锁一起清掉，不能恢复。要按住三秒才会清。"}
+	"master":"Drag or use the arrow keys to adjust all sound by 5.",
+	"music":"Change the music volume.","sfx":"Change how loud drops, triggers and clicks sound.",
+	"ambient":"Change how loud the wind and water sound.",
+	"large":"Use large text for small screens.",
+	"motion":"Reduce shaking and page turns. Off is easiest on the eyes.",
+	"window":"Play in a window, without borders or in full screen.",
+	"vsync":"Turn on VSync to stop screen tearing.",
+	"patterns":"Use patterns to tell blocks, balls and mud apart.",
+	"dialogue":"How fast words appear when neighbors talk.",
+	"auto_fast":"Skip quiet gaps between triggers in fights.",
+	"tutorial":"Show the tips again next run.",
+	"clear":"Hold for 3 seconds to erase your run and unlocks. This is permanent."}
 
 ## 16：信息栏写「设置」；左边场景区是声音和各个开关；右边说明栏写鼠标停着的那一项是做什么的，
 ## 下面次按钮「重看引导」、主按钮「回去」。设置和这一局无关，不画我的区，左右都铺到底；
 ## 「按住三秒清掉存档」放在说明栏最下面，离主按钮远一点，免得误按。
 func paint() -> void:
-	Parts.page_bar(self,"设置","改了马上生效")
+	Parts.page_bar(self,"Settings","Changes apply now")
 	Parts.side_column(self)
-	words(Rect2(40,104,560,60),"声音",40,INK,true)
+	words(Rect2(40,104,560,60),"Sound",40,INK,true)
 	draw_line(Vector2(40,168),Vector2(600,168),INK,3)
 	var i: int = 0
 	for k: String in VOLUMES:
 		volume(k,186+150*i)
 		i += 1
-	words(Rect2(660,104,580,60),"画面和操作",40,INK,true)
+	words(Rect2(660,104,580,60),"Display & controls",40,INK,true)
 	draw_line(Vector2(660,168),Vector2(1250,168),INK,3)
 	i = 0
 	for k: String in SWITCHES:
@@ -66,15 +66,15 @@ func paint() -> void:
 	var key: String = focus_id.rstrip("0123456789")
 	var card: Rect2 = info_card(L.SECOND[0].position.y-15)
 	Parts.paragraph(self,Rect2(card.position.x,card.position.y,card.size.x-90,380),   # 右上让开纸夹
-		str(NOTES.get(key,"鼠标停在左边的一项上，这里写它是做什么的。")),30,INK,8)
-	button("tutorial",L.SECOND[0],"重看引导",{"do":"tutorial"},false,"",30)
-	primary_button("back","回去",{})
+		str(NOTES.get(key,"Hover over a setting for details.")),30,INK,8)
+	button("tutorial",L.SECOND[0],"Show tips",{"do":"tutorial"},false,"",30)
+	primary_button("back","Back",{})
 	var r := Rect2(1300,930,600,110)
-	Parts.paragraph(self,Rect2(1300,850,600,70),"清掉存档后不能恢复。",26,PLUM,2)
+	Parts.paragraph(self,Rect2(1300,850,600,70),"You can't undo this.",26,PLUM,2)
 	slab(r,PLUM)
 	if held_time > 0:
 		slab(Rect2(r.position,Vector2(maxf(10,r.size.x*held_time/3.0),r.size.y)),INK)
-	words(r,"按住三秒，清掉存档" if not clearing else "松手就取消  %.1f 秒" % (3-held_time),30,PAPER,true,1)
+	words(r,"Hold 3s to erase save" if not clearing else "Release to cancel  %.1fs" % (3-held_time),30,PAPER,true,1)
 	target("clear",r)
 
 func value(k: String) -> int:

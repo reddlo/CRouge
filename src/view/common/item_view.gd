@@ -114,7 +114,7 @@ func _read_marks() -> void:
 		var shown := str(dent.get("name","")) if dent is Dictionary else ""
 		if shown == "" or shown == key:
 			shown = Art.mark_name("dents",key)
-		_dent_names.append(shown if shown else "强化")
+		_dent_names.append(shown if shown else "Perk")
 		_dent_texts.append(str(dent.get("text","")) if dent is Dictionary else "")
 	# 原始物品表里的 flaw 是字符串，未解锁时不能据此把毛病画回来。
 	var flaw: Variant = card.get("flaw")
@@ -633,16 +633,15 @@ func _blank() -> void:
 		if water > 0:
 			draw_rect(Rect2(well.position.x, well.end.y - water * well.size.y,
 				well.size.x, water * well.size.y), Cut.WATER)
-	var label := str(card.get("name", card.get("id", "无名")))
+	var label := str(card.get("name", card.get("id", "Item")))
 	var inner := w-16
-	var point := mini(Cut.px(31), maxi(24, int(inner / maxi(1,label.length()))))
-	if inner < label.length() * point and h >= 102:
-		var split := ceili(label.length() * 0.5)
-		point = mini(Cut.px(27), maxi(24, int(inner/split)))
-		Cut.text(self, label.left(split), Rect2(5, 5, w-10, h*0.26), point, ink, true)
-		Cut.text(self, label.substr(split), Rect2(5, h*0.27, w-10, h*0.26), point, ink, true)
+	var point := Cut.px(31)
+	var rows := Cut.wrap(Cut.title(),label,point,inner)
+	if h >= 102 and rows.size() == 2:
+		for i: int in 2:
+			Cut.text(self,rows[i],Rect2(5,4+i*h*0.27,w-10,h*0.27),point,ink,true)
 	else:
-		Cut.text(self, label, Rect2(2, 0, w-4, h*0.56), point, ink, true)
+		Cut.text(self,label,Rect2(2,0,w-4,h*0.56),point,ink,true)
 	draw_set_transform(Vector2.ZERO)
 
 func _paint_details() -> void:
@@ -733,14 +732,14 @@ func icon_tips() -> Array[Dictionary]:
 		return out
 	for m: Dictionary in dent_marks():
 		if m.i >= 0:
-			out.append({"rect":m.rect,"title":"强化 · "+_dent_names[m.i],"text":_dent_texts[m.i]})
+			out.append({"rect":m.rect,"title":"Perk · "+_dent_names[m.i],"text":_dent_texts[m.i]})
 		else:
 			var rest := PackedStringArray()
 			for j: int in range(_dents.size()-int(m.more),_dents.size()):
 				rest.append(_dent_names[j])
-			out.append({"rect":m.rect,"title":"还有 %d 个强化" % int(m.more),"text":"、".join(rest)})
+			out.append({"rect":m.rect,"title":"More perks: %d" % int(m.more),"text":", ".join(rest)})
 	if _has_flaw and _flaw and not bool(card.get("hide_flaw",false)):
-		out.append({"rect":flaw_rect(),"title":"缺陷 · "+_flaw_name,"text":_flaw_text})
+		out.append({"rect":flaw_rect(),"title":"Flaw · "+_flaw_name,"text":_flaw_text})
 	return out
 
 func _mouth_rect(u: float) -> Rect2:

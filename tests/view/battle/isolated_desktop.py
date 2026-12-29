@@ -94,7 +94,7 @@ def main():
     isolated([EXE, "--audio-driver", "Dummy", "--disable-vsync", "--borderless", "--resolution",
               window, "--log-file", log, "-s", "tests/view/battle/capture.gd",
               "--", folder, args.suite, "large" if args.large else "normal",
-              "still" if args.still else "full", args.resolution])
+              "still" if args.still else "full", args.resolution, "--data", folder / "saves"])
     trace = log.read_text(encoding="utf8")
     print(trace[:2200])
     if "CAPTURE_PASS" not in trace or "ERROR" in trace or "WARNING" in trace:

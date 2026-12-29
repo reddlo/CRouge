@@ -84,7 +84,7 @@ func money_hint(r: Rect2) -> void:
 	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
 	if pressure == null:
 		return   # 骨架每页都给数（RunLive.money_pressure）；万一没给，整行不写，不写「一些」
-	var line: String = "剩余 %d 金币：开局增加 %d 重量" % [int(top.money),int(pressure)]
+	var line: String = "Coins left: %d. Start with +%d weight." % [int(top.money),int(pressure)]
 	# 16：不能点的字不画成牌子，直接写字；前面一枚小水滴币（统筹 12-28）
 	UI.at(self,"coin-small",Vector2(r.position.x+13,r.get_center().y))
 	words(r.grow_individual(-34,-2,-2,-2),line,24,PLUM,false,0)
@@ -103,12 +103,12 @@ func organize() -> void:
 	header()
 	side_panel()
 	mine_edge()
-	words(Rect2(24,96,1232,80),"整理架子",52,INK,true)
-	var tip: String = "点一件拿起来，再点要挂的位置；拖过去也行。\n停在一件上，右边看它的说明。"
+	words(Rect2(24,96,1232,80),"Sort shelf",52,INK,true)
+	var tip: String = "Click an item, then a spot. Or drag it there.\nHover to see what it does."
 	if not held.is_empty():
-		tip = "亮起来的地方能挂这件。点它或者拖过去；点右边「放回去」就不动。"
+		tip = "Pick a lit spot or drag it there. Use Put back to cancel."
 	elif rack.owners.is_empty():
-		tip = "架子还是空的。"
+		tip = "Shelf empty."
 	words(Rect2(24,190,1232,150),tip,32,PLUM,false,0,3)
 	money_hint(L.MONEY)
 	paint_shelf()
@@ -153,10 +153,10 @@ func activate(z: Dictionary) -> void:
 				elif marks.size() < 3:
 					marks.append(dent)
 				else:
-					show_error("只能留三道强化")
+					show_error("Keep up to 3 perks.")
 			elif z.action.has("cell") or z.action.has("bag"):
 				if can("move") or can("bag"):   # 第五轮 13：这一步本来就不能挪（挑委托容器、铺木板）时不出这句
-					show_error("先拿起一件")
+					show_error("Pick an item first.")
 			elif not z.card.is_empty() and z.action.is_empty():
 				last_read = z.card
 				if peek != null:
@@ -184,11 +184,11 @@ func drop(z: Dictionary) -> void:
 		elif can("bag"):
 			send({"do":"bag","uid":uid})
 		else:
-			put_back("现在不能收进背包")
+			put_back("Can't put it away now.")
 	elif action.has("cell"):
 		var spot: Dictionary = rack.place(card,int(action.cell))
 		if not can("move"):
-			put_back("现在不能挪架子")
+			put_back("Can't move items now.")
 		elif spot.why != "":
 			put_back(spot.why)
 		else:
@@ -196,7 +196,7 @@ func drop(z: Dictionary) -> void:
 	elif id.begins_with("own"):
 		compare(card,z.card)
 	else:
-		put_back("放到亮着的位置")
+		put_back("Pick a lit spot.")
 
 ## 14 第 21 条：放不成就自动放回原处，再说为什么，手上不留东西。
 func put_back(why: String) -> void:
@@ -210,10 +210,10 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
 	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
 			and int(card.get("tier",0)) == int(other.get("tier",0)):
-		put_back("合成升级"+str(opens.merge))
+		put_back("Merge"+str(opens.merge))
 		return
 	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
-		put_back("里面"+str(opens.nest))
+		put_back("Inside"+str(opens.nest))
 		return
 	var plan: Dictionary = drop_plan(card,other)
 	var merge: bool = plan.kind == "merge"
@@ -250,7 +250,7 @@ func drop_plan(card: Dictionary, other: Dictionary) -> Dictionary:
 	if can("nest"):
 		var belly: Variant = other.get("belly")
 		if belly is Dictionary and str(belly.get("name","")) != "":
-			nest_why = "%s里已经装了%s" % [other.name,belly.name]
+			nest_why = "%s already holds %s" % [other.name,belly.name]
 		else:
 			var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
 			var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {"ok":int(card.get("cells",1)) < int(other.get("cells",1))}
@@ -258,12 +258,12 @@ func drop_plan(card: Dictionary, other: Dictionary) -> Dictionary:
 				return {"kind":"nest","action":nest_try,"why":""}
 			nest_why = str(answer.get("error",""))
 	if not can("move"):
-		return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "这里挂了"+str(other.name)}
+		return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "Here: "+str(other.name)}
 	# 第七轮试玩二（0813–0818、0903–0910）：小件拖到大件上放不进去、换了位置，要说为什么（两件一样大的正常换位不说）
 	var note: String = ""
 	if nest_why != "" and int(card.get("cells",1)) < int(other.get("cells",1)):
 		# 骨架的原因带书名号、说法长（「「漏气皮球」装过配件，放不进别的物品里」），提示条里收成一句
-		note = nest_why.strip_edges().trim_suffix("。").replace("「","").replace("」","").replace("放不进别的物品里","放不进去")+"，这次只换位置"
+		note = nest_why.strip_edges().trim_suffix(".").replace("\"","").replace("\"","").replace("Too big to fit inside.","No room inside.")+" Swap only."
 	if (int(card.cell) == 0) != (int(other.cell) == 0):
 		var swap: Dictionary = rack.swap_with(card,other)
 		if not swap.action.is_empty():
@@ -274,7 +274,7 @@ func drop_plan(card: Dictionary, other: Dictionary) -> Dictionary:
 		if spot.why == "":
 			return {"kind":"move","action":spot.action,"why":"","note":note}
 		return {"kind":"none","action":{},"why":nest_why if nest_why != "" and int(card.get("cells",1)) <= int(other.get("cells",1)) else str(spot.why)}
-	return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "背包里的两件不用换位置"}
+	return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "Both are in the bag."}
 
 func send(action: Dictionary) -> void:
 	pending = ""
@@ -297,7 +297,7 @@ func pending_buttons() -> void:
 	var why: String = "" if answer.get("ok",true) else str(answer.get("error",""))
 	if not answer.is_empty():
 		changes.select(answer,Live.recipient(answer,pair[0],pair[1]) if pending == "merge" else pair[1],action)
-	var label: String = "合成升级" if pending == "merge" else "放进去"
+	var label: String = "Merge" if pending == "merge" else "Put inside"
 	if why == "":
 		primary_button(pending,label,action)
 	else:
@@ -307,21 +307,21 @@ func pending_buttons() -> void:
 		target(pending,L.PRIMARY,action,why)
 	var row: Array = []
 	if can("move") and int(pair[1].cell) > 0:
-		row.append(["exchange","互换位置"])
+		row.append(["exchange","Swap"])
 	if changes.shown.size() > 1:   # 不止一件跟着变：一件一件翻着看
-		row.append(["change_next","下一件 %d/%d" % [changes.page+1,changes.shown.size()]])
-	row.append(["back","取消"])
+		row.append(["change_next","Next %d/%d" % [changes.page+1,changes.shown.size()]])
+	row.append(["back","Cancel"])
 	for i: int in row.size():
 		row_button(i,row.size(),row[i][0],row[i][1],{})
-	var note: String = "%s放进%s" % [pair[0].name,pair[1].name]
+	var note: String = "Put %s in %s" % [pair[0].name,pair[1].name]
 	if pending == "merge":
-		note = "%s和%s合成升级" % [pair[0].name,pair[1].name]
+		note = "Merge %s and %s" % [pair[0].name,pair[1].name]
 		if answer.get("lose",false):
 			# 审查四 14：照骨架算的那句写（「合成以后会丢掉：……」），不再一律说会丢配件、强化或里面的物品
 			var lose: String = str(answer.get("lose_text",""))
-			note += "。"+lose if lose != "" else "：会丢掉一些东西"
+			note += "."+lose if lose != "" else ". Some items will be lost."
 	if not answer.get("drops",[]).is_empty():
-		note += "，换下"+"、".join(answer.drops)
+		note += " Replace "+", ".join(answer.drops)
 	# 17：路口的去处卡一直伸到我的区上沿，这一行会盖住卡上的「需要」；路口上只在合成会丢东西时写
 	if view.phase == "map" and not answer.get("lose",false):
 		return
@@ -343,23 +343,23 @@ func preview(foe: Dictionary) -> void:
 	var name_text: String = str(foe.get("name",""))
 	if name_text != "":
 		standing(str(foe.get("who",name_text)),149,293,180,mood(foe))
-	name_with_role(Rect2(272,96,990,70),name_text if name_text != "" else "今晚的对手还没露面",42,INK)
+	name_with_role(Rect2(272,96,990,70),name_text if name_text != "" else "Tonight's rival is still hidden.",42,INK)
 	var trick: String = str(foe.get("trick",""))
 	var hint: String = str(foe.get("hint",""))
 	if hint.length() == 1:
-		hint = "常用%s类的物品。" % Copy.family_name(hint)
-	var desc: String = ("它的招："+trick) if trick != "" else (str(foe.get("line","")) if str(foe.get("line","")) != "" else hint)
+		hint = "Likes %s items." % Copy.family_name(hint)
+	var desc: String = ("Trick: "+trick) if trick != "" else (str(foe.get("line","")) if str(foe.get("line","")) != "" else hint)
 	words(Rect2(276,166,986,124),desc,32 if trick != "" else 28,INK if trick != "" else PLUM,trick != "",0,3)
 	var cards: Variant = foe.get("shelf",[])
 	if cards is Dictionary:
 		cards = cards.get("items",[])
 	if cards.is_empty():
-		words(Rect2(16,380,1248,120),"它的架子还看不清。",40,PLUM,true,1)
+		words(Rect2(16,380,1248,120),"Can't see the shelf yet.",40,PLUM,true,1)
 	else:
 		row(Live.row(cards,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(16,330,1248,300))
 	var r: Rect2 = L.READ
-	words(Rect2(r.position.x,r.position.y,r.size.x,50),"把鼠标放到对方的物品上看说明",28,INK,true)
-	primary_button("back","回到"+{"map":"路口","shop":"商店","wild":"这里"}.get(str(view.phase),"这一页"),{})
+	words(Rect2(r.position.x,r.position.y,r.size.x,50),"Hover over their items for details.",28,INK,true)
+	primary_button("back","Back to "+{"map":"Crossroads","shop":"Shop","wild":"here"}.get(str(view.phase),"this page"),{})
 	paint_shelf()
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
@@ -397,9 +397,6 @@ func named_item(card: Dictionary, rect: Rect2) -> Rect2:
 	var label: String = card.name
 	var two: bool = width(_cut,label,30 if large else 24) > rect.size.x-16
 	var h: float = (76 if large else 61) if two else (45 if large else 41)
-	if two:
-		var split: int = ceili(label.length()*0.5)
-		label = label.left(split)+"\n"+label.substr(split)
 	var box := Rect2(rect.position.x+8,rect.end.y-h,rect.size.x-16,h)
 	words(box,label,27,INK,true,1,2 if two else 1)
 	return Rect2(rect.position,Vector2(rect.size.x,rect.size.y-h))
@@ -557,7 +554,7 @@ func paint_front() -> void:
 const HOLD_AT := 0.6
 
 ## 拖着的那件停在另一件上：目标上方一块牌子，图标加字写松手会怎样（合成升级、放进去、换位置，做不成写原因）。
-const DROP_WORDS := {"merge":["合成升级","松手：合成升级"],"nest":["放进去","松手：放进去"],"move":["推","松手：换位置"]}
+const DROP_WORDS := {"merge":["Merge","Drop to merge"],"nest":["Put inside","Drop inside"],"move":["Swap","Drop to swap"]}
 func drop_badge(z: Dictionary) -> void:
 	if z.is_empty() or not str(z.get("id","")).begins_with("own") or z.id == held.id or held.id.begins_with("good"):
 		return
@@ -567,7 +564,7 @@ func drop_badge(z: Dictionary) -> void:
 	var plan: Dictionary = drop_plan(held.card,other)
 	var row: Array = DROP_WORDS.get(plan.kind,["",str(plan.why)])
 	if str(plan.get("note","")) != "":
-		row = ["推",str(plan.note)]   # 拖着悬停时就说放不进去的原因
+		row = ["Swap",str(plan.note)]   # 拖着悬停时就说放不进去的原因
 	if str(row[1]) == "":
 		return
 	var r: Rect2 = z.rect

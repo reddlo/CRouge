@@ -42,7 +42,7 @@ static func draw(c: Control, f: Frame) -> void:
 			_popped(c,f,int(e.n))
 		"姿态": _threshold(c,f)
 		"潮":
-			_note(c,f,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
+			_note(c,f,Vector2(754,f.sea-56),"Earlier" if e.n > 0 else "Later")
 	_plank_note(c,f,e)
 	_notices(c,f)
 
@@ -54,26 +54,26 @@ static func _plank_note(c: Control, f: Frame, e: Dictionary) -> void:
 	var name: String = f.game.label(ref)
 	var said: String = Trace.HUD.action(f,e).strip_edges()
 	if said.begins_with(name):
-		said = said.substr(name.length()).strip_edges().trim_prefix("：").trim_prefix(":")
+		said = said.substr(name.length()).strip_edges().trim_prefix(":").trim_prefix(":")
 	if said == "":
 		return
 	var tile := f.inlay_rect(ref)
 	var at := f.board(tile.get_center()-Vector2(0,170))
-	_note(c,f,Vector2(at.x,at.y),"%s：%s" % [name,said])
+	_note(c,f,Vector2(at.x,at.y),"%s: %s" % [name,said])
 
 ## 每崩一根，板下正中报一次还剩几根；崩光那一下是大字「钉子崩光了」加一圈碎木。
 static func _popped(c: Control, f: Frame, left: int) -> void:
 	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))
 	if left > 0:
 		Cut.slab(c,Rect2(at-Vector2(110,40),Vector2(220,80)),Cut.INK)
-		Cut.text(c,"还剩 %d 根" % left,Rect2(at-Vector2(106,40),Vector2(212,80)),Cut.px(40),Cut.PAPER,true)
+		Cut.text(c,"%d left" % left,Rect2(at-Vector2(106,40),Vector2(212,80)),Cut.px(40),Cut.PAPER,true)
 		return
 	for i: int in 7:
 		var d := Vector2.UP.rotated(-1.4+i*0.47)
 		var u := f.phase
 		Cut.cut(c,at+d*(60+u*150),at+d*(110+u*170),16*(1.05-u),Cut.ORANGE)
 	Cut.slab(c,Rect2(at-Vector2(230,56),Vector2(460,112)),Cut.ORANGE)
-	Cut.text(c,"钉子崩光了",Rect2(at-Vector2(226,56),Vector2(452,112)),Cut.px(64),Cut.INK,true)
+	Cut.text(c,"Last nail out!",Rect2(at-Vector2(226,56),Vector2(452,112)),Cut.px(64),Cut.INK,true)
 
 ## 雨停的收场：两边桶里的水并排亮出来，先比、再判。对方在左、我方在右，和桶同向。
 const RAIN_STOP := Rect2(560,520,800,170)
@@ -90,17 +90,17 @@ static func _rain_stop(c: Control, f: Frame) -> void:
 		var ink := Cut.PAPER if lit else Cut.INK
 		Cut.text(c,Cut.who(side),Rect2(half.position,Vector2(half.size.x,52)),Cut.px(34),ink,true)
 		var amount := ("%.1f" % f.game.bucket_at(side,f.tick)).trim_suffix(".0")
-		Cut.text(c,"%s 桶" % amount,Rect2(half.position+Vector2(0,52),Vector2(half.size.x,92)),Cut.px(64),ink,true)
+		Cut.text(c,"Buckets: %s" % amount,Rect2(half.position+Vector2(0,52),Vector2(half.size.x,92)),Cut.px(64),ink,true)
 
 static func _brief(e: Dictionary) -> String:
 	match e.k:
-		"口": return str(e.x.how)+"住" if e.x.how != "敞" else "加速"
-		"揭": return "揭开"
+		"口": return str({"盖":"Freeze","糊":"Slow","敞":"Speed up"}.get(e.x.how,""))
+		"揭": return "Open"
 		"加": return Trace.HUD.change_text(e.x,int(e.n))
 		"攒":
 			if e.get("x",{}).get("how")=="递":
-				return "收来 %d" % int(e.n) if e.s==e.o else "递来 %d" % int(e.n)
-			return "攒 %d" % int(e.n)
+				return "Got %d" % int(e.n) if e.s==e.o else "Sent %d" % int(e.n)
+			return "Saved %d" % int(e.n)
 		_: return "%s %d" % [e.k,int(e.n)]
 
 static func _fall(c: Control, f: Frame) -> void:
@@ -132,7 +132,7 @@ static func _fall(c: Control, f: Frame) -> void:
 		_speed_lines(c,pos,Vector2(w,h),f.power)
 	if f.game.hurried.has(int(e.i)):
 		# 提前触发的那一下只出几成力：在落下的块旁边写明
-		_note(c,f,Vector2(target.x,target.y-h/2-40),"提前触发，只有 %d%%" % int(f.game.hurried[int(e.i)]))
+		_note(c,f,Vector2(target.x,target.y-h/2-40),"Early at %d%%" % int(f.game.hurried[int(e.i)]))
 
 static func _speed_lines(c: Control, p: Vector2, size: Vector2, strength: float) -> void:
 	if strength <= 0:
@@ -232,7 +232,7 @@ static func _reaction(c: Control, f: Frame) -> void:
 	var shorten := clampf((int(e.lv)-1)*0.12,0,0.4)
 	_join(c,start.lerp(target,shorten),target,minf(1,f.phase/0.38))
 	if f.action.is_empty():
-		_note(c,f,Vector2(target.x,422),"触发")
+		_note(c,f,Vector2(target.x,422),"Trigger")
 
 static func _tool(c: Control, f: Frame) -> void:
 	var p := f.anchor(f.event.o)
@@ -240,11 +240,11 @@ static func _tool(c: Control, f: Frame) -> void:
 		"钉": Blocks.nail(c,p-Vector2(0,(1.0-f.phase)*127),1.0,0,true)
 		"挡":
 			Cut.slab(c,Rect2(p+Vector2(26,-43),Vector2(23,97)),Cut.FOE)
-			_note(c,f,p-Vector2(0,78),"挡")
+			_note(c,f,p-Vector2(0,78),"Wall")
 		"粘":
 			for i: int in 3:
 				Cut.cut(c,p+Vector2(i*10,0), p+Vector2(57+i*9+29*f.phase,49),11,Cut.FOE)
-			_note(c,f,p-Vector2(0,78),"粘")
+			_note(c,f,p-Vector2(0,78),"Stuck")
 		"变":
 			var dir := 1 if f.phase < 0.5 else -1
 			var q := p + Vector2(dir*58, -87 + fposmod(f.phase,0.5)*181)
@@ -255,9 +255,9 @@ static func _threshold(c: Control, f: Frame) -> void:
 	for ref: String in f.items:
 		var card: Dictionary = f.game.cards[ref]
 		var trigger := int(f.event.n) * Frame.sign_side(int(card.side))
-		var word := "我方更重" if trigger == 1 else ("对方更重" if trigger == -1 else "平")
+		var word := "You lead" if trigger == 1 else ("They lead" if trigger == -1 else "Even")
 		var effects := str(card.get("text","")) + str(card.get("lines",[]))
-		var old := "低着" if trigger == 1 else ("高着" if trigger == -1 else "平")
+		var old := "Lower" if trigger == 1 else ("Higher" if trigger == -1 else "Even")
 		if word in effects or old in effects:
 			var a := f.anchor(ref,"hook")
 			Cut.cut(c,a-Vector2(22,11),a+Vector2(28,2),16,Cut.PAPER)

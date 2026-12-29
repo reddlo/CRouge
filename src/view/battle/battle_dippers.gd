@@ -69,7 +69,7 @@ static func _dry(c: Control, f: Frame, side: int, pos: Vector2) -> void:
 	# 挂在「先装满 3 桶获胜」那行的上面（桶身刻度、「我方」牌都在下面），不压它们
 	var box := Rect2(pos.x-130,pos.y-50,260,44)
 	Cut.slab(c,box,Cut.INK,1)
-	Cut.text(c,"%s 秒装不进水" % ("%.1f" % ((until-f.tick)*0.1)),box,Cut.px(28),Cut.PAPER,true)
+	Cut.text(c,"No water for %ss" % ("%.1f" % ((until-f.tick)*0.1)),box,Cut.px(28),Cut.PAPER,true)
 
 static func _effort(f: Frame, side: int, wet: bool, count: bool) -> float:
 	var effort := 0.0

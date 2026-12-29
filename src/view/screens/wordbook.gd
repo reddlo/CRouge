@@ -111,9 +111,9 @@ func paint(s: Page) -> void:
 		current = key
 	s.paper(s.PAPER)
 	s.draw_rect(Rect2(-s.margin.x,-s.margin.y,s.size.x+2,s.margin.y+100),s.INK)
-	s.words(Rect2(LEFT,10,600,80),"名词解释",48,s.PAPER,true)
-	s.words(Rect2(LEFT+560,10,1000,80),"方向键、滚轮或下面的「下一页」翻看",24,s.PAPER,false)
-	s.button("back",Rect2(1720,12,170,76),"返回",{},true,"",32)
+	s.words(Rect2(LEFT,10,600,80),"Glossary",48,s.PAPER,true)
+	s.words(Rect2(LEFT+560,10,1000,80),"Use the arrows, scroll or click Next.",24,s.PAPER,false)
+	s.button("back",Rect2(1720,12,170,76),"Back",{},true,"",32)
 	tabs(s)
 	var n: int = visible_rows()
 	var first: int = page_of(current)*n
@@ -141,9 +141,9 @@ func tabs(s: Page) -> void:
 ## 最下面：上一页、第几页、下一页。真按钮，点了只翻页，不关这一页。
 func pager(s: Page) -> void:
 	var y: float = BOTTOM+10
-	s.button("wpage_prev",Rect2(LEFT,y,300,64),"上一页",{},false,"",28)
-	s.words(Rect2(LEFT+320,y,WIDTH-640,64),"第 %d / %d 页" % [page_of(current)+1,pages()],28,s.PLUM,false,1)
-	s.button("wpage_next",Rect2(LEFT+WIDTH-300,y,300,64),"下一页",{},false,"",28)
+	s.button("wpage_prev",Rect2(LEFT,y,300,64),"Back",{},false,"",28)
+	s.words(Rect2(LEFT+320,y,WIDTH-640,64),"Page %d / %d" % [page_of(current)+1,pages()],28,s.PLUM,false,1)
+	s.button("wpage_next",Rect2(LEFT+WIDTH-300,y,300,64),"Next",{},false,"",28)
 
 func row(s: Page, key: String, r: Rect2) -> void:
 	var entry: Dictionary = words[key]

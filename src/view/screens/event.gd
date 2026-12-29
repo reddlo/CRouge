@@ -169,7 +169,7 @@ func paint() -> void:
 	var strip_w: float = 460.0 if not quests.is_empty() else 236.0
 	draw_rect(Rect2(12,90,strip_w,84),PAPER)
 	draw_rect(Rect2(12,90,strip_w,84),INK,false,2)
-	button("rack",Rect2(24,100,212,64),"看架子",{},false,"",28)
+	button("rack",Rect2(24,100,212,64),"Shelf",{},false,"",28)
 	quest_tab(Rect2(250,100,210,64))
 	if finished() and txt.is_empty():
 		stage_exit()
@@ -177,7 +177,7 @@ func paint() -> void:
 	slab(Rect2(-margin.x-12,paper,size.x+24,1138-paper),PAPER)
 	if choosing and transcript:
 		whole_talk()
-		button("heard",Rect2(1360,942,480,98),"去选择",{},true)
+		button("heard",Rect2(1360,942,480,98),"Choose",{},true)
 	elif choosing:
 		if not _choices_open:
 			_choices_open = true
@@ -191,13 +191,13 @@ func paint() -> void:
 		speech(speaker,txt)
 		if finished() and reply_step+1 < replies().size():
 			target("speech",Rect2(38,706,1825,225))
-			button("more",Rect2(1360,942,480,98),"下一句",{},true)
+			button("more",Rect2(1360,942,480,98),"Next",{},true)
 		elif finished():
-			button("next",Rect2(1360,942,480,98),"离开",{"do":"next"},true)
+			button("next",Rect2(1360,942,480,98),"Leave",{"do":"next"},true)
 		else:
 			target("speech",Rect2(38,706,1825,225))
-			button("all",Rect2(882,942,433,98),"跳过对话",{},false,"",33)
-			button("more",Rect2(1360,942,480,98),"下一句",{},true)
+			button("all",Rect2(882,942,433,98),"Skip",{},false,"",33)
+			button("more",Rect2(1360,942,480,98),"Next",{},true)
 
 const STAND_X := 380.0   # 新立绘在事件里站的横向中心（1920 坐标）
 
@@ -290,7 +290,7 @@ func stage_exit() -> void:
 	slab(Rect2(-margin.x-10,822,size.x+20,313),PAPER,-14)
 	words(Rect2(61,844,1289,85),body.get("title",""),54,INK,true)
 	words(Rect2(65,938,1272,109),body.stage,31,PLUM,false,0,3)
-	button("next",Rect2(1428,899,401,112),"离开",{"do":"next"},true)
+	button("next",Rect2(1428,899,401,112),"Leave",{"do":"next"},true)
 
 func stage() -> void:
 	words(Rect2(58,707,568,105),body.get("title",""),59,INK,true)
@@ -311,7 +311,7 @@ func speech(speaker: String, txt: String) -> void:
 	# 当场的得失跟在最后一句回话下面，小字，不另弹一层。
 	if finished() and reply_step+1 >= replies().size() and not news_now.is_empty():
 		# 骨架的句子自带动词（「得了一件……」「……送到了」），照原句写，不另加前缀；放不下折两行。
-		words(Rect2(x,928,1340-x,104),"；".join(news_now),24,PLUM,false,0,2)
+		words(Rect2(x,928,1340-x,104),", ".join(news_now),24,PLUM,false,0,2)
 
 func last_words(speaker: String, txt: String) -> void:
 	var y: float = 706
@@ -327,7 +327,7 @@ func signature(who: String, at: Vector2, span: float) -> float:
 		return 0
 	var gap: float = 0
 	if who != body.who:
-		if who == "全场":
+		if who == "All fight":
 			chatter(at,span)
 		else:
 			var model: String = {"薄的":"两片","厚的":"两片","小的":"隔代","旧提手":"提手"}.get(who,who)
@@ -382,7 +382,7 @@ func whole_talk() -> void:
 			who = ""
 		var said: String = utterance(line)
 		if not said.is_empty():
-			rows.append((with_role(who)+"：" if who != "" else "")+said)
+			rows.append((with_role(who)+":" if who != "" else "")+said)
 	var box := Rect2(729,696,1130,240)
 	# 按每句要几行分高度（长句多分一点）：均分时四句以上每句只剩一行，大字号下长句出框
 	var px: int = roundi(28*(1.25 if large else 1.0))
@@ -413,9 +413,9 @@ static func sorted_marks(marks: Array) -> Array[Dictionary]:
 	var bad: Array[Dictionary] = []
 	for m: Variant in marks:
 		var t: String = str(m).strip_edges()
-		if t.begins_with("－") or t.begins_with("-"):
+		if t.begins_with("-") or t.begins_with("-"):
 			bad.append({"text":t,"kind":"bad"})
-		elif t.begins_with("＋") or t.begins_with("+"):
+		elif t.begins_with("+") or t.begins_with("+"):
 			good.append({"text":t,"kind":"good"})
 		elif t != "":
 			plain.append({"text":t,"kind":"plain"})
@@ -476,7 +476,7 @@ func answer_rows() -> Array[Dictionary]:
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
 		var marks: Array[Dictionary] = sorted_marks(c.get("marks",[]))
-		var why: String = "" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了")   # 压暗的选项一定写原因（审查四 1）
+		var why: String = "" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "Can't pick this now.")   # 压暗的选项一定写原因（审查四 1）
 		var label: String = "%d   %s" % [i+1,c.text]
 		var label_w: float = width(_cut,label,px_label)+24
 		var why_h: float = px_tag*1.17+4 if why != "" else 0.0
@@ -545,6 +545,6 @@ func paint_overlay() -> void:
 	if overlay == "shelf":
 		organize()
 		if held.is_empty():
-			primary_button("back","接着听",{})
+			primary_button("back","Continue",{})
 	else:
 		super.paint_overlay()
