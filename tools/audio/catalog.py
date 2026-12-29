@@ -57,6 +57,7 @@ def license_page() -> list[str]:
     rows.extend(["", "## 单项成品", "", "| 文件 | 合成与录音编号 | 许可 |", "|---|---|---|"])
     for track in TRACKS:
         rows.append(f"| music/{track.key}.ogg | 原创曲《{track.name}》 + {track.sources} | 项目授权，录音 CC0 1.0 |")
+    rows.append("| ambient/shore.ogg | 项目原创，水面、风与木榫程序合成 | 项目授权 |")
     for cue in ALL:
         ids = "、".join(map(str, sources_for(cue.key)))
         source = f"项目原创 + {ids}" if ids else "项目原创"
@@ -73,6 +74,8 @@ def score_table() -> list[str]:
         "`assets/audio/music/loops.json`。结局只放一次。压一晚三条同起同止，"
         "各自一份，层间按等功率混合，并随打击和拨弦的实际推子补 0–1.3 dB。"
         "数声时压到 35%，斗响、对白时降到 42%。转场最多同时一首新曲和一首淡出的旧曲。", "",
+        "环境底 `ambient/shore.ogg` 为 36 秒立体声循环，素材平均电平 −24 dBFS RMS。"
+        "标题、白天、傍晚、结局各有自己的音量，归环境轨。", "",
         "| 文件 | 曲名 | 触发 | 秒 | LUFS 目标 | 变体 | 同时 |", "|---|---|---|---:|---:|---:|---:|",
     ]
     for t in TRACKS:

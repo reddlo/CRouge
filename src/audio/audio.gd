@@ -22,6 +22,12 @@ const FOCUS_BED := 0.30
 var _mix: Mixer = Mixer.new()
 var _music: Music = Music.new(_mix)
 var _beds: Array[AudioStreamPlayer] = []
+const SHORE := "res://assets/audio/ambient/shore.ogg"
+const SHORE_GAIN := {"title": .105, "day": .15, "dusk": .13, "ending": .09}
+var _shore: AudioStreamPlayer
+var _shore_level := 0.0
+var _shore_paused := false
+var _shore_pause_gain := 1.0
 var _line: int = 1
 var _base: int = 1
 var _nails: int = 0
@@ -68,6 +74,35 @@ func preview_sfx() -> bool:
 ## title / day / dusk / battle / seal / ending。空串淡出，重复调用同一首不会重播。
 func set_music(id: String) -> void:
 	_music.play(id)
+	if id in SHORE_GAIN:
+		if _shore == null:
+			_shore = _mix.new_player()
+			_shore.stream = _mix.clip(SHORE, true)
+		if not _shore.playing:
+			_shore.volume_linear = 0.0
+			_shore.play()
+
+
+## 外壳盖在非战斗页面时只压低岸边声，不触发战斗暂停或改动播放位置。
+func set_shore_paused(paused: bool) -> void:
+	_shore_paused = paused
+
+
+func _stop_shore() -> void:
+	_shore_level = 0.0
+	if _shore != null:
+		_shore.stop()
+
+
+func _shore_tick(delta: float) -> void:
+	if _shore == null or not _shore.playing:
+		return
+	# 由白天进战斗，水边声退场的 250 ms 正好和雨声入场重叠。
+	var target := float(SHORE_GAIN.get(_music.current, 0.0))
+	_shore_level = move_toward(_shore_level, target, delta*.6)
+	_shore_pause_gain = move_toward(_shore_pause_gain, PAUSE_GAIN if _shore_paused else 1.0, delta*6.0)
+	if _shore_level == 0.0 and target == 0.0:
+		_stop_shore()
 
 
 ## 支持直接传 RunFlow 的动作字典，也支持传拿起、翻页等本地手势名。
@@ -100,6 +135,7 @@ func speak(who: Variant, text: String = "") -> bool:
 func finish_ending(moved: bool = false) -> void:
 	_clear()
 	_music.stop_now()
+	_stop_shore()
 	_mix.stop_voices(true)
 	if moved:
 		_mix.fire("plank", 0, 0.83)
@@ -117,6 +153,9 @@ func begin_battle(opts: Dictionary, day: int = 1, kind: String = "night") -> voi
 	_nails = nails
 	_active = true
 	_review = bool(opts.get("review", false))
+	_shore_paused = false
+	if _review:
+		_stop_shore()
 	set_music("seal" if nails > 0 or (day == 8 and kind == "night") else "battle")
 	for key: String in ["rain", "timber", "stress"]:
 		_beds.append(_mix.bed(key))
@@ -182,6 +221,7 @@ func seek_battle(opts: Dictionary, events: Array, through: int, day: int = 1, ki
 	if through >= 0 and events[through].k == "完":
 		_clear()
 		_music.stop_now()
+		_stop_shore()
 		return
 	begin_battle(opts, day, kind)
 	for i: int in range(through + 1):
@@ -286,7 +326,9 @@ func _process(delta: float) -> void:
 	_bed_focus = FOCUS_BED if _focus > 0.0 else move_toward(_bed_focus, 1.0, delta * (1.0 - FOCUS_BED) / RELEASE)
 	_mix.duck(_solo(), _focus > 0.0)
 	_update_music(delta)
+	_shore_tick(delta)
 	if _beds.is_empty():
+		_apply_beds()
 		return
 	if not _paused:
 		_tilt = lerpf(_tilt, _target, 1.0 - exp(-13.0 * delta))
@@ -319,6 +361,8 @@ func _update_music(delta: float) -> void:
 
 
 func _apply_beds() -> void:
+	if _shore != null and _shore.playing:
+		_shore.volume_linear = float(_mix.volume.ambient)*_shore_level*_shore_pause_gain*minf(_gate,_bed_focus)*_mix.background_gain
 	if _beds.is_empty():
 		return
 	var gain: float = _air * minf(_gate, _bed_focus)  # 木敲和斗响一起压时取深的那个，不相乘
