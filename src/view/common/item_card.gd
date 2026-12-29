@@ -6,7 +6,7 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const Art := preload("res://src/view/common/item_art.gd")
-const PARTS := ["触","加","装","效","强"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
+const PARTS := ["T","+","In","E","P"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
 const Notes := preload("res://src/view/common/term_notes.gd")
 const Tags := preload("res://src/view/common/card_tags.gd")
 
@@ -84,14 +84,14 @@ func _hover_at(pos: Vector2) -> void:
 	if figure.get_rect().has_point(pos):
 		var local := pos-figure.position
 		if figure.flaw_rect().has_point(local):
-			_term("缺陷")
+			_term("Flaw")
 			return
 		for i: int in card.get("dents",[]).size():
 			if figure.dent_rect(i).has_point(local):
 				inspect_slot(4)
 				return
 		if card.get("flavor"):
-			_term("风味")
+			_term("Story")
 			return
 	for i: int in _badge_boxes.size():
 		if _badge_boxes[i].has_point(pos):
@@ -122,7 +122,7 @@ func slot_text(index: int) -> String:
 	var value := Copy.slots(card,figure.stored)[index]
 	if value:
 		return value
-	return "看不到" if card.get("hidden_parts",false) else ""
+	return "Hidden" if card.get("hidden_parts",false) else ""
 
 func slot_rect(index: int) -> Rect2:
 	return _slot_boxes[index] if index>=0 and index<_slot_boxes.size() else Rect2()
@@ -185,7 +185,7 @@ func _draw() -> void:
 	_heading(x,w)
 	var changes := Copy.slots(card,figure.stored)
 	_measure(changes)
-	if _explain == "缺陷":
+	if _explain == "Flaw":
 		_flaw_info(x,w)
 		return
 	if _slot == 4 and not changes[4].is_empty():
@@ -198,7 +198,7 @@ func _draw() -> void:
 		_detail(x,w,slot_text(_slot))
 	elif not _explain.is_empty():
 		var line := _more if _explain == "★" else ""
-		if _explain == "风味":
+		if _explain == "Story":
 			line = str(card.get("flavor",""))
 		elif _explain.begins_with("tag:"):
 			line = Notes.text_of(_explain.substr(4))
@@ -249,19 +249,17 @@ func _bottom(changes: Array[String]) -> void:
 		var point := maxi(24,mini(Cut.px(24),floori(_line_h-3)))
 		if room.size.y>1.5*_line_h:
 			room.size.y = _line_h
-			var split := ceili(changes[i].length()*0.5)
-			var divider := changes[i].find("、",floori(split*0.75))
-			if divider>=0 and divider<split*1.3:
-				split = divider+1
-			_print(changes[i].left(split),room,point,Cut.INK)
-			room.position.y += _line_h
-			_print(changes[i].substr(split),room,point,Cut.INK)
+			var lines := Cut.wrap(Cut.body(),changes[i],point,room.size.x)
+			_print(lines[0],room,point,Cut.INK)
+			if lines.size() > 1:
+				room.position.y += _line_h
+				_print(" ".join(lines.slice(1)),room,point,Cut.INK)
 		else:
 			_print(changes[i],room,point,Cut.INK)
 	if _more:
 		var rect := _info_rect()
 		var tier := clampi(int(card.star.get("tier",3)),0,3)
-		var label := "%s能力已生效" % Cut.TIERS[tier] if _more.begins_with("★") else "%s解锁" % Cut.TIERS[tier]
+		var label := "%s active" % Cut.TIERS[tier] if _more.begins_with("★") else "At %s" % Cut.TIERS[tier]
 		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
 		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
 		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))
@@ -294,7 +292,7 @@ func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
 	# 卡头下面的本事小标签（不会被减速……）占了几行，就从它们下面算起，大字号时不压字
 	var mid := (HEAD+_tag_h+size.y-21)*0.5+20
-	var title := "缺陷   "+str(flaw.get("name",""))
+	var title := "Flaw · "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
 	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
@@ -327,10 +325,9 @@ func _dent_info(x: float, w: float) -> void:
 func _detail(x: float, w: float, line: String) -> void:
 	var point := Cut.px(27)
 	var room := w-96
-	var count := maxi(1,floori(room/point))
-	var rows := clampi(ceili(float(line.length())/count),1,4)
-	var height := 58.0
-	var chars := ceili(float(line.length())/rows)
+	var lines := Cut.wrap(Cut.body(),line,point,room)
+	var rows := lines.size()
+	var height := minf(58.0,(size.y-36)/rows)
 	var banner := Rect2(x-5,17,w+10,rows*height+4)
 	Cut.slab(self,banner,Cut.INK,1)
 	var label := Rect2(x+4,22,64,banner.size.y-10)
@@ -338,7 +335,7 @@ func _detail(x: float, w: float, line: String) -> void:
 	Cut.text(self,PARTS[_slot],label,Cut.px(31),Cut.INK,true)
 	for i: int in rows:
 		var rect := Rect2(x+85,19+height*i,room,height)
-		_print(line.substr(i*chars,chars),rect,point,Cut.PAPER)
+		_print(lines[i],rect,point,Cut.PAPER)
 
 func _effects(x: float,w: float) -> void:
 	var said: Array[Dictionary] = Copy.says(card)
@@ -355,7 +352,7 @@ func _rich(said: Dictionary, rect: Rect2, point: int) -> void:
 	var text: String = str(said.get("text",""))
 	if text.is_empty():
 		return
-	var colon: int = text.find("：")
+	var colon: int = text.find(":")
 	var marks: Array = said.get("marks",[])
 	var paint: Array[Dictionary] = []
 	for i: int in text.length():
@@ -384,7 +381,7 @@ func _rich(said: Dictionary, rect: Rect2, point: int) -> void:
 	for run: Dictionary in runs:
 		var font: Font = Cut.title() if run.bold else Cut.body()
 		var base := (font.get_ascent(point)-font.get_descent(point))*0.5
-		draw_string(font,Vector2(pen,base).round(),run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point,run.color)
+		Cut.ink(self,font,Vector2(pen,base).round(),run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point,run.color)
 		pen += font.get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
 	draw_set_transform(Vector2.ZERO)
 
@@ -445,7 +442,7 @@ func _print(line: String, rect: Rect2, point: int, color: Color) -> void:
 	var scale_x := minf(1.0,rect.size.x/maxf(1.0,width))
 	var baseline := Vector2(0,(Cut.body().get_ascent(point)-Cut.body().get_descent(point))*0.5)
 	draw_set_transform(Vector2(rect.position.x,rect.get_center().y).round(),0,Vector2(scale_x,1))
-	draw_string(Cut.body(),baseline.round(),line,HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
+	Cut.ink(self,Cut.body(),baseline.round(),line,HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
 	draw_set_transform(Vector2.ZERO)
 
 func _dots(box: Rect2) -> void:

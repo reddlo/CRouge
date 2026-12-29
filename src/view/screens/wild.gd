@@ -13,18 +13,18 @@ func hover(z: Dictionary) -> void:
 func paint() -> void:
 	header()
 	side_panel()
-	var title: String = "路边战斗"
+	var title: String = "Roadside fight"
 	if body.options.size() == 1:
-		title = "路边战斗  ·  "+str(body.options[0].name)
+		title = "Roadside fight  ·  "+str(body.options[0].name)
 	words(Rect2(24,96,1240,70),title,42,INK,true)
 	if body.options.size() == 1:
 		single(body.options[0])
-		primary_button("fight","开始战斗",{"do":"fight"})
+		primary_button("fight","Fight",{"do":"fight"})
 		option("fight")
 	else:
 		for i: int in body.options.size():
 			contest(i,body.options[i])
-	second_button(0,"leave","离开",{"do":"leave"})
+	second_button(0,"leave","Leave",{"do":"leave"})
 	paint_shelf()
 
 ## 16：左边是对方和它的架子；右边说明栏写赢了能得到什么，下面是按钮。
@@ -39,10 +39,10 @@ func single(op: Dictionary) -> void:
 		words(Rect2(24,168,1000,96),op.line,29,INK,false,0,2)
 	var weight: String = weight_of(op)
 	if weight != "":
-		words(Rect2(1000,104,260,50),"难度："+weight,30,PLUM if weight == "困难" else INK,true,2)
+		words(Rect2(1000,104,260,50),"Difficulty: "+weight,30,PLUM if weight == "Hard" else INK,true,2)
 	row(op.shelf,Rect2(270 if drawn else 40,270,990 if drawn else 1200,280))
 	# 赢了能得到什么：写在场景区下面，右边说明栏留给读条
-	words(Rect2(24,566,420,56),"赢了能得到：%d 金币" % int(op.money),32,INK,true)
+	words(Rect2(24,566,420,56),"Win: "+Cut.coin_text(int(op.money)),32,INK,true)
 	loot(op.loot,Rect2(450,560,800,110),"loot")
 
 ## 几个路边战斗并排（左边三分之二里一张卡一个），点下面那条就去打。
@@ -55,17 +55,17 @@ func contest(i: int, op: Dictionary) -> void:
 	words(Rect2(x+12,180,376,56),op.name,34,INK,true,1)
 	var weight: String = weight_of(op)
 	if weight != "":
-		words(Rect2(x+12,148,376,32),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
+		words(Rect2(x+12,148,376,32),"Difficulty: "+weight,24,PLUM if weight == "Hard" else INK,true,2)
 	if wild_standing(str(op.get("name","")),Vector2(x+330,320),110):
 		words(Rect2(x+12,236,270,80),op.line,24,INK,false,0,2)
 	else:
 		words(Rect2(x+12,236,376,80),op.line,24,INK,false,0,2)
 	row(op.shelf,Rect2(x+10,320,380,200),"villain%d_" % i)
-	words(Rect2(x+12,524,376,40),"赢了能得到：%d 金币" % int(op.money),26,INK,true)
+	words(Rect2(x+12,524,376,40),"Win: "+Cut.coin_text(int(op.money)),26,INK,true)
 	loot(op.loot,Rect2(x+12,566,376,90),"loot%d_" % i)
 	var go := Rect2(x+12,670,376,84)
 	UI.draw(self,"btn-action-"+UI.state(true,str(pressed.get("id","")) == id,focus_id == id),go)
-	words(go.grow_individual(0,0,0,-KEY_LIP),"%d   开始这一场" % (i+1),30,PAPER,true,1)
+	words(go.grow_individual(0,0,0,-KEY_LIP),"%d   Fight" % (i+1),30,PAPER,true,1)
 	option(id)
 	target(id,go,{"do":"pick","i":int(op.i)})
 

@@ -1,6 +1,6 @@
 {
   "id": "qianqian_gift",
-  "title": "刚才还有",
+  "title": "It Was Just Here",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "浅盘浅浅迎上来要送你东西。它是只漏水的浅盘，盘里只剩一道湿印。",
+  "stage": "Drip runs up with a gift for you. Drip is a flat dish that leaks, and all that's left in it is a wet spot.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "给你留了件好东西！刚才还有。真有。你看，这儿还湿着呢。"
+      "text": "I saved you something good! It was just here. Really! Look, the spot is still wet."
     },
     {
       "who": "浅浅",
-      "text": "我没漏。漏是它想走，我这是让它走。你看得出区别吗？"
+      "text": "I don't leak. Leaking is when a thing wants to go. I LET it go. Can't you see the difference?"
     }
   ],
   "choices": [
     {
-      "text": "在湿印上站一会儿，等东西回来",
+      "text": "Wait on the wet spot",
       "need": [],
       "now": [
         {
@@ -50,7 +50,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "回来了！我就说它没走远！只借你今晚啊。"
+        "text": "It's back! I told you it didn't go far! But it's only for tonight, okay?"
       },
       "later": [
         {
@@ -58,18 +58,18 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "今早那件没了吧。你看，我说了只管一晚。是我说的。"
+            "text": "This morning's item is gone, huh? See, I told you it was for one night only."
           }
         }
       ]
     },
     {
-      "text": "请浅浅这回把东西留一夜",
+      "text": "Ask Drip to keep it overnight",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "留一夜？……我试试。我这辈子就留住过一回，那回还不能说。"
+        "text": "Keep it all night? ...I'll try. I only ever kept one thing all night, and I can't talk about it."
       },
       "later": [
         {
@@ -77,13 +77,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "没了。这回是我让它走的。……你当我吹牛吧，它们都这么当。"
+            "text": "It's gone. But this time I let it go. ...You can say I made it up. Everybody does."
           }
         }
       ]
     },
     {
-      "text": "给它一个金币",
+      "text": "Give Drip 1 coin",
       "need": [
         {
           "money": 1
@@ -104,7 +104,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "给我？那你快盯着它，它在我这儿待不住。……你看，没了。"
+        "text": "For me? Then watch it closely, because nothing stays with me. ...See? It's gone."
       },
       "later": [
         {
@@ -112,14 +112,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "我早点来了！……你看，地上又湿了一道。"
+            "text": "I came early today! ...Oh, look. There's another wet spot on the ground."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "浅浅迎上来，地上又湿着一道。",
+    "stage": "Drip runs up to you, and there's a wet spot on the ground again.",
     "lines": [],
     "keep_choices": true
   },

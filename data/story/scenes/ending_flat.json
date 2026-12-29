@@ -1,6 +1,6 @@
 {
   "id": "ending_flat",
-  "title": "赢了：提起封口坛",
+  "title": "Win: Lift Jar",
   "kind": "ending",
   "group": "ending",
   "tags": [],
@@ -29,18 +29,18 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "你赢了。封口坛的盖子上有两个浅印，隔得跟你两脚一样宽。你站到它的盖子上，正好卡住。你往上一提。",
-    "盖子连着一只大空匣子被你提了起来，不费劲。原地还立着一只小一号的封口坛：它是一层套一层的。它说：「……里头是满的。请勿提起。」",
-    "这块板头一回没靠钉子就平了，水停在当中。垫子看看这头，又看看那头。"
+    "You won. Jar's lid has two small dents, as far apart as your two feet. You step on and fit just right, so you lift.",
+    "The lid comes up with a big empty box, and it's easy. A smaller Jar stands there, jars inside jars. It says, \"...I am full. Please do not lift.\"",
+    "Now this plank is flat with no nails, and the water stops in the middle. Mat looks at one end, then the other."
   ],
   "last": {
     "who": "垫子",
-    "text": "两头一样重，都是零。今天不用数了。"
+    "text": "Both ends weigh the same. Zero. You don't need to count today."
   },
   "keeps": {
     "meta": [
-      "封口坛小一层，盖上两个印子换成下一种弯法的脚",
-      "当中多一只带提手的空匣子，谁过板它都跟着看"
+      "Jar is one layer smaller, and the two dents on its lid change to fit the next kind of handle",
+      "One more empty box with a handle sits on Main Street and watches everyone who crosses"
     ]
   },
   "note": "没有提示。鼠标移到盖子上会碰到两个浅印，点了才走这条。每种弯法走一回。"

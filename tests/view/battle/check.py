@@ -62,7 +62,7 @@ def launch(root, sandbox, *args, limit=LIMIT):
 
 
 def check(name, markers, sandbox, root=ROOT):
-    output = launch(root, sandbox, "--quit-after", "4800", "-s", f"tests/view/battle/{name}_check.gd", limit=SLOW.get(name, LIMIT))
+    output = launch(root, sandbox, "--quit-after", "4800", "-s", f"tests/view/battle/{name}_check.gd", "--", "--data", str(sandbox / "saves"), limit=SLOW.get(name, LIMIT))
     print(output.strip(), flush=True)
     if any(m not in output for m in markers):
         raise SystemExit(f"{name} 未完成")

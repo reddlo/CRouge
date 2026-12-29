@@ -51,7 +51,7 @@ static func _pick(cards: Array, cell: int, plank_index: int) -> Dictionary:
 			if k == plank_index:
 				return c
 			k += 1
-	return {"error": "第 %d 格没有物品" % cell}
+	return {"error": "Nothing in slot %d." % cell}
 
 
 ## 单件卡：不看架上邻居的场合（摊上的货、背囊、战利品、野物，审查二 卡面 0）。
@@ -71,7 +71,7 @@ static func single_card(bi: Dictionary, extra: Dictionary = {}, cat: RefCounted 
 	var err := Battle_.setup(b, IO.norm(side), {"cells": 9, "items": []}, {"line": 1000}, cat)
 	if err != "" or b.units[0].is_empty():
 		b.release()
-		return {"error": err if err != "" else "摆不上"}
+		return {"error": err if err != "" else "It doesn't fit."}
 	var u: T.Unit = b.units[0][0]
 	var card := _card(b, u, {"tags": u.tags, "dry": u.dry, "fade": u.fade, "inner_fixed": u.inner_pct > 0})
 	b.release()
@@ -99,7 +99,7 @@ static func _card(b: Core, u: T.Unit, cx: Dictionary) -> Dictionary:
 		"every": str(card.get("every", "")), "badges": card.get("badges", [])}   # 卡头小标签：一直有的本事（第五轮试玩）            # 卡头写的「每 N 秒」：真正按时触发的那个，和正文一致
 
 
-## 上了架的场合：多久一次按此刻的真实快慢（加快、最短间隔都算），正下方写段名和倍数。
+## 上了架的场合：多久一次按此刻的真实快慢（加快、最短间隔都算），跨两段的写各一半。
 static func context(b: Core, u: T.Unit) -> Dictionary:
 	var arms := [b.board.arms[u.side * 3], b.board.arms[u.side * 3 + 1], b.board.arms[u.side * 3 + 2]]
 	var cx := {"arms": arms, "tags": u.tags, "dry": u.dry, "fade": u.fade, "inner_fixed": u.inner_pct > 0}
@@ -107,31 +107,29 @@ static func context(b: Core, u: T.Unit) -> Dictionary:
 		var rate := mini(100 + u.speed, b.rate_cap)
 		var fill := (u.c.secs * 1000 + rate - 1) / rate
 		var gap := (u.c.base_ticks * 100 + b.rate_cap - 1) / b.rate_cap
-		cx["every"] = "每 %s 秒" % PhraseT._frac(maxi(fill, gap), 10)
-	if u.is_plank:
-		cx["here"] = "这一段"
-	elif u.segs.size() > 1:
-		cx["here"] = "下方两段（各一半）"
+		cx["every"] = "Every %ss" % PhraseT._frac(maxi(fill, gap), 10)
+	if u.segs.size() > 1 and not u.is_plank:
+		cx["here"] = ", half in each zone below"
 	return cx
 
 
-## 数为什么和物品表不一样：至多两条，「出五成力」「包袱皮多两成」。
+## 数为什么和物品表不一样：至多两条，「80% power, plank +20%」。
 static func _why(b: Core, u: T.Unit, pct: int, bonus: bool) -> String:
 	var out := PackedStringArray()
 	if pct != 100:
-		out.append("%s 效果" % _pct_text(pct))
+		out.append("%s power" % _pct_text(pct))
 	var eb := b.empty_bonus(u)
 	if eb:
-		out.append("木板 +%s" % _pct_text(eb))
+		out.append("plank +%s" % _pct_text(eb))
 	if u.plank != 100:
-		out.append("木板 +%s" % _pct_text(u.plank - 100))
+		out.append("plank +%s" % _pct_text(u.plank - 100))
 	if u.belly != 100:
-		out.append("改装 +%s" % _pct_text(u.belly - 100))
+		out.append("parts +%s" % _pct_text(u.belly - 100))
 	if u.pct != 0:
-		out.append("强化 %s%s" % ["+" if u.pct > 0 else "-", _pct_text(absi(u.pct))])
+		out.append("perk %s%s" % ["+" if u.pct > 0 else "-", _pct_text(absi(u.pct))])
 	if bonus and u.flat_all + u.flat_next:
-		out.append("每个块 +%d" % (u.flat_all + u.flat_next))
-	return "，".join(out.slice(0, 2))
+		out.append("each piece +%d" % (u.flat_all + u.flat_next))
+	return ", ".join(out.slice(0, 2))
 
 
 static func _pct_text(p: int) -> String:
@@ -142,15 +140,16 @@ static func _pct_text(p: int) -> String:
 static func main_number(lines: Array) -> int:
 	if lines.is_empty():
 		return -1
-	# 句子现在整句写在 on 里（「每 3 秒：放一个重 30 的圆球」），do 是空的：原来只看 do，主数永远是 -1，
-	# 预览里「现在／之后」两张卡右上角的数就一直不出，背包那张还印成 0（深查 3）。冒号后面才是做什么。
+	# 句子整句写在 on 里（「Every 3s: drop a 30 ball.」），冒号后面才是做什么；「at 80% power」这种百分数不算（深查 3）
 	var text := str(lines[0].get("do", ""))
 	if text == "":
 		var on := str(lines[0].get("on", ""))
-		var at := on.find("：")
-		text = on.substr(at + 1) if at >= 0 else on
-	var m := RegEx.create_from_string("[0-9]+").search(text)
-	return -1 if m == null else m.get_string().to_int()
+		text = on.substr(on.find(": ") + 1)
+	var nums := RegEx.create_from_string("([0-9]+)(?:\\.[0-9]+)?(%?)").search_all(text)
+	for m in nums:
+		if m.get_string(2) == "":
+			return m.get_string(1).to_int()
+	return -1 if nums.is_empty() else nums[0].get_string(1).to_int()
 
 
 ## 每个口每个动作「现在真会是多少」。borrowed：套着的、照做的（不吃加值，按 pct 出力）。
@@ -190,13 +189,12 @@ static func _copied_all(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionary
 				n = T.fdiv(n * mul, 1000000)
 			ovs.append({"n": n, "resolved": true})
 		var row := PhraseT.ability_row(a, ovs)
-		var conds := "、".join(row["conds"])
-		var body := "，".join(row["acts"])
-		parts.append(("%s时，%s" % [conds.trim_suffix("时"), body]) if conds != "" else body)
+		var body := PhraseT.A.join_and(Array(row["acts"])).replace(" (", ", ").replace(")", "")   # 这一段要放进括号里，自己不再带括号
+		parts.append(body if row["conds"].is_empty() else "%s, %s" % [" and ".join(row["conds"]), body])
 	PhraseT.A.cx = keep_cx
 	if parts.is_empty():
 		return {}
-	return {"copy_text": "；".join(parts), "why": "%s 效果" % _pct_text(power)}
+	return {"copy_text": PhraseT.A.join_and(Array(parts)), "why": "at %s power" % _pct_text(power)}
 
 
 ## 照做：它接满时头一个落块，用我的料、按我的档次、出 power 的力，真会落多少。没有落块就只写力道。
@@ -209,7 +207,7 @@ static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionar
 			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
 				var n := b.amount(u, act, null, power)
 				return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "tpl": "card_fall",
-					"why": "%s 效果" % _pct_text(power),
+					"why": "%s power" % _pct_text(power),
 					"shape": act.get("shape", T.SQ)}
 		break
 	return {"n": power}
@@ -250,7 +248,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var all := _copied_all(b, u, who[0], power)
 			return all if not all.is_empty() else _copied_fall(b, u, who[0], power)
 		"pour", "drain":                               # 快进、倒退几秒要按对象的格数折（几件大小不一写 -1）
-			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
+			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "%s power" % _pct_text(pct)}
 			if act.has("per") and act.has("k10") and static_per:   # 按金币快进的：主句写现在的秒数，加成那句照留
 				lv = {"n": b.amount(u, act, null, pct), "resolved": true, "per_now": _per_now(b, u, act, pct)}
 			var to: Array = b.items_of(u, act.get("who", "out"))
@@ -267,7 +265,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var n := b.amount(u, act, null, pct)
 			if who.is_empty():
 				return {"n": n}
-			var vals: Array = []                       # 按每件的格数分（第三轮审查 32）；几件不一样写「1 到 2 秒」
+			var vals: Array = []                       # 按每件的格数分（第三轮审查 32）；几件不一样写「1-2」
 			for x in who:
 				var v := maxi(1, T.fdiv(n, x.c.cells))
 				if not v in vals:
@@ -276,7 +274,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var unit_k := "sec" if kind == "open" else "pct"
 			if vals.size() == 1:
 				return {"n": vals[0]}
-			return {"n": vals[0], "n_text": "%s 到 %s" % [PhraseT.A.unit(vals[0], unit_k), PhraseT.A.unit(vals[-1], unit_k)]}
+			return {"n": vals[0], "n_text": "%s-%s" % [PhraseT.A.unit(vals[0], unit_k), PhraseT.A.unit(vals[-1], unit_k)]}
 		"shake":
 			for x in b.items_of(u, act.get("who", "self")):
 				if x.inner != null:
@@ -293,7 +291,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 		if act.has("k10"):
 			got["per_now"] = _per_now(b, u, act, pct)
 		return got
-	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
+	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s power" % _pct_text(pct)}
 
 
 ## 按金币、晚数这类现在加了多少（不算加成时的差）。

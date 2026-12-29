@@ -44,14 +44,14 @@ func paint() -> void:
 	if fresh():
 		new_title()
 	else:
-		words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
+		words(Rect2(68,26,1098,245),"HEAVY END",205,INK,true)
 	# 按钮上只写它做什么（「走了」看不懂）。边线直了以后高低错落像没对齐：底边对齐，「新的一局」大一号，其余四个一样大。
-	var labels := {"continue":"继续","new":"新的一局","seen":"图鉴","settings":"设置","quit":"退出游戏"}
+	var labels := {"continue":"Continue","new":"New run","seen":"Collection","settings":"Settings","quit":"Quit"}
 	var planks: Array[Rect2] = [Rect2(60,913,315,117),Rect2(399,890,440,140),
 		Rect2(863,913,315,117),Rect2(1202,913,315,117),Rect2(1541,913,315,117)]
 	var i: int = 0
 	for id: String in labels:
-		var why: String = "还没有存档" if id == "continue" and not saved else ""
+		var why: String = "No save yet." if id == "continue" and not saved else ""
 		slab(planks[i].grow(6),BASE,-3)
 		button(id,planks[i],labels[id],{"do":id},selected == id,why,48 if id == "new" else 40)
 		i += 1
@@ -98,14 +98,14 @@ func new_title() -> void:
 func how_to_win() -> void:
 	sky(0.63,Vector2(776,15))
 	world.new_water(self,margin)
-	words(Rect2(70,59,861,160),"怎么算赢",115,INK,true)
+	words(Rect2(70,59,861,160),"How to win",115,INK,true)
 	beam(Rect2(69,238,666,21),-8)
 	# 试玩四（17 第二节 1）：讲清要比对方重出一截才能装水、装满的桶不会丢。
-	words(Rect2(80,303,679,131),"我这边要比对方重出一截，\n桶才会沉进水里装水。",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"先装满 3 桶，就赢这一晚。\n装满的桶不会丢。",40,PLUM,false,0,2)
-	words(Rect2(80,642,657,129),"一共八晚，输满 3 晚就结束。",40,INK,false,0,2)
+	words(Rect2(80,303,679,131),"Be heavier than your rival\nto fill your buckets.",45,INK,false,0,2)
+	words(Rect2(80,480,673,123),"Fill 3 buckets first to win.\nFull buckets stay full.",40,PLUM,false,0,2)
+	words(Rect2(80,642,657,129),"Survive 8 nights. Lose 3 and it ends.",40,INK,false,0,2)
 	demonstration()
-	button("new",Rect2(82,874,553,132),"开始第一天",{"do":"new","tutorial":true},true,"",48)
+	button("new",Rect2(82,874,553,132),"Play",{"do":"new","tutorial":true},true,"",48)
 
 ## 示意：战斗那架跷跷板缩到 0.6。提手站在我方（右）这头，梢段压一只滚桶；我方沉下去、桶进水，
 ## 装满一格刻度牌亮一格，满 3 格出「这一晚胜利」，然后抬回来重放。
@@ -128,15 +128,15 @@ func demonstration() -> void:
 	draw_set_transform(margin)
 	for side: int in 2:
 		var dx: float = (1.0 if side == 0 else -1.0)*Mini.Frame.RADIUS
-		scoop_at["我" if side == 0 else "对方"] = DEMO_PIVOT+Vector2(dx,tan(angle)*dx+23)*DEMO_SCALE
-	var mine: Vector2 = scoop_at["我"]
+		scoop_at["You" if side == 0 else "Rival"] = DEMO_PIVOT+Vector2(dx,tan(angle)*dx+23)*DEMO_SCALE
+	var mine: Vector2 = scoop_at["You"]
 	var water_y: float = world.waterline()
 	if mine.y+190*DEMO_SCALE >= water_y-4:
 		shape([-112,8,-156,-2,-136,8,-98,16],PAPER,Vector2(mine.x,water_y))
 		shape([101,10,171,2,148,14,97,19],PAPER,Vector2(mine.x,water_y))
 	if water >= 3.0:
 		slab(Rect2(765,183,376,105),GREEN,-9)
-		words(Rect2(783,177,339,103),"这一晚胜利",42,PAPER,true,1)
+		words(Rect2(783,177,339,103),"You win!",42,PAPER,true,1)
 
 ## 板上的东西（板的变换里画，x 朝我方、板上沿 y=0）：内侧站提手，梢段压一只真物品。
 func _demo_load(plank: Transform2D) -> void:

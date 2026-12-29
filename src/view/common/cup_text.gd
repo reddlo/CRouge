@@ -5,11 +5,11 @@ static var _quantity := RegEx.create_from_string("([0-9]+(?:\\.[0-9]+)?)\\s*([�
 
 static func amount(drops: int) -> String:
 	if drops > 0 and drops < 100:
-		return "一点水"
+		return "a little water"
 	var tenths := roundi(drops/100.0)
 	if tenths % 10 == 0:
-		return "%d 杯" % roundi(tenths/10.0)
-	return "%.1f 杯" % (tenths/10.0)
+		return "1 cup" if tenths == 10 else "%d cups" % roundi(tenths/10.0)
+	return "%.1f cups" % (tenths/10.0)
 
 ## 接受规则层拼好的句子，也支持旧存档的「滴」。不碰水杯名、时间、百分比或其他数字。
 static func line(value: String) -> String:

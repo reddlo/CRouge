@@ -1,10 +1,11 @@
 ## ★那一行（3 级解锁那一行，试玩三第 5 条）：只写解锁那一级比上一级多出来或换掉的那几条，和正文同一套拼法（Phrase）。
-## - 多出来的口：「多一条：每 2 秒，封住对方马上要触发的物品 0.2 秒」
-## - 原有的口多了动作：「还会：固定我方内侧最重的一堆方块（最多 214）」
-## - 原有的动作换了对象或做法：「改成：把对方外侧最重的一堆往外推一段（最多 186）」
-## - 原有的数变小、但多了同样的事：「合计每 5 秒：封住对方马上要触发的物品 1.8 秒」（按一轮算，每 2 秒那条算进去）
-## - 上一级有、解锁后没了的口：「不再：……」
-## - 做法一样、力道另给了的：「加强到：在下方放一个重 101 的方块（上一级是 72）」
+## 差别只有一处的写一句短的：
+## - 多出来的口：「At level 3, also every 2s: freeze ……」
+## - 原有的口多了动作：「At level 3, also pin ……」
+## - 原有的动作换了对象或做法：「At level 3, instead push ……」
+## - 做法一样、力道另给了的：「At level 3, drop a 101 block (was 72)」
+## - 原有的数变小、但多了同样的事：「At level 3, every 5s in total: freeze …… for 1.8s」（按一轮算，每 2 秒那条算进去）
+## 差别不止一处，或者有去掉的：直接写那一级的完整效果「At level 3, every 8s: ……」。
 ## 到了解锁那一级它已经写在正文里，不再单列（返回 {}）。数字照物品表那一级，不看场上。
 class_name PhraseStar
 extends RefCounted
@@ -14,6 +15,8 @@ const CatalogT := preload("res://src/rules/catalog.gd")
 const PhraseT := preload("res://src/rules/phrase.gd")
 const A := preload("res://src/rules/phrase_acts.gd")
 
+## 少了东西：这种一句说不清，改写完整效果
+const GONE := "gone"
 ## 动作里只算「数」的键：比较做法时不看它们
 const NUMBER_KEYS := ["n", "k10", "top", "_op", "share", "v", "k_share", "top_share"]
 
@@ -31,19 +34,22 @@ static func star_line(id: String, tier: int) -> Dictionary:
 	var c0: T.Compiled = cat.get_c(id, maxi(0, st - 1))
 	if c1 == null or c0 == null:
 		return {}
-	A.cx = {"every": "每 %d 秒" % c1.secs, "tags": c1.tags, "cells": c1.cells, "tier": st, "cap": c1.cap}
+	A.cx = {"every": "Every %ds" % c1.secs, "tags": c1.tags, "cells": c1.cells, "tier": st, "cap": c1.cap}
 	var parts := _diff(c0, c1, it.get("abil", []), it["star"].get("abil", []))
 	var uniq := PackedStringArray()
 	for x in parts:                                     # 几条口改得一样（三种歪法各一条）只写一遍
 		if not x in uniq:
 			uniq.append(x)
-	var text := "；".join(Array(uniq).map(func(x): return _one_limit(x)))
-	if uniq.size() > 1 or Array(uniq).any(func(x): return str(x).begins_with("不再")):
+	var head := "At level %d, " % (st + 1)
+	var text := ""
+	if uniq.size() > 1 or Array(uniq).any(func(x): return x == GONE):
 		# 差别一句说不完，或者有去掉的：不写差别，直接写那一级的完整效果（统筹 12-27）
-		var says: Array = PhraseT.item_card(id, st).get("says", [])
-		text = "%d 级时，%s" % [st + 1, "".join(says.map(func(x): return str(x["text"])))]   # 不要两个冒号连着、不要多余空格
-	if text == "":                                      # 打的时候一模一样：★是白天的事，只有物品表那句
-		text = str(it["star"].get("text", "")).replace("块钱", "枚金币")
+		var full := " ".join(PhraseT.item_card(id, st).get("says", []).map(func(x): return str(x["text"])))
+		text = head + full.substr(0, 1).to_lower() + full.substr(1)
+	elif uniq.size() == 1:
+		text = head + uniq[0]
+	else:                                               # 打的时候一模一样：★是白天的事，只有物品表那句
+		text = str(it["star"].get("text", ""))
 	return {"tier": st, "text": text, "terms": PhraseT.term_hits([{"on": text}])}
 
 
@@ -98,17 +104,16 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 			if not taken.has(m):
 				gone.append(a.acts[m])
 		if not changed.is_empty():
-			out.append("改成：" + _say(ab, changed, false))
+			out.append("instead " + _say(ab, changed, false))
 		if not extra.is_empty():
-			out.append("还会：" + _say(ab, extra, false))
+			out.append(_also(_say(ab, extra, false)))
 		if not gone.is_empty():
-			out.append("不再：" + _say(a, gone, false))
+			out.append(GONE)
 		for pair in smaller:                           # 数变小也写（第三轮审查 29）
-			out.append(_with_was("减到：" + _say(ab, [pair[0]], false), _num(pair[1])))
+			out.append(_with_was(_say(ab, [pair[0]], false), _num(pair[1])))
 		if changed.is_empty() and extra.is_empty() and gone.is_empty():
 			for pair in louder:                        # 做法一样、力道另给的：写成多少、下一档多少
-				var up: bool = int(pair[0].get("n", 0)) >= int(pair[1].get("n", 0))
-				out.append(_with_was(("加强到：" if up else "减到：") + _say(ab, [pair[0]], false), _num(pair[1])))
+				out.append(_with_was(_say(ab, [pair[0]], false), _num(pair[1])))
 	var old: Array = c0.abils.filter(func(a): return not used.has(a))
 	for b in fresh:                                    # 新口和没了的口做的事一样：是换了时候或条件
 		var ab: T.Ability = b
@@ -119,15 +124,15 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 				break
 		if twin != null:
 			old.erase(twin)
-			out.append("改成：" + _say(ab, ab.acts, true))
+			out.append("instead " + _say(ab, ab.acts, true))
 		else:
-			out.append("多一条：" + _say(ab, ab.acts, true))
-	for a in old:
-		out.append("不再：" + _say(a, a.acts, true))
+			out.append(_also(_say(ab, ab.acts, true)))
+	if not old.is_empty():
+		out.append(GONE)
 	out.append_array(totals)
 	for ch in PhraseT.TAG_SAYS:                        # 多了的本事（不会被减速、挡板、大容量……，第三轮审查 29）
 		if T.has_tag(c1.tags, ch) and not T.has_tag(c0.tags, ch):
-			out.append("还会：" + str(PhraseT.TAG_SAYS[ch]))
+			out.append("it also has %s." % PhraseT.TAG_BADGE[ch])
 	return out
 
 
@@ -135,11 +140,15 @@ static func _no_num(t: String) -> String:
 	return RegEx.create_from_string("[0-9.]+").sub(t, "#", true)
 
 
-## 「（上一级是 49）」：前面已经是括号收尾的，接在逗号后面，不再开第二个括号。
+## 「also drop a 44 block」；「the item on the right ……」这种换了主语的不加 also。
+static func _also(t: String) -> String:
+	return "also " + t if A.is_order(t) else t
+
+
+## 「(was 49)」：前面已经是括号收尾的，接在逗号后面，不再开第二个括号。
 static func _with_was(text: String, was: String) -> String:
-	if text.ends_with("）"):
-		return "%s，上一级是 %s" % [text, was]
-	return "%s（上一级是 %s）" % [text, was]
+	var t := text.trim_suffix(".")
+	return "%s, was %s)." % [t.trim_suffix(")"), was] if t.ends_with(")") else "%s (was %s)." % [t, was]
 
 
 ## 在上一级的动作里找配对：same 为真找做法一模一样的，否则找同一种动作。
@@ -204,14 +213,11 @@ static func _say(ab: T.Ability, acts: Array, with_on: bool) -> String:
 	part.mod_b = ab.mod_b
 	var row := PhraseT.ability_row(part)
 	row["acts"] = PhraseT._count_same(row["acts"])     # 三个一样的圆球写「放三个」（小树苗）
-	var when: String = row["when"]
-	if not row["mod"].is_empty():                      # 每几次一回：时机照正文折（第三轮审查 10）
-		when = PhraseT._mod_when(row, when)
-	row["when"] = ""
-	var body := PhraseT.sentence(row).trim_suffix("。")
-	if with_on and when != "":
-		return "%s，%s" % [when.trim_suffix("："), body]
-	return body
+	if not with_on and not str(row["when"]).begins_with("For every"):   # 按秒算的那种，「每 1 秒」是数的一部分，留着
+		row["when"] = ""
+		row["mod"] = row["mod"] if row["mod"].size() > 3 else []
+	var said := PhraseT.sentence(row)
+	return said.substr(0, 1).to_lower() + said.substr(1)
 
 
 ## 单次的数变小了，但★档别的口还在做同一件事：按一轮接满（secs 秒）算一共多少。
@@ -242,7 +248,7 @@ static func _total(c1: T.Compiled, host: T.Ability, act: Dictionary) -> String:
 		return ""
 	var whole := act.duplicate()
 	whole["n"] = sum / 2
-	return "合计每 %d 秒：%s" % [c1.secs, _say(host, [whole], false)]
+	return "every %ds in total: %s" % [c1.secs, _say(host, [whole], false)]
 
 
 static func _same_target(a: Dictionary, b: Dictionary) -> bool:
@@ -250,48 +256,33 @@ static func _same_target(a: Dictionary, b: Dictionary) -> bool:
 		and a.get("side", "") == b.get("side", "")      # 挪对方的和挪我方的不合计（第三轮审查 11）
 
 
-## ★ 行一个括号只写一个限制，多的拆成单独一句：「减速 5 秒（多出的变成泥巴放下）。是圆球时才生效」。
-static func _one_limit(part: String) -> String:
-	var re := RegEx.create_from_string("（([^）]*)）")
-	var extra := PackedStringArray()
-	var out := part
-	for m in re.search_all(part):
-		var items := m.get_string(1).split("，")
-		if items.size() > 1:
-			out = out.replace(m.get_string(0), "（%s）" % items[0])
-			extra.append_array(items.slice(1))
-	if extra.is_empty():
-		return out
-	return out + "，" + "，".join(extra)               # 接在句尾，不拆成「。再重 23.4」（第三轮审查 29）
-
-
-## 合成升到★档时那条提示（第五轮试玩）：真多了一种效果才说「解锁新效果」；只是数字变大的说「更强：176 → 277」。
+## 合成升到★档时那条提示（第五轮试玩）：真多了一种效果才说「New: ……」；只是数字变大的说「Stronger: ball 277 (was 176).」
 ## 比的是上一档和这一档物品表的卡面：去掉数字以后一样，就是只有数字变了，挑变化最大的那个数写出来。
 static func star_note(id: String, tier: int) -> String:
 	var was: Array = PhraseT.item_card(id, maxi(0, tier - 1)).get("says", []).map(func(x): return str(x["text"]))
 	var now: Array = PhraseT.item_card(id, tier).get("says", []).map(func(x): return str(x["text"]))
 	var num := RegEx.create_from_string("[0-9]+(?:\\.[0-9]+)?")
-	var bare := func(lines: Array) -> String: return num.sub("".join(lines), "#", true)
+	var bare := func(lines: Array) -> String: return num.sub(" ".join(lines), "#", true).replace(" an #", " a #")
 	if now.is_empty() or bare.call(was) != bare.call(now):
 		# 说清多了什么、什么时候（第五轮盲读：只写「解锁新效果」不知道是什么，只写动作不知道什么时候）
 		var old_forms: Array = was.map(func(l): return bare.call([l]))
 		for l in now:
-			if not bare.call([l]) in old_forms and str(l).length() <= 36 and not str(l).begins_with("同时"):
-				return "解锁新效果。" + str(l).get_slice("。", 0) + "。"   # 不要两个冒号连着
-		return "解锁新效果，看卡上的说明"
-	var a: Array = num.search_all("".join(was)).map(func(m): return m.get_string())
-	var b: Array = num.search_all("".join(now)).map(func(m): return m.get_string())
+			if not bare.call([l]) in old_forms and str(l).length() <= 90 and not str(l).begins_with(PhraseT.THEN):
+				return "New: " + str(l).substr(0, 1).to_lower() + str(l).substr(1)
+		return "It does something new now. Check its card."
+	var a: Array = num.search_all(" ".join(was)).map(func(m): return m.get_string())
+	var b: Array = num.search_all(" ".join(now)).map(func(m): return m.get_string())
 	var best := -1
 	for k in mini(a.size(), b.size()):
 		if a[k] != b[k] and (best < 0 or float(b[k]) - float(a[k]) > float(b[best]) - float(a[best])):
 			best = k
 	if best < 0:
-		return "更强"
-	var text := "".join(now)                             # 说清是哪个数：「圆球 176 → 277 重」「快进 2.7 → 3.1 秒」
-	var m := RegEx.create_from_string("重 %s 的(方块|圆球|泥巴)" % b[best]).search(text)
+		return "It is stronger now."
+	var text := " ".join(now)                            # 说清是哪个数：「ball 277 (was 176)」「skip 3.1s (was 2.7s)」
+	var m := RegEx.create_from_string("%s (block|ball|mud|bubble)\\b" % b[best]).search(text)
 	if m:
-		return "更强：%s %s → %s 重" % [m.get_string(1), a[best], b[best]]
-	m = RegEx.create_from_string("(快进|倒退|减速|加速) %s 秒" % b[best]).search(text)
+		return "Stronger: %s %s (was %s)." % [m.get_string(1), b[best], a[best]]
+	m = RegEx.create_from_string("\\b(ahead|back|slow|freeze)\\b[^.:]*? %ss\\b" % b[best]).search(text)
 	if m:
-		return "更强：%s %s → %s 秒" % [m.get_string(1), a[best], b[best]]
-	return "更强：%s → %s" % [a[best], b[best]]
+		return "Stronger: %s %ss (was %ss)." % [{"ahead": "skip", "back": "goes back"}.get(m.get_string(1), m.get_string(1)), b[best], a[best]]
+	return "Stronger: %s (was %s)." % [b[best], a[best]]

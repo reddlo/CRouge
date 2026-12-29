@@ -14,10 +14,13 @@ KINDS = {"once_ever", "once_per_run", "mainline", "ending"}
 # main 主线；person 居民各自的线；shelf 看架子；past 看往局；aside 打岔的、好笑的
 GROUPS = {"main", "person", "shelf", "past", "aside", "ending"}
 
-LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14, "reply": 36,
-          "scene": 240, "ending": 160, "stall": 16, "bark": 24, "guide": 12,
-          "quest_line": 45, "gloss": 60,
-          "card": 44, "card_need": 33}  # 路口卡片：开头最多 5 行×约 11 字，带「需要：」那一行的只剩 4 行（统筹 12-27）
+# 原来的中文字数上限。英文按 22-english.md：不算空格的字符数 ≤ 中文上限 × 2.2（英文字母大约半个汉字宽）
+ZH_LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14, "reply": 36,
+             "scene": 240, "ending": 160, "stall": 16, "bark": 24, "guide": 12,
+             "quest_line": 45, "gloss": 60, "handover": 24, "term": 40, "trick": 28, "ending_line": 60,
+             "card": 44, "card_need": 33}  # 路口卡片：开头最多 5 行，带「需要：」那一行的只剩 4 行（统筹 12-27）
+EN_PER_ZH = 2.2
+LIMITS = {k: int(v * EN_PER_ZH) for k, v in ZH_LIMITS.items()}
 
 QUOTA = {"scenes": 150, "shelf": 40, "resident": 6, "lead": 10, "quests": 48, "barks_each": 6}
 

@@ -7,7 +7,7 @@ const LIVE := Color("ff722e")
 const GREEN := Color("748249")
 const PLUM := Color("594469")
 const BASE := Color("f2efe7")
-const TIERS := ["1 级", "2 级", "3 级", "4 级"]   # 15：等级写数字
+const TIERS := ["Level 1", "Level 2", "Level 3", "Level 4"]   # 15：等级写数字
 const PEOPLE := {"一堆":"heap", "倒倒":"dangling", "垫子":"wedge", "浅浅":"shallow", "封口":"sealed", "提手":"handle"}
 const PINYIN := {
 	"提手":"tishou","垫子":"dianzi","一堆":"yidui","倒倒":"daodao","浅浅":"qianqian","封口":"fengkou",
@@ -55,87 +55,8 @@ func beam(rect: Rect2, _tilt: float = 0, color: Color = INK) -> void:
 func width(face: Font, s: String, px: int) -> float:
 	return face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 
-## 「滚球 · 1 格 · 1 级」这类短句放不下时先收紧点号两边，再去掉全部空格；字号不缩。
-func fit_line(msg: String, point: int, room: float) -> String:
-	var px: int = roundi(point*(1.25 if large else 1.0))
-	for shape: String in [msg,msg.replace(" · ","·"),msg.replace(" ","")]:
-		if width(_body,shape,px) <= room:
-			return shape
-	return msg.replace(" ","")
-
-const UNITS := "重秒桶格级次件倍晚天块枚%"
-var _loose: bool = false   # 行数实在不够时放开「数字和单位不拆开」，宁可拆开也不出框
-## 行尾有几个字要跟下一个字 c 一起挪到下一行：c 是数字、小数点或单位，行尾是数字（中间可隔一个空格）。
-## 第五轮 6：哪些地方不许断行。数字、小数点、百分号、单位跟它前面的数不拆；正负号、乘号跟后面的数不拆；
-## 「倍数 +1」「重量 +20」这种，符号前面隔一个空格的那个词（两到四个字）也跟着，整段一起挪到下一行。
-## 句末标点不放行首，左括号、左引号不留行尾。行实在不够时（_loose）只守标点这一条。
-const CLOSE := "，。！？：；、…」》）】”’%"
-const OPEN := "「《（【“‘"
-
-static func _digit(c: String) -> bool:
-	return c.is_valid_int()
-
-static func _signed_number_at(line: String, k: int) -> bool:
-	return k+1 < line.length() and line[k] in ["+","-","×"] and _digit(line[k+1])
-
-func _glued(line: String, k: int) -> bool:
-	var a: String = line[k-1]
-	var b: String = line[k]
-	if CLOSE.contains(b) or OPEN.contains(a):
-		return true
-	if _loose:
-		return false
-	if (_digit(b) or b == "." or UNITS.contains(b)) and (_digit(a) or a == "." or a in ["+","-","×"]):
-		return true
-	if UNITS.contains(b) and a == " " and k >= 2 and _digit(line[k-2]):
-		return true
-	if _signed_number_at(line,k) and a == " ":
-		return true
-	# 「2 金币」整个不拆：不许「2 金／币」「2／金币」（第八轮试玩：路边战斗牌底掉下一个「币」）
-	if a == "金" and b == "币":
-		return true
-	if (b == "金" and a == " " and k >= 2 and _digit(line[k-2])) or (b == " " and _digit(a) and k+1 < line.length() and line[k+1] == "金"):
-		return true
-	# 「重 16 的」（e6cce16b 起的写法）：「重」和后面的数不拆
-	if a == " " and _digit(b) and k >= 2 and line[k-2] == "重":
-		return true
-	if b == " " and a == "重" and k+1 < line.length() and _digit(line[k+1]):
-		return true
-	if b == " " and _signed_number_at(line,k+1):
-		return true
-	# 符号数前面那个词（中文分不出词，取紧挨着的两个字：「倍数 +1」的「倍数」）不在中间断
-	if k+1 < line.length() and line[k+1] == " " and _signed_number_at(line,k+2) and not " ，。：；、（）「」".contains(a):
-		return true
-	return false
-
 func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringArray:
-	var result := PackedStringArray()
-	for line: String in msg.split("\n"):
-		if width(face, line, px) <= limit:
-			result.append(line)
-			continue
-		var start: int = 0
-		var k: int = 1
-		while k <= line.length():
-			if k < line.length() and width(face,line.substr(start,k+1-start),px) <= limit:
-				k += 1
-				continue
-			if k >= line.length():
-				break
-			# 第 k 个字放不下：从 k 往回找一个许断的地方；找不到（整段都连着）就硬断在 k
-			var cut: int = k
-			while cut > start+1 and _glued(line,cut):
-				cut -= 1
-			if cut <= start+1 or width(face,line.substr(cut,k+1-cut),px) > limit:
-				cut = k
-			result.append(line.substr(start,cut-start))
-			start = cut
-			while start < line.length() and line[start] == " ":
-				start += 1
-			k = start+1
-		if start < line.length():
-			result.append(line.substr(start))
-	return result
+	return Cut.wrap(face,msg,px,limit)
 
 func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		cut: bool = false, align: int = 0, lines: int = 1, reveal: int = -1) -> void:
@@ -153,13 +74,9 @@ func _words_raw(box: Rect2, msg: String, point: int, color: Color,
 	var rows: PackedStringArray
 	while true:
 		rows = wrap_text(face,msg,px,box.size.x) if lines > 1 else PackedStringArray([msg])
-		if px <= minimum or (rows.size() <= lines and rows.size()*px*1.17 <= box.size.y and width(face,rows[0],px) <= box.size.x):
+		if px <= minimum or (rows.size() <= lines and rows.size()*px*1.17 <= box.size.y and _fits(face,rows,px,box.size.x)):
 			break
 		px -= 1
-	if lines > 1 and rows.size() > lines:
-		_loose = true
-		rows = wrap_text(face,msg,px,box.size.x)
-		_loose = false
 	var advance: float = px * 1.17
 	var y: float = box.get_center().y - (rows.size()-1) * advance / 2.0
 	for row: String in rows:
@@ -169,7 +86,7 @@ func _words_raw(box: Rect2, msg: String, point: int, color: Color,
 		var visible_row: String = row if reveal < 0 else row.left(reveal)
 		if reveal >= 0:
 			reveal = maxi(0,reveal-row.length())
-		draw_string(face,Vector2(roundf(x),roundf(base)),visible_row,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
+		Cut.ink(self,face,Vector2(roundf(x),roundf(base)),visible_row,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 		var used := Rect2(x, y-px*0.5, w, px)
 		audit.append({"layer":layer, "text":row, "rect":used, "box":box, "size":px, "cut":face == _cut})
 		y += advance
@@ -263,7 +180,9 @@ static func place_show(place: String) -> String:
 	return str(_name_table().get("place",{}).get(place,place))
 
 static func shop_title(show: String) -> String:
-	return str(_name_table().get("shop","{who}的商店")).replace("{who}",show)
+	if show in ["Beans","Boxes"]:
+		return "The "+show+"' Shop"
+	return str(_name_table().get("shop","{who}'s Shop")).replace("{who}",show)
 
 static func show_of(who: String) -> String:
 	var row: Variant = _person(who)
@@ -420,7 +339,7 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 	slab(r)
 	if not hidden:
 		slab(r.grow(-7-tier*2),PAPER)
-		words(r.grow(-10), str(card.get("name","物")).left(1), 40, INK,true,1)
+		words(r.grow(-10), str(card.get("name","?")).left(1), 40, INK,true,1)
 
 ## 路边野物的图（12-27）：按名字在 data/foes/wild.json 里找编号，assets/art/characters/wild/<编号>.png；没画好的返回 null。
 static var _wild_ids: Dictionary = {}
@@ -528,3 +447,9 @@ func _old_far_board(pos: Vector2) -> void:
 	for x: int in [209,310]:
 		draw_rect(Rect2(pos+Vector2(x,-15),Vector2(8,15)),INK)
 		draw_rect(Rect2(pos+Vector2(x-4,-18),Vector2(16,5)),INK)
+
+static func _fits(face: Font, rows: PackedStringArray, px: int, limit: float) -> bool:
+	for row: String in rows:
+		if face.get_string_size(row,0,-1,px).x > limit:
+			return false
+	return true
