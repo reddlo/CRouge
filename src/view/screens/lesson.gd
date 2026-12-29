@@ -13,10 +13,10 @@ signal battle_shown(view_node: Control, opts: Dictionary, log: Array, day: int, 
 const Fight := preload("res://src/shell/lesson_fight.gd")
 const Battle := preload("res://src/view/battle/battle_view.gd")
 const Text := preload("res://src/shell/guide_text.gd")
-const BUBBLE := Rect2(390,872,1140,188)
+const BUBBLE := Rect2(300,872,1110,188)   # 右头让开我方的桶和桶旁边蹦出来的数字
 const SKIP := Rect2(1392,14,190,66)
-const LOOSE := Rect2(1318,884,170,164)   # 还没挂上去的那件，躺在话框右头
-const NEXT := Rect2(1196,912,310,104)
+const LOOSE := Rect2(1200,884,170,164)   # 还没挂上去的那件，躺在话框右头
+const NEXT := Rect2(1080,912,310,104)
 const AFTER_DROP := 1.5   # 落块以后再看这么久（演出秒）才停
 
 var battle: Control
@@ -32,6 +32,7 @@ var one_at: float = -1.0
 var flash: float = 0.0
 var bob: float = 0.0
 var _nonce: int = -1
+var bye_in: float = -1.0
 var idle: float = 0.0          # 第一拍里玩家多久没动手了
 var pops: Array = []           # 第三拍：每装满一桶的演出秒 [第几桶, 秒]
 var pop_n: int = 0             # 刚落定的是第几桶
@@ -76,6 +77,10 @@ func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
 	bob += delta
 	idle = idle + delta if beat == "hang" and held.is_empty() else 0.0
+	if bye_in >= 0.0 and beat == "won":
+		bye_in -= delta
+		if bye_in < 0.0:
+			_say("bye")
 	pop_t += delta
 	if battle != null and bool(battle.get("playing")):
 		_watch()
@@ -114,6 +119,7 @@ func _goal_line() -> void:
 	var replay: Object = battle.get("replay")
 	if replay != null and replay.get("options") is Dictionary:
 		(replay.get("options") as Dictionary)["hide_goal"] = not beat in ["fill", "won"]
+		(replay.get("options") as Dictionary)["hide_count"] = true
 
 
 ## 日志第 tick 拍在演出里是第几秒。
@@ -145,6 +151,8 @@ func _watch() -> void:
 		while not pops.is_empty() and clock >= float(pops[0][1]):
 			pop_n = int(pops.pop_front()[0])
 			pop_t = 0.0
+			if pop_n >= 2:
+				_say("two" if pop_n == 2 else "three")   # 话跟着桶数走，第三桶满了直接说赢了
 
 
 ## 播到该停的地方了：看两边现在各压了多少，决定 Mat 说哪句、下一拍是什么。
@@ -166,7 +174,9 @@ func _arrived() -> void:
 
 func _finished() -> void:
 	if beat == "fill":
-		_set_beat("won", "bye")
+		pop_n = 3
+		_set_beat("won", "three")
+		bye_in = 2.4   # 先让「三桶，赢了」停一会儿，再说告别那句
 
 
 func _set_beat(name: String, line: String) -> void:
@@ -259,7 +269,7 @@ func _pop() -> void:
 		return
 	var hang: Vector2 = battle.get("frame").call("bucket", 0)
 	var grow: float = 1.0 + 0.5 * (1.0 - smoothstep(0.0, 0.22, pop_t)) if motion > 0 else 1.0
-	var at := Vector2(hang.x - 186, hang.y + 118)
+	var at := Vector2(hang.x - 176, hang.y + 104)
 	var r: float = 62.0 * grow
 	draw_circle(at, r + 7, INK)
 	draw_circle(at, r, LIVE)
@@ -307,7 +317,16 @@ func _bubble() -> void:
 	words(Rect2(BUBBLE.position.x + 46, BUBBLE.end.y - 54, 130, 44), show_of("垫子"), 28, PAPER, true, 1)
 	var right: float = NEXT.position.x - 24 if beat in ["first_done", "heavy_done", "won", "hang"] else BUBBLE.end.x - 30
 	var x: float = BUBBLE.position.x + 222
-	words(Rect2(x, BUBBLE.position.y + 14, right - x, BUBBLE.size.y - 28), said_text, 40, INK, false, 0, 3)
+	var box := Rect2(x, BUBBLE.position.y + 14, right - x, BUBBLE.size.y - 28)
+	# 最后一行不留孤零零一个词：有的话把行收窄一点
+	var px: int = roundi(40 * (1.25 if large else 1.0))
+	var rows: PackedStringArray = plate.rows_of(_body, said_text, px, box.size.x)
+	var widest: float = 0.0
+	for row: String in rows:
+		widest = maxf(widest, width(_body, row, px))
+	if rows.size() <= 3 and widest > 0.0 and widest < box.size.x:
+		box.size.x = widest + 6
+	words(box, said_text, 40, INK, false, 0, 3)
 
 
 ## 一个会动一动的小箭头，告诉人「拖它」。angle 0 朝右。
@@ -341,7 +360,7 @@ func activate(z: Dictionary) -> void:
 		_run(true)
 		_play_to_drop()
 	elif z.id == "next" and beat == "heavy_done":
-		_set_beat("fill", said)
+		_set_beat("fill", "watch_bucket")   # 换一句，不然看着像没点上
 		var log: Array = fight.run.get("log", [])
 		var dip: int = Fight.tick_of(log, "沾")
 		var one: int = Fight.tick_of(log, "声", 1)
@@ -364,7 +383,9 @@ func drop(z: Dictionary) -> void:
 		return
 	var cell: int = int(z.get("action", {}).get("cell", 0)) if str(z.get("id", "")).begins_with("slot") else 0
 	if cell <= 0:
-		return   # 没放到格子上：东西回原处，哪一拍都不变
+		if beat in ["hang", "move"]:
+			_say("miss")   # 没放到钩子上：东西回原处，Mat 说一句，哪一拍都不变
+		return
 	my_cell = cell
 	_set_beat("first" if beat == "hang" else "moved", "wait" if beat == "hang" else "watch")
 	_run(true)

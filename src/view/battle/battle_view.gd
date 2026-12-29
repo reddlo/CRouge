@@ -46,6 +46,7 @@ var locked := false
 var coach: Array = []
 var guide_hold: Dictionary = {}
 var _coach_go := "Click to go on"
+var _coach_hide := "Hide tips"
 var _remaining := -1.0
 ## 15 第五节：战后页拿掉，收场的结果画在战斗画面上（外壳在 result 那一步调 show_outcome）。
 var outcome: Dictionary = {}
@@ -176,6 +177,7 @@ func set_coach(spec: Dictionary) -> void:
 	guide_hold = {}
 	coach = Coach.plan(replay,spec) if ready_to_play and not spec.is_empty() else []
 	_coach_go = str(spec.get("texts",{}).get("go",_coach_go)) if spec.get("texts") is Dictionary else _coach_go
+	_coach_hide = str(spec.get("texts",{}).get("hide",_coach_hide)) if spec.get("texts") is Dictionary else _coach_hide
 	_overlay.queue_redraw()
 
 ## 停顿提示上点了一下：点在 Skip 上整套关掉，点别处接着放。
@@ -381,7 +383,7 @@ func _foreground() -> void:
 		if outcome_shown():
 			HUD.draw_outcome(_overlay,frame,outcome)
 		elif not guide_hold.is_empty():
-			Coach.draw(_overlay,frame,_items,guide_hold,_coach_go)
+			Coach.draw(_overlay,frame,_items,guide_hold,_coach_go,_coach_hide)
 
 ## 板上已经画出的字和横幅占的框。分量签据此让位，检查据此查两两不相交。
 func taken() -> Array[Rect2]:

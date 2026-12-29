@@ -255,6 +255,11 @@ func _battle(page: Control) -> void:
 		if "guide_hold" in page and not (page.get("guide_hold") as Dictionary).is_empty():
 			# 战斗里停下来说的一句：记下来，像玩家一样点一下继续（点在控制条上，不是牌子上的 Skip）
 			var held: Dictionary = page.get("guide_hold")
+			var cbox: Rect2 = page.Coach.place(page.get("frame"), page.get("_items"), held).box
+			for r: Rect2 in page.call("taken"):
+				if cbox.intersects(r) and not _guide_bad.has("coach" + str(held.get("key", ""))):
+					_guide_bad["coach" + str(held.get("key", ""))] = true
+					problems.append("战斗里那句 %s 的牌子盖住了画面上的字 %s" % [held.get("key", ""), r])
 			coach_log.append({"key": str(held.get("key", "")), "text": str(held.get("text", "")),
 				"day": int(m.shown.get("top", {}).get("day", 0)), "clock": snappedf(float(page.get("clock")), 0.1)})
 			await _record(m.shown)
@@ -509,12 +514,10 @@ func _guide_note(v: Dictionary) -> void:
 	if str(page.get("guide_missing")) != "":
 		bad = "提示 %s 要指的地方（%s）不在画面上：%s" % [cur, hint.get("point", ""), at]
 	elif plate != null and plate.visible:
-		var box: Rect2 = plate.call("box")
-		var z: Dictionary = page.call("zone", page.call("guided_zone"))
-		if not Rect2(0, 0, 1920, 1080).encloses(box):
-			bad = "提示 %s 的牌子出了画面 %s：%s" % [cur, box, at]
-		elif not z.is_empty() and box.intersects(z.rect):
-			bad = "提示 %s 的牌子盖住了它指的 %s：%s" % [cur, z.id, at]
+		# 牌子不许盖任何字、任何物品、任何能点的东西（不只是它指的那一件），字不许折出孤词
+		var over: Array = page.call("guide_overlaps")
+		if not over.is_empty():
+			bad = "提示 %s 的牌子盖住了 %s：%s" % [cur, "、".join(over.slice(0, 4)), at]
 	if bad != "" and not _guide_bad.has(bad):
 		_guide_bad[bad] = true
 		problems.append(bad)

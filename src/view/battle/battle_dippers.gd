@@ -43,7 +43,7 @@ static func draw(c: Control, f: Frame) -> void:
 			# 装满的桶锁住了：离水时只洒没满的那一截，水流细一些
 			if spill < 1 or int(f.state.get("dry",[0,0])[side]) == 0:   # 新规则的「断」不洒水，只停装
 				_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1 and floori(amount) == 0)
-		if count:
+		if count and not f.game.options.get("hide_count",false):   # 开场小课里桶旁边另有大数字，支架上这块牌子会从 Mat 的话框顶上露半截
 			_count(c, f, side)
 		var goal := goal_rect(side,pos,turn*f.power)
 		_dry(c,f,side,goal.position+Vector2(154,0))

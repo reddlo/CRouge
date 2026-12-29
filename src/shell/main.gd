@@ -222,6 +222,9 @@ func _current_view_raw() -> Dictionary:
 ## 骨架算画面时不管它（RunFlow 不认识引导），在这里另加。
 func _add_guide(v: Dictionary) -> void:
 	v.erase("guide")
+	v.erase("guide_on")
+	if guide_live():
+		v["guide_on"] = true   # 界面据此报「看过对手了、开过委托单了」，没亮着哪一条也报
 	if guide_live() and not worker.busy():
 		var h := Guide.hint(state)
 		if not h.is_empty():
@@ -230,20 +233,38 @@ func _add_guide(v: Dictionary) -> void:
 
 ## 这一局此刻出不出提示。
 func guide_live() -> bool:
-	return Guide.on(state) and not bool(prefs.get("guide_done", false))
+	return Guide.on(state) and tips_on()
+
+
+## 设置里的 Tips 开着（旧设置里点过 Skip 的算关）。
+func tips_on() -> bool:
+	return bool(prefs.get("tips", true)) and not bool(prefs.get("guide_done", false))
+
+
+## 提示关过又在设置里打开：这一局要是没带引导状态（关着的时候开的局），从当天补上。
+func tips_changed() -> void:
+	if tips_on() and not state.is_empty() and not state.get("guide") is Dictionary and guide_wanted():
+		state["guide"] = Guide.fresh(int(state.get("day", 1)), meta.get("guide", []) if meta.get("guide") is Array else [])
+	if tips_on() and Guide.on(state) == false and state.get("guide") is Dictionary:
+		state["guide"].erase("off")
 
 
 ## 新开的局、接着打的旧局要不要带引导：只在第一局（还没打完过一局），没点过 Skip；自动玩和测试默认不带（--guide 可以硬开）。
 func guide_wanted() -> bool:
 	if args.has("guide"):
 		return true
-	return int(meta.get("runs", 0)) == 0 and not bool(prefs.get("guide_done", false)) \
+	return int(meta.get("runs", 0)) == 0 and tips_on() \
 		and not args.has("no-first") and not args.has("autoplay")
 
 
 ## 界面报来「这一条做到了」（看过对手、开过委托单、点了说明上的 OK）。
-func guide_seen(id: String, redraw: bool) -> void:
-	if not guide_live() or not Guide.close(state, id, "seen"):
+func guide_seen(id: String, redraw: bool, what: String = "") -> void:
+	if not guide_live():
+		return
+	var closed := Guide.close(state, id, "seen") if id != "" else false
+	if what != "":
+		closed = Guide.saw(state, what) or closed
+	if not closed:
 		return
 	_guide_keep()
 	store.save_run(state)

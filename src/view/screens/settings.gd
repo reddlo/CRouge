@@ -9,7 +9,8 @@ const SWITCHES := {
 	"vsync":["VSync",["Off","On"],true],
 	"patterns":["Show patterns",["Off","On"],false],
 	"dialogue":["Text speed",["Slow","Normal","Fast"],1],
-	"auto_fast":["Skip waiting",["Off","On"],true]
+	"auto_fast":["Skip waiting",["Off","On"],true],
+	"tips":["Tips",["Off","On"],true]
 }
 var adjusting: String = ""
 var preview_value: int
@@ -42,6 +43,7 @@ const NOTES := {
 	"patterns":"Use patterns to tell blocks, balls and mud apart.",
 	"dialogue":"How fast words appear when neighbors talk.",
 	"auto_fast":"Skip the quiet parts of a fight, when nothing happens.",
+	"tips":"Show step-by-step tips during your first run.",
 	"tutorial":"Play the opening lesson with Mat again.",
 	"clear":"Hold for 3 seconds to erase your run and unlocks. This is permanent."}
 
@@ -61,7 +63,7 @@ func paint() -> void:
 	draw_line(Vector2(660,168),Vector2(1250,168),INK,3)
 	i = 0
 	for k: String in SWITCHES:
-		choice(k,186+i*118)
+		choice(k,186+i*104)
 		i += 1
 	var key: String = focus_id.rstrip("0123456789")
 	var card: Rect2 = info_card(L.SECOND[0].position.y-15)
