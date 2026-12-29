@@ -16,7 +16,7 @@ static func cap_of(data: Dictionary, opts: Dictionary) -> int:
 	return int(opts.get("dent_cap", D.rule(data, "dent_cap", 3)))
 
 
-## 加一道痕。满了：replace 写要挤掉的那道的编号；replace 为空就报错让玩家挑。
+## 加一道痕。满了：replace 写要挤掉的那道的编号；replace 为空就报错让玩家挑，code 写 perks_full（别处按这个编号认，不认报错的字）。
 static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not data.get("dents", {}).has(str(ref.get("id", ""))):
 		return {"ok": false, "error": "There is no such perk."}
@@ -32,7 +32,7 @@ static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: D
 			if did == replace:
 				at = i
 		if at < 0:
-			return {"ok": false, "error": D.PERKS_FULL}
+			return {"ok": false, "code": "perks_full", "error": D.PERKS_FULL}
 		gone = replace
 		dents.remove_at(at)
 	dents.append(ref.duplicate())

@@ -75,8 +75,7 @@ static func pay(state: Dictionary, what: String, base: int, data: Dictionary = {
 			fx["used"]["cut_" + what] = true
 			lines.append("%s: %s off." % [_name(cut[0], db), D.coins(base - price)])
 	if spendable(s, db) < price:
-		var locked := int(s.get("money", 0)) - spendable(s, db)
-		return {"ok": false, "error": "Not enough coins." if locked == 0 else "Not enough coins (%s stuck in the jar)." % D.coins(locked),
+		return {"ok": false, "error": "Not enough coins.",
 			"state": state, "price": price, "lines": []}
 	s["money"] = int(s["money"]) - price
 	s["spent"] = int(s.get("spent", 0)) + price

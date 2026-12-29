@@ -71,7 +71,7 @@ func test_lock_coin(t) -> void:
 	var s := _state([H.hand(1, "niandiguan", 0, 1)], 3)
 	var r: Dictionary = DY.pay(s, "buy", 3)
 	t.eq(r["ok"], false, "粘住一块，三块买不起三块的货")
-	t.ok(str(r["error"]).contains("stuck in the jar"), "说清楚为什么")
+	t.eq(str(r["error"]), "Not enough coins.", "钱不够只有一种说法")
 	t.eq(DY.pay(s, "buy", 2)["ok"], true, "两块的买得起")
 
 

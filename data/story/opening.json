@@ -7,7 +7,7 @@
     "There are 8 nights. Lose 3 of them and the run is over."
   ],
   "top_lost": "Lost {lost}/3",
-  "money_note": "{money} coins left: start with {weight} weight",
+  "money_note": "Coins left: {money}. You start with +{weight} weight.",
   "segs": [
     "Inner x1",
     "Middle x2",
