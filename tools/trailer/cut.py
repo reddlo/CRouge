@@ -198,18 +198,11 @@ def check_counts(folder, sound):
     return levels
 
 
-def deliver(folder, name, movie, audio_movie=None, reuse_video=False):
+def deliver(folder, name, movie):
     check_take(movie)
-    if audio_movie is not None:
-        assert streams(audio_movie)[0]["r_frame_rate"]=="60/1"
-        def events(path):
-            log = path.with_suffix(".log").read_text(encoding="utf8")
-            return [line for line in log.splitlines() if line.startswith(("SHOP ","SYNC ","PV_OK "))]
-        assert events(movie) == events(audio_movie), "Audio and picture event times differ"
     video = folder/"picture.mp4"
-    if not reuse_video:
-        picture(movie, video)
-    master = mix(folder, audio_movie or movie, ff)
+    picture(movie, video)
+    master = mix(folder, movie, ff)
     output = folder/(name+".mp4")
     ff("-i",video,"-i",master,"-map","0:v","-map","1:a","-c","copy",
        "-movflags","+faststart",output)
@@ -236,18 +229,15 @@ if __name__ == "__main__":
     p.add_argument("--rough",action="store_true")
     p.add_argument("--review",action="store_true",help="Separate output folder for picture review")
     p.add_argument("--reuse-take",action="store_true",help="Re-encode the previous 4K reel")
-    p.add_argument("--retake-audio",action="store_true",
-                   help="Use the adjacent 60 fps live.avi only if every logged cue matches")
     a = p.parse_args()
-    if a.retake_audio and (not a.reuse_take or a.rough):
-        p.error("--retake-audio requires a 4K --reuse-take")
+    if a.rough and a.reuse_take:
+        p.error("--reuse-take is only valid for a 4K record")
     check_cuts()
     if not a.reuse_import and not a.reuse_take:
         prepare()
     if a.rough:
         rough(OUT/"draft")
     else:
-        folder = OUT/("polish" if a.review else "final")
+        folder = OUT/("review" if a.review else "final")
         reel = folder/"reel.avi" if a.reuse_take else record(folder,"reel",0,3720,60,3840)
-        deliver(folder, "Heavy-End-review" if a.review else "Heavy-End", reel,
-                folder/"live.avi" if a.retake_audio else None)
+        deliver(folder, "Heavy-End-1080p60" if a.review else "Heavy-End", reel)
