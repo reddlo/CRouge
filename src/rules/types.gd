@@ -108,6 +108,7 @@ class Ability:
 class Compiled:
 	var id: String
 	var name: String
+	var tie: String                     # 重量一样时比先手用的名字（data/tie_names.json），不给玩家看
 	var tier: int
 	var cells: int
 	var secs: int
