@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "别晃",
-      "text": "我睡得多，匀一夜觉给垫子。你送去。别晃着送。"
+      "text": "I sleep a lot, so I'm giving Mat one night of it. Take it over. Don't shake it on the way."
     }
   ],
   "carry": [
     {
       "who": "别晃",
-      "text": "那一夜觉还在你那儿？别晃，一晃它就醒了。"
+      "text": "Do you still have that night of sleep? Don't shake it. One shake and it wakes up."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "垫子接过那一夜，搁在背上没动。"
+      "text": "Mat takes the night of sleep and sets it on its back. It doesn't move."
     },
     {
       "who": "垫子",
-      "text": "收到了。这一夜我留着，哪晚用，没数。"
+      "text": "Got it. I'll keep this night. Which night I'll use it, I didn't count."
     }
   ],
   "expire": [
     {
       "who": "别晃",
-      "text": "没送到。那这一夜我自己睡了，又睡浑了。"
+      "text": "Not delivered. Then I slept that night myself, and now I'm cloudy again."
     }
   ],
   "on_deliver": [
@@ -46,7 +46,7 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 48 件（id yiyejue）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
   "later": [
     {
@@ -54,7 +54,7 @@
       "until": "once",
       "say": {
         "who": null,
-        "text": "昨晚垫子数得比平时慢。"
+        "text": "Mat counted more slowly than usual last night."
       }
     }
   ]

@@ -184,7 +184,7 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 	var DT := preload("res://src/systems/ops_dent.gd")
 	var r := DT.add_dent(out, {"id": dent, "from": qid}, replace, data, opts)
 	if not r["ok"]:
-		if str(r["error"]).begins_with(D.PERKS_FULL):
+		if str(r.get("code", "")) == "perks_full":
 			return r
 		ev.append({"k": "没留痕", "uid": int(host["uid"]), "dent": dent, "why": r["error"]})
 		return done(out, ev)

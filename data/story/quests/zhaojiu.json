@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "封口",
-      "text": "一句照旧。送给传话管。今天。"
+      "text": "One \"same as ever\". Take it to Pipe. Today."
     }
   ],
   "carry": [
     {
       "who": "封口",
-      "text": "照旧。"
+      "text": "Same as ever."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "传话管把那句从高的那头塞进去，拐弯那儿咯噔一声，低的那头掉出来半截旧话。"
+      "text": "Pipe pushes the words in its high end. The bend goes clunk, and half an old message drops out the low end."
     },
     {
       "who": "过堂",
-      "text": "封口坛让我说：「照旧。」……拐弯那儿不响了。"
+      "text": "Jar told me to say: \"Same as ever.\" ...My bend stopped ringing."
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "「照旧」未送到。照旧。"
+      "text": "The \"same as ever\" did not get there. Same as ever."
     }
   ],
   "on_deliver": [
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 34 件（id zhaojiu）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

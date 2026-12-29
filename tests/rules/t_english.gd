@@ -88,6 +88,7 @@ static func _systems() -> Array:
 			if table in ["quests", "handles"]:
 				out.append([table, str(db[table][id].get("text", ""))])
 				out.append([table, str(db[table][id].get("unlock", ""))])
+				out.append([table, str(db[table][id].get("need", {}).get("left", "")).replace("{n}", "1")])
 	return out
 
 

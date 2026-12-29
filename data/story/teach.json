@@ -5,30 +5,30 @@
     "merge": {
       "day": 2,
       "text": "Two of the same item at the same level can merge into one that is a level higher.",
-      "pic": "两件同样的叠成一件，壁上多一道刻口",
+      "pic": "Two of the same item stack into one with an extra notch",
       "try": "Buy an item you already have on your shelf and drag it onto that one."
     },
     "nest": {
       "day": 3,
       "text": "A big item can hold a small one inside, and when the big one triggers, the small one triggers too.",
-      "pic": "大件肚里套着一件小的",
+      "pic": "A small item inside a big one",
       "try": "Drag a 1-slot item into a big item."
     },
     "plank": {
       "day": 4,
       "text": "A plank goes on your side of the seesaw and works for the whole run.",
-      "pic": "半边板上铺着一块，标着段",
+      "pic": "A plank on one side of the seesaw, zones marked",
       "try": "Before the fight, pick 1 of 3 planks and lay it down."
     },
     "lining": {
       "day": 5,
       "text": "A part goes on an item and changes what it does.",
-      "pic": "一件的壁里夹着一层",
+      "pic": "An item with a part on it",
       "try": "Buy a part at Flip's Shop and drag it onto an item."
     },
     "fam5": {
       "text": "Shops now have a new kind of item: {fam}.",
-      "pic": "摊上多出一件新那一族的货",
+      "pic": "A new kind of item in the shop",
       "try": "Visit a shop today and see what's new."
     },
     "margin": {
@@ -36,7 +36,7 @@
       "rule": true,
       "name": "Filling buckets",
       "text": "Your buckets only reach the water if you're heavier by enough. As the water rises, you need less and less.",
-      "pic": "跷跷板一头压下去，桶尖刚碰到水面",
+      "pic": "One side of the seesaw is down and its bucket just touches the water",
       "try": "Before tonight's fight, check how much heavier you need to be."
     },
     "nails": {
@@ -44,7 +44,7 @@
       "rule": true,
       "name": "Nails tomorrow",
       "text": "Tomorrow, Jar's seesaw is nailed down. Get heavier and the nails pop out one by one, faster the heavier you are. Your buckets can only fill once they're all out.",
-      "pic": "一块板上钉着几根钉子，一根正在崩开",
+      "pic": "A board with nails in it, and one is popping out",
       "try": "Put your heaviest items in the outer zone. If any nail is left after 34s, you lose."
     },
     "help": {
@@ -52,7 +52,7 @@
       "rule": true,
       "name": "Helping neighbors",
       "text": "When you help a neighbor, its shop is 1 coin cheaper until tomorrow night. On Night 3, the one you helped the most picks a new kind of item for the shops.",
-      "pic": "几位居民身边各有几道记号，最多的那位旁边亮着",
+      "pic": "Neighbors with marks next to them, and the one with the most is lit up",
       "try": "When you meet a neighbor with a shop today, help it out. Then go look at its prices."
     }
   }

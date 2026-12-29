@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "赎那只提手的。条子攒了好些晚，字迹换过三种。"
+      "text": "It's to buy back that handle. I saved for this ticket for many nights, in three kinds of writing."
     }
   ],
   "carry": [
     {
       "who": "小的",
-      "text": "赎条在你那儿响。"
+      "text": "The ticket rattles in you."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "当铺把赎条从小窗收进去，柜门开了一道缝，里面那只提手露出来，一动没动。"
+      "text": "Pawn takes the ticket in at its little window. The cabinet door opens a bit. The handle inside doesn't move."
     },
     {
       "who": "先押着",
-      "text": "赎条？在，你看，在呢。盖子掀开了，那只提手不认识你，你别怪它。"
+      "text": "A ticket? It's here. Look, right here. The door is open. That handle doesn't know you, so don't be mad at it."
     }
   ],
   "expire": [
     {
       "who": "先押着",
-      "text": "条子没来。那它就算在我这儿长大的。"
+      "text": "The ticket never came. Then it stays with me now."
     }
   ],
   "on_deliver": [
@@ -51,6 +51,6 @@
   "clue": [],
   "note": "成全了：换出那只提手，第六种弯法从此能选。",
   "effect_from": "data/systems/quests.json 第 32 件（id shutiao）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "倒倒",
-      "text": "这截绳头，您说扔我就扔。您没说，那就送给渔网。"
+      "text": "If you say throw this bit of rope out, I will. You didn't say so, so take it to Net."
     }
   ],
   "carry": [
     {
       "who": "倒倒",
-      "text": "您还带着呢？您带着，就不算我扔的。"
+      "text": "You still have it? As long as you carry it, I didn't throw it out."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "渔网把绳头挂在网眼上，滑下去两回，第三回打了个结。"
+      "text": "Net hangs the bit of rope on one of its holes. It slips off twice. The third time, Net ties a knot."
     },
     {
       "who": "漏网",
-      "text": "倒倒的绳头。到我这儿就是我捡的。它问起来，你说没见着。"
+      "text": "Flip's bit of rope. It fell to me, so I found it. If Flip asks, say you never saw it."
     }
   ],
   "expire": [
     {
       "who": "漏网",
-      "text": "绳头呢？……没到我这儿，那就还在上面。上面的东西，迟早往下掉。"
+      "text": "Where's that bit of rope? ...It didn't get to me, so it's still up there. Things up there fall down sooner or later."
     }
   ],
   "on_deliver": [],
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 3 件（id shengtou）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

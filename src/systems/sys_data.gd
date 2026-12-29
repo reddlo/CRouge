@@ -8,7 +8,7 @@ const ITEM_DIR := "res://data/items/"
 const SLOTS := ["mouth", "bottom", "lining"]
 ## 「1 coin」「3 coins」
 static func coins(n: int) -> String:
-	return "%d coin%s" % [n, "" if n == 1 else "s"]
+	return preload("res://src/run/plural.gd").of(n, "coin")
 
 
 ## 居民给玩家看的名字（data/story/roles.json 的 show）；键是数据里的 who。

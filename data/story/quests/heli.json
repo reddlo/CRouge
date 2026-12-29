@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "沾光",
-      "text": "礼单上写一块板上的。其实隔着两块板。你给封口坛，就说我们熟。"
+      "text": "The card says \"from one on the same plank\". Really we're two planks apart. Give it to Jar and say we're close."
     }
   ],
   "carry": [
     {
       "who": "沾光",
-      "text": "送了没？送了你说一声，我好跟人说。"
+      "text": "Did you deliver it? Tell me when you do, so I can tell everybody."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "贺礼搁在封口坛家门口，到傍晚还在。天黑以后不见了，牌子上多了一行字。"
+      "text": "The gift sits at Jar's door until late in the day. After dark it's gone, and there's one more line on the sign."
     },
     {
       "who": "封口",
-      "text": "贺礼一份，已收。落款与本户无关。"
+      "text": "One gift, taken in. The name on the card has nothing to do with me."
     }
   ],
   "expire": [
     {
       "who": "沾光",
-      "text": "没送到？没事，我就说送了。蹭的漆还在我身上呢。"
+      "text": "Not delivered? That's fine, I'll just say it was. I still have Jar's paint on me."
     }
   ],
   "on_deliver": [],
@@ -45,6 +45,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 38 件（id heli）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

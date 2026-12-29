@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "掂掂",
-      "text": "封口坛门口那块木牌旧了，我新刻一块。你送去。刻的是「满了」，你看清楚。"
+      "text": "The wood sign on Jar's door is old, so I made a new one. Take it over. It says \"FULL\". Look at it closely."
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "那块木牌别翻过来。翻过来，字会掉。"
+      "text": "Don't turn the sign over. If you do, the word falls off."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "封口坛家盖边底下推开一条缝，木牌进去了，缝又合上，一点声音也没有。"
+      "text": "A gap opens under the edge of Jar's lid. The sign goes in, and the gap closes without a sound."
     },
     {
       "who": "封口",
-      "text": "木牌收讫。满了。照旧。"
+      "text": "Sign received. Full. Same as ever."
     },
     {
       "who": null,
-      "text": "旧牌子没摘。底下又挂了一块新的，刻痕是掂掂的。"
+      "text": "The old sign stays up. A new one hangs under it, cut in Doc's writing."
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "木牌过期。里面照样是满的。"
+      "text": "The sign is late. I am full all the same."
     }
   ],
   "on_deliver": [
@@ -56,6 +56,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 5 件（id man）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }
