@@ -39,7 +39,7 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "I'll tell you something. DON'T TELL POLE!"
+      "text": "I'm going to tell you something, so DON'T TELL POLE!"
     },
     {
       "who": "晒两天",
@@ -47,11 +47,11 @@
     },
     {
       "who": "响得很",
-      "text": "Not you! ...I didn't even say it yet!"
+      "text": "Nothing for you! ...I didn't even say it yet!"
     },
     {
       "who": "一堆",
-      "text": "What did it say? It said don't tell. Vote: do we listen? {vote:40}. We listen."
+      "text": "What did it say? It said don't tell. Let's vote on if we listen. It's {vote:40}, so we listen."
     }
   ],
   "choices": [
@@ -74,8 +74,8 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "31 hits that night. Mat didn't count. I did.",
-        "aside": "For the first time, Bell's voice is low."
+        "text": "There were 31 hits that night. Mat didn't count, but I did.",
+        "aside": "For once, Bell's voice is low."
       },
       "later": [
         {
@@ -98,8 +98,8 @@
       "now": [],
       "reply": {
         "who": "全场",
-        "text": "So what's the secret?",
-        "aside": "Nobody leaves. Bell says, \"Later, then.\""
+        "text": "So what's the big secret?",
+        "aside": "Nobody leaves, so Bell says, \"I'll tell you later.\""
       },
       "later": [
         {
@@ -135,14 +135,14 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "Tonight it's {foe}! I saw its whole shelf! Every item!",
+        "text": "Tonight you fight {foe}! I saw its whole shelf, every single item!",
         "aside": "Dong."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Bell sees you and looks all around, and everybody is looking back at it.",
+    "stage": "Bell sees you and looks all around, and everybody is looking right back at it.",
     "lines": [],
     "keep_choices": true
   },

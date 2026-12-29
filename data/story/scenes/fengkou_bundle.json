@@ -26,20 +26,20 @@
     "history": null
   },
   "weight": 10,
-  "stage": "Jar, the sealed jar at the Bottom, pushes out a bag. It wants it taken to the Waterside.",
+  "stage": "Jar, the closed jar at the Bottom, pushes out a bag and wants it taken to the Waterside.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "A cloth bag. Something sharp pokes out at both ends. Drip walks by. That's twice now."
+      "text": "It's a cloth bag with something sharp poking out of both ends. Drip walks by for the second time."
     },
     {
       "who": "封口",
-      "text": "One bag. Take it to Sack at the Waterside. 3 days. No questions."
+      "text": "One bag. Take it to Sack at the Waterside in three days, and don't ask what's in it."
     },
     {
       "who": "浅浅",
-      "text": "I saw nothing! I don't know them. All 4 of them. Never met them!"
+      "text": "I didn't see a thing! And I don't know those four. I've never seen them before!"
     }
   ],
   "choices": [
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Noted. 3 days."
+        "text": "Good. You have three days."
       },
       "later": [
         {
@@ -99,14 +99,14 @@
           ],
           "say": {
             "who": "撑着",
-            "text": "Jar's bag never came. I waited 3 days. My wall is still loose. It's awful."
+            "text": "Jar's bag never came, and I waited three days. My wall is still loose. It's awful."
           }
         },
         {
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "You took a bag for me. I won't ask about it. Today we need to talk."
+            "text": "You carried a bag for me, and I won't ask how it went. Today we need to talk."
           },
           "until": "once"
         }
@@ -128,7 +128,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "4 long nails, in a row. My back has 4 holes, in a row. Those are just worn spots."
+        "text": "Four long nails in a row. My back has four holes in a row too. Those are just worn spots."
       },
       "later": [
         {
@@ -152,7 +152,7 @@
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "A bag was opened. I won't talk about that. Today we need to talk."
+            "text": "Somebody opened a bag of mine. I won't talk about that. Today we need to talk."
           },
           "until": "once"
         },
@@ -160,7 +160,7 @@
           "after": "night8",
           "say": {
             "who": "垫子",
-            "text": "You showed me those 4 nails. If 4 pop out tonight, that far apart, I'll know them."
+            "text": "You showed me those four nails. If four pop out tonight, that far apart, I'll know them."
           },
           "until": "once"
         }
@@ -185,7 +185,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Nobody stops you. The bag waits under the door a while. Then it slides back in."
+        "aside": "Nobody stops you. The bag waits under the door for a while, and then it slides back in."
       },
       "later": [
         {
@@ -193,7 +193,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "That bag? Somebody else took it. I'm somebody else."
+            "text": "What bag? I didn't see anybody take it. ...Okay, I saw somebody."
           }
         },
         {
@@ -201,14 +201,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "You didn't take the bag? Me neither! I mean, I never saw it."
+            "text": "You didn't take the bag? Me neither! I mean, I never even saw it."
           }
         },
         {
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "You walked around me for days. Not today. We need to talk."
+            "text": "You have walked around my door for days. Please don't today. We need to talk."
           },
           "until": "once"
         }
@@ -226,7 +226,7 @@
   ],
   "repeat": {
     "from_4th": {
-      "stage": "A bag sits at your door. Nobody's around.",
+      "stage": "There's a bag at your door, and nobody is around.",
       "lines": []
     }
   },
@@ -236,15 +236,15 @@
       "last": [
         0
       ],
-      "stage": "Jar pushes out another bag. It's shorter than the last one. It wants it taken to the Waterside.",
+      "stage": "Jar pushes out another bag, shorter than the last one, and wants it taken to the Waterside.",
       "lines": [
         {
           "who": "封口",
-          "text": "One bag. To Sack at the Waterside. Within 3 days."
+          "text": "One more bag for Sack at the Waterside. You have three days."
         },
         {
           "who": "浅浅",
-          "text": "You took the last one, right? I didn't ask. I didn't see it either."
+          "text": "You took the last one, right? I didn't ask, and I didn't see it either."
         }
       ]
     },
@@ -253,15 +253,15 @@
         1,
         2
       ],
-      "stage": "Jar pushes out another bag, tied 3 times. It wants it taken to the Waterside.",
+      "stage": "Jar pushes out another bag, tied up three times, and wants it taken to the Waterside.",
       "lines": [
         {
           "who": "封口",
-          "text": "One bag. To the Waterside. 3 days. Do not open."
+          "text": "One more bag for the Waterside. Three days. Please do not open it."
         },
         {
           "who": "浅浅",
-          "text": "Taking it this time? I mean, I saw nothing."
+          "text": "Are you taking it this time? I mean, I didn't see anything."
         }
       ]
     }

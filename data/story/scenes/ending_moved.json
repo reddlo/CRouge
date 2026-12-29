@@ -25,9 +25,9 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "You won. You swallow 1 item from your shelf. It sticks in your middle. Now you have weight. You step on the plank. It dips your way. Mat: \"It moved.\"",
-    "The water takes a step toward you. You walk home. The item is loose in you. It knocks at each step. The whole street hears it.",
-    "Nobody says \"It's just a handle\" now. At the gap, the planks can't hold you. You fall in. A few neighbors sit down there. They move over."
+    "You won. You swallow one item from your shelf, and now you have weight. You step on the plank and it dips your way. Mat says, \"It moved.\"",
+    "The water comes a little closer to your side. You walk home with the thing rattling inside you, and the whole street can hear it.",
+    "Nobody says \"It's just a handle\" now. At the gap, the planks can't hold you, and you fall in. The neighbors down there move over."
   ],
   "last": {
     "who": "你",
@@ -35,8 +35,8 @@
   },
   "keeps": {
     "meta": [
-      "You live Under the Planks. You keep this shelf, this item, and this run's lost nights",
-      "Flip's rope gets shorter, with 1 more knot"
+      "You live Under the Planks and keep this shelf, this item, and the nights you lost this run",
+      "Flip's rope gets shorter, with one more knot"
     ]
   },
   "note": ""

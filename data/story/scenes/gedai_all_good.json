@@ -26,12 +26,12 @@
     ]
   },
   "weight": 3,
-  "stage": "Pipe carries messages and is passing the Yard. The Boxes stop it. They ask about their 3 kids who moved to the Bottom.",
+  "stage": "Pipe carries messages and is passing the Yard. The Boxes stop it to ask about their three kids at the Bottom.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "Any news? From our Two, Three and Four? They live at the lowest house. They're busy."
+      "text": "Any news from our Two, Three and Four? They live in the lowest house now, so they're very busy."
     },
     {
       "who": "过堂",
@@ -48,7 +48,7 @@
     },
     {
       "who": "隔代",
-      "text": "Not 1 word changed. So it must be true."
+      "text": "See? Not one word has changed, so it must be true."
     }
   ],
   "choices": [
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "No opinion. ...I heard this on the way: tomorrow night it's {next_foe}. I really heard that one."
+        "text": "No opinion. ...But I heard this on the way: tomorrow night it's {next_foe}. I really heard that."
       },
       "later": []
     },
@@ -84,7 +84,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The bend makes half a sound, like something is stuck in there. Pipe walks faster."
+        "aside": "The bend makes half a sound, like something is stuck in there, and Pipe walks faster."
       },
       "later": []
     },
@@ -105,7 +105,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "\"All good.\" For 1 coin it's the same 2 words.",
+        "text": "\"All good.\" You get the same two words for one coin.",
         "aside": "The Boxes put the coin in their smallest box."
       },
       "later": []

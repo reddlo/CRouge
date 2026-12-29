@@ -25,20 +25,20 @@
     }
   },
   "weight": 10,
-  "stage": "Half a plank on Main Street needs one more. They pull you up on it. The plank doesn't move at all.",
+  "stage": "Half a plank on Main Street needs one more neighbor, so they pull you up. The plank doesn't move at all.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "You're a handle off a basket. Nothing inside, so no weight. Here the heavier side sinks. Water runs to the low side."
+      "text": "You're a basket handle with nothing inside, so you weigh nothing. Here the heavy side sinks and gets the water."
     },
     {
       "who": "垫子",
-      "text": "I count fights under the plank. Today is fight {dianzi_n}. Nights off: zero. Nobody asked."
+      "text": "I count the fights from under here. Today is fight {dianzi_n}. Nights off: zero."
     },
     {
       "who": "浅浅",
-      "text": "Good timing! Here, take this. Quick! Any later and it leaks away by itself."
+      "text": "Good timing! Here, take this, quick! If you wait, it'll leak away all by itself."
     }
   ],
   "choices": [
@@ -58,7 +58,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The plank doesn't move. The neighbors look away. One says, \"It's okay. It's just a handle.\""
+        "aside": "The plank doesn't move. One neighbor says, \"It's okay. It's just a handle.\""
       },
       "later": []
     },
@@ -69,7 +69,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "That plank is way too flat. A wood post holds it up from below. No mat."
+        "aside": "That plank is way too flat. A wood post holds it up from below."
       },
       "later": []
     },
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "It's just for tonight! It'll be gone by morning. I'm not taking it back. It just goes."
+        "text": "It's only for tonight! It'll be gone by morning, and I didn't take it."
       },
       "later": [
         {
@@ -96,7 +96,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "Yesterday's item is gone, right? See? I told you. I didn't take it back."
+            "text": "Yesterday's item is gone, right? See, I told you. I didn't take it back."
           }
         }
       ]

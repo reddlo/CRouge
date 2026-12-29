@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pawn is a locked wood counter. It wants your 3-slot item for 3 nights. It pays now. Getting it back costs 1 coin more.",
+  "stage": "Pawn, a locked wood counter, will pay you now to keep your 3-slot item three nights. Getting it back costs one coin.",
   "bind": {
     "big": {
       "pick": "first",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "先押着",
-      "text": "3 nights. On morning 4 it comes back to you by itself. You pay 1 extra coin."
+      "text": "Leave it with me for three nights. You get it back on the fourth morning, and it costs you one extra coin."
     },
     {
       "who": "先押着",
-      "text": "If you can't pay, then it grew up here. Things that grow up here are very good."
+      "text": "Can't pay? Then it stays with me. Don't worry, I'll take good care of it."
     }
   ],
   "choices": [
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "Locked. You can see it. You can't touch it. If you can see it, it's not lost."
+        "text": "It's locked up now. You can see it but you can't touch it. If you can see it, it isn't lost."
       },
       "later": [
         {
@@ -80,7 +80,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "It's here. Look, right here. Take it. ...Open the lock fast. An open lock scares me."
+            "text": "It's here, look, right here. Take it. ...And open the lock fast, because an open lock scares me."
           }
         }
       ]
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "The handle at the bottom? Not for sale. It never asked the price. I never set one."
+        "text": "That handle at the bottom? It's not for sale. It never asked for a price, and I never gave one."
       },
       "later": []
     },
@@ -113,7 +113,7 @@
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "Nothing? ...Fine. Then you owe me 1 look."
+        "text": "Nothing? Fine. Looking is free. Today."
       },
       "later": [
         {
@@ -121,7 +121,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "You left nothing yesterday. I thought of a price: come look at me once. Then we're even."
+            "text": "You left nothing yesterday, but I liked the visit. Come by again. Looking is still free."
           }
         }
       ]

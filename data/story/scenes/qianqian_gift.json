@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip runs up with a gift for you. Drip is a flat dish that leaks. All that's left in it is a wet spot.",
+  "stage": "Drip runs up with a gift for you. Drip is a flat dish that leaks, and all that's left in it is a wet spot.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "I saved you something good! It was just here. Really! Look, it's still wet."
+      "text": "I saved you something good! It was just here. Really! Look, the spot is still wet."
     },
     {
       "who": "浅浅",
-      "text": "I don't leak. Leaking is when it wants to go. I LET it go. See the difference?"
+      "text": "I don't leak. Leaking is when a thing wants to go. I LET it go. Can't you see the difference?"
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "It's back! I told you it didn't go far! It's just for tonight, okay?"
+        "text": "It's back! I told you it didn't go far! But it's only for tonight, okay?"
       },
       "later": [
         {
@@ -58,7 +58,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "This morning's item is gone, huh. See, I said 1 night only. I said that."
+            "text": "This morning's item is gone, huh? See, I told you it was for one night only."
           }
         }
       ]
@@ -69,7 +69,7 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Keep it all night? ...I'll try. I only ever kept 1 thing all night. I can't talk about that one."
+        "text": "Keep it all night? ...I'll try. I only ever kept one thing all night, and I can't talk about it."
       },
       "later": [
         {
@@ -77,7 +77,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "It's gone. This time I let it go. ...Just say I made it up. Everybody does."
+            "text": "It's gone. But this time I let it go. ...You can say I made it up. Everybody does."
           }
         }
       ]
@@ -104,7 +104,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "For me? Then watch it close. Nothing stays with me. ...See? Gone."
+        "text": "For me? Then watch it closely, because nothing stays with me. ...See? It's gone."
       },
       "later": [
         {
@@ -112,7 +112,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "I came early today! ...Look. Another wet spot on the ground."
+            "text": "I came early today! ...Oh, look. There's another wet spot on the ground."
           }
         }
       ]

@@ -37,15 +37,15 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "I'm not staying. 2 more days, tops. I never unpacked. I only took out this half wall. It's from my old door."
+      "text": "I'm not staying, two more days, tops. I only unpacked this half wall from my old door."
     },
     {
       "who": "晒两天",
-      "text": "You have a Mouse Trap on your shelf, so you know. A Wall stops balls too. They hit it and stop."
+      "text": "You have a Mouse Trap, so you know. A Wall stops balls too."
     },
     {
       "who": "晒两天",
-      "text": "Put it by the door of the lowest house on your way. Don't say who sent it. 4 days. No rush."
+      "text": "Could you leave it at the lowest house on your way? Don't say who sent it."
     }
   ],
   "choices": [
@@ -85,7 +85,7 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "Far out is good. It stops everything that rolls at you. ...So, will you still take my half wall?"
+        "text": "Far out is good, it stops everything that rolls at you. ...So, will you still take my half wall?"
       },
       "later": []
     },
@@ -104,7 +104,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Keep the cloth. The wood... I'll hold on to it 2 more days."
+        "text": "You can keep the cloth. The wood... I'll hold on to it for two more days."
       },
       "later": []
     }

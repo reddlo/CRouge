@@ -54,7 +54,11 @@ PATTERNS = [
     (re.compile(r"\bnot only\b.*\bbut also\b", re.I), "not only ... but also"),
 ]
 
-SENTENCE_WORDS = 16   # 22 第 1 节第 2 条：一句 12 个词左右；超过 16 个就拆
+SENTENCE_WORDS = 22   # 22 第 1 节第 2、10 条：长短句换着来，但一句超过 22 个词就拆
+# 第 6 条：居民说话和旁白里一到十写单词。规则词（Night 8、level 4、fight 1、3-slot、x2）和选项、价钱除外
+SMALL_DIGIT = re.compile(r"(?<![\w.+\-x])(?<!Night )(?<!night )(?<!level )(?<!Level )(?<!fight )(?<!Difficulty )(?<!Day )(?<!day )([1-9]|10)(?![\w%]|-slot|\.\d)")
+# 第 10 条：别写成电报。五句以上、句句不超过四个词，就是太碎（Jar、Little One 的口气本来就短，不查）
+TERSE_OK = {"封口", "小的", "全场"}
 HAND_VOTE = re.compile(r"\b\d+ to \d+\b")
 VOTE = re.compile(r"\{vote:(\d+)\}")
 PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
@@ -127,7 +131,7 @@ def check_names(text, where, errs):
             errs.append(f"{where}: 名字要写成「{name}」，现在是「{got}」：{text}")
 
 
-def check_text(text, who, where, errs, warns):
+def check_text(text, who, where, errs, warns, digits=False):
     """查一段文字。who 是说话的人（旁白为 None；编号还是中文那一套）。"""
     if not isinstance(text, str):
         errs.append(f"{where}: 文字不是字符串")
@@ -150,6 +154,13 @@ def check_text(text, who, where, errs, warns):
         n = len(s.split())
         if n > SENTENCE_WORDS:
             errs.append(f"{where}: 一句 {n} 个词，拆开（最多 {SENTENCE_WORDS}）：{s}")
+    if not digits:
+        m = SMALL_DIGIT.search(bare)
+        if m:
+            errs.append(f"{where}: 说话和旁白里一到十写单词（{m.group(1)}）：{text}")
+    ss = sentences(bare)
+    if who not in TERSE_OK and len(ss) >= 5 and all(len(x.split()) <= 4 for x in ss):
+        warns.append(f"{where}: 太碎，像电报，用 and、so、but 连起来：{text}")
     if who == "封口":
         m = FENGKOU_BANNED.search(bare)
         if m:
