@@ -3,7 +3,7 @@ extends "res://src/view/screens/press.gd"
 ## 牌子自己找这一页上本来空着的地方落脚，不盖任何字、任何物品、任何能点的东西。
 ## 说明卡是子控件，牌子也放在子控件上，防止被卡遮住。
 const SIZE := Vector2(560,100)
-const SIZE_LARGE := Vector2(640,128)
+const SIZE_LARGE := Vector2(590,140)   # 大字号：还是放得进右边说明栏（宽 606）
 const STEP := 26.0
 ## 各页都先试右边说明栏里那张图的位置（那里只有画，没有字也点不了）；占着就在全页找离它最近的空处。
 const HOME := Vector2(1322,404)

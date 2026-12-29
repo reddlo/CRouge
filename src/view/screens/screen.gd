@@ -354,6 +354,10 @@ func set_guide(next: Dictionary) -> void:
 	_guide_since = Time.get_ticks_msec()
 	queue_redraw()
 
+## 这一页正在等玩家确认一件事（右边整栏换成了确认的按钮和说明）：这时提示牌收起。
+func guide_busy() -> bool:
+	return false
+
 ## 提示带 then 的（先点一件、再点主按钮）：玩家点过第一下以后改指 then 那个热区。各页自己说点过没有。
 func guide_then() -> bool:
 	return false
@@ -421,7 +425,8 @@ func draw_guide() -> void:
 		return
 	guide_missing = ""
 	var r: Rect2 = z.rect
-	var then_step: bool = str(guide.get("then","")) != "" and guide_then()   # 前半步做了：后半步只圈出来，不再挡着他正在读的东西
+	# 前半步做了（点了一件货），或者正照着做到一半（拖上去以后右边在问「合成／放进去」）：只圈出来，牌子收起，不挡他正在读的东西
+	var then_step: bool = (str(guide.get("then","")) != "" and guide_then()) or guide_busy()
 	plate.attach(r,str(guide.text),margin,large,guide_blockers(),str(guide.get("id","")),bool(guide.get("note",false)),then_step)
 	if not then_step:
 		if bool(guide.get("note",false)):

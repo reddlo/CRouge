@@ -517,7 +517,8 @@ func _guide_note(v: Dictionary) -> void:
 		# 牌子不许盖任何字、任何物品、任何能点的东西（不只是它指的那一件），字不许折出孤词
 		var over: Array = page.call("guide_overlaps")
 		if not over.is_empty():
-			bad = "提示 %s 的牌子盖住了 %s：%s" % [cur, "、".join(over.slice(0, 4)), at]
+			bad = "提示 %s 的牌子（%s，手上拿着 %s，待确认 %s）盖住了 %s：%s" % [cur, plate.call("box"), (page.get("held") as Dictionary).get("id", ""),
+				page.get("pending") if "pending" in page else "", "、".join(over.slice(0, 4)), at]
 	if bad != "" and not _guide_bad.has(bad):
 		_guide_bad[bad] = true
 		problems.append(bad)
@@ -552,6 +553,8 @@ func _follow(page: Control, v: Dictionary) -> bool:
 			from = "foe0"
 		"g20":
 			from = "tonight"
+		"g21":
+			from = "guide_ok"
 		"g13":
 			from = "quests"
 		"g03":
