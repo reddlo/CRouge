@@ -1,6 +1,6 @@
 {
   "id": "dianzi_which_end",
-  "title": "哪头沉",
+  "title": "Which Is Heavier",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,25 +25,25 @@
     ]
   },
   "weight": 3,
-  "stage": "夹板一厚一薄捆在一起，互不说话。它俩要比谁重，托你去问数数的垫子。",
+  "stage": "Thin & Thick are two boards tied together that don't talk. They want to know who's heavier, so they send you to Mat.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "你替我问垫子：我俩哪片重。别说是我问的。"
+      "text": "Go ask Mat which of us is heavier. Don't say I asked."
     },
     {
       "who": "垫子",
-      "text": "差一点。多出来的那一点是哪片的，没数。"
+      "text": "It's close. One has a little extra. Whose it is, I didn't count."
     },
     {
       "who": "垫子",
-      "text": "哪头重，我从前说过一回。那家的对头第二天就搬走了。"
+      "text": "I told a house once which side was heavier. The house across from it moved out the next day."
     }
   ],
   "choices": [
     {
-      "text": "替薄的那片去问垫子",
+      "text": "Ask Mat for Thin",
       "need": [],
       "now": [
         {
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "它让你问的？……那我也不说。你跟它说，我没问。"
+        "text": "It sent you to ask? ...Then I'm not saying anything. Tell it I didn't ask."
       },
       "later": []
     },
     {
-      "text": "替厚的那片去问",
+      "text": "Ask Mat for Thick",
       "need": [],
       "now": [
         {
@@ -76,12 +76,12 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "你跟它说，那一点是我让给它的。"
+        "text": "Tell it I let it have that little extra."
       },
       "later": []
     },
     {
-      "text": "站到夹板中间",
+      "text": "Stand between the 2 boards",
       "need": [],
       "now": [
         {
@@ -93,13 +93,13 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "平了，一点不差。……多出来的那一点，是你。"
+        "text": "Even. Not a bit off. ...The little extra was you."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "夹板又在板缝口较劲，等着人去问垫子。",
+    "stage": "Thin & Thick are pushing at the gap again, waiting for somebody to go ask Mat.",
     "lines": [],
     "keep_choices": true
   },

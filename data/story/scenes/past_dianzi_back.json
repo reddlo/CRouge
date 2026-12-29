@@ -1,6 +1,6 @@
 {
   "id": "past_dianzi_back",
-  "title": "垫子回来了",
+  "title": "Mat Is Back",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -26,21 +26,21 @@
     }
   },
   "weight": 3,
-  "stage": "上一局你替垫子去顶了板，它歇了三晚。今早它回来了，想要回板底下的位置。",
+  "stage": "Last run you held up the plank for Mat, and it took three nights off. This morning it's back and wants its spot.",
   "bind": {},
   "lines": [
     {
       "who": "垫子",
-      "text": "歇了三晚。睡不着，躺着数雨点。数到一半，想起来板底下没谁数。"
+      "text": "I rested three nights but couldn't sleep, so I counted rain. Then I thought of the plank, with nobody counting."
     },
     {
       "who": "垫子",
-      "text": "这三晚是别的提手顶的。顶得怎么样，没数。今天第一场，我来。"
+      "text": "Other handles held it up those three nights. How well, I didn't count. Today is fight 1, and it's mine."
     }
   ],
   "choices": [
     {
-      "text": "让开，给它腾板底",
+      "text": "Move over for Mat",
       "need": [],
       "now": [
         {
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "回来了。底下还是那个形状。……顺了，今晚你也顺。"
+        "text": "I'm back. It's the same shape down here. ...It feels right. Tonight will go right for you too."
       },
       "later": []
     },
     {
-      "text": "请它再歇一晚",
+      "text": "Ask it to rest one more night",
       "need": [],
       "now": [
         {
@@ -71,23 +71,23 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "再歇一晚？……那今晚你替我顶。我去把雨点数完。"
+        "text": "One more night? ...Then you hold it tonight. I'll go finish counting the rain."
       },
       "later": []
     },
     {
-      "text": "问它在晒场走了几步",
+      "text": "Ask how far the Yard was",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "去晒场四千一百零六步。走得慢，是因为要数。"
+        "text": "It's 4106 steps to the Yard. I walk slowly because I have to count."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "垫子从晒场那边回来了，背上没有灰。",
+    "stage": "Mat is back from the Yard, with no dust on its back.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "yidui_thirtynine",
-  "title": "过得太快",
+  "title": "Too Fast",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子有一颗去浅浅家住了。少了它，表决一下就能过，豆子很不习惯。",
+  "stage": "One bean went to stay at Drip's. Without it, every vote passes right away, and the Beans aren't used to that.",
   "bind": {},
   "lines": [
     {
       "who": "一堆",
-      "text": "表决今天卖什么。——{vote:20}，过了。——这就过了？——以前这事能吵到天黑。"
+      "text": "Vote on what to sell today. It's {vote:20}. Passed! That's it? We used to argue about this until night."
     },
     {
       "who": "一堆",
-      "text": "表决习不习惯。——{vote:21}，不习惯。——这也过了。——没意思。"
+      "text": "Vote on if we're used to it. It's {vote:21}, and we're not. That passed too. This is no fun."
     }
   ],
   "choices": [
     {
-      "text": "多买一件，图个快",
+      "text": "Buy 1 more, nice and fast",
       "need": [
         {
           "money": 3
@@ -58,12 +58,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "卖了。——这么快。——它也不还价。——都没意思。"
+        "text": "Sold! That was fast. It didn't even ask for a lower price. Nothing is fun now."
       },
       "later": []
     },
     {
-      "text": "在店前等它们吵一会儿",
+      "text": "Wait for them to argue",
       "need": [],
       "now": [
         {
@@ -80,12 +80,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它等我们吵。——吵不起来，一表决就过。——把那颗叫回来吧。——表决。"
+        "text": "It wants us to argue, but every vote just passes. Let's call that bean back. Let's vote."
       },
       "later": []
     },
     {
-      "text": "去浅盘浅浅那儿看那一颗",
+      "text": "Go see the bean at Drip's",
       "need": [],
       "now": [
         {
@@ -99,13 +99,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "还在！它从我盘底漏走两回，自己又爬回来了！它愿意待！"
+        "text": "It's still here! It leaked out of my dish twice and climbed back in! It wants to stay!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "豆子少了一颗，店开得很快。",
+    "stage": "The Beans are one bean short, and the shop opens very fast.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "yidui_all_small",
-  "title": "它学我们",
+  "title": "It Copies Us",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -37,7 +37,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子看你架上挂的全是一格的小物品，认定你在学它们，想卖你一件。",
+  "stage": "The Beans see only small items on your shelf. They think you're copying them.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -50,20 +50,20 @@
   "lines": [
     {
       "who": null,
-      "text": "豆子是四十颗凡事都要表决的豆子，开一家只卖小件的店。"
+      "text": "The Beans are 40 beans who vote on everything. They run a shop that only sells small items."
     },
     {
       "who": "一堆",
-      "text": "提手架上全是小的。——它在学我们。——{vote:24}，它在学我们。——学得不像，它不吵。"
+      "text": "The handle's shelf is all small items. It's copying us! We voted, and it's {vote:24}. But it's bad at it. It never argues."
     },
     {
       "who": "一堆",
-      "text": "再买一件就更像了。——它买不买，要表决吗？——它就一个，没法表决。"
+      "text": "If it buys one more, it'll look more like us. Do we vote on that?"
     }
   ],
   "choices": [
     {
-      "text": "买一件 1 格物品",
+      "text": "Buy a 1-slot item",
       "need": [
         {
           "money": 2
@@ -89,12 +89,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它买了。——这就算承认了。——承认我们好。"
+        "text": "It bought one! So it says we're right. It says we're great."
       },
       "later": []
     },
     {
-      "text": "卖掉一件，换挂大的",
+      "text": "Sell 1, hang a big item",
       "need": [
         {
           "has": {
@@ -112,23 +112,23 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它卖了一件。——{vote:21}，是卖了，不是走了。——走和卖不一样。"
+        "text": "It sold one. We voted, and it's {vote:21} that sold is not the same as left."
       },
       "later": []
     },
     {
-      "text": "把几件挂成两排",
+      "text": "Hang the items in 2 rows",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "它挂成两排了。——两排打平了怎么办？——它又不会表决。"
+        "text": "It made two rows! What if the rows tie? It doesn't even know how to vote."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "豆子又摞成跟你架子一样宽的一排。",
+    "stage": "The Beans line up in a row just as wide as your shelf.",
     "lines": [],
     "keep_choices": true
   },

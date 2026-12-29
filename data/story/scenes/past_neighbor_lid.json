@@ -1,6 +1,6 @@
 {
   "id": "past_neighbor_lid",
-  "title": "水被隔壁截走了",
+  "title": "Water Next Door",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -26,7 +26,7 @@
     }
   },
   "weight": 3,
-  "stage": "最低处隔壁新搬来一户，水先流去了它家。大口袋慌了。",
+  "stage": "A new house moved in by the Bottom and gets the water first now. Sack is scared.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "愁死了！水不往我这儿流了！我这口两千多晚没合上过，现在差一点就合上了！"
+      "text": "It's awful! The water stopped coming to me! My mouth has been open for 2000 nights, and now it's almost shut!"
     },
     {
       "who": "撑着",
-      "text": "合上了就什么都装不进来了。你快往里塞点什么，撑住它！"
+      "text": "If it shuts, nothing more can get in. Quick, put something in to hold it open!"
     }
   ],
   "choices": [
     {
-      "text": "往大口袋袋口里塞一件物品",
+      "text": "Put an item in Sack's mouth",
       "need": [
         {
           "has": {
@@ -66,12 +66,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "好了好了，又合不上了。踏实。……六个金币拿着，愁死了。"
+        "text": "There, there, it won't shut now. That's better. ...Take these six coins. It's awful."
       },
       "later": []
     },
     {
-      "text": "去敲那家的盖子",
+      "text": "Knock on the new lid",
       "need": [],
       "now": [
         {
@@ -84,17 +84,17 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "当。没谁应。门口牌子上写着「请勿提起」，字迹跟你的一样。"
+        "aside": "Dong. Nobody answers. The sign on the door says \"Please do not lift\", in your own writing."
       },
       "later": []
     },
     {
-      "text": "什么也不给，走",
+      "text": "Give nothing and leave",
       "need": [],
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "你走吧。我这口快合上了，说话都含糊了……"
+        "text": "Go on, then. My mouth is almost shut and I can hardly talk..."
       },
       "later": [
         {
@@ -102,14 +102,14 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "昨天你一走，我这口自己又张开了一点。听得清了吧？愁死了。"
+            "text": "When you left yesterday, my mouth opened up a little by itself. Can you hear me better? It's awful."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "隔壁那家还盖着盖子，大口袋的口又合不上了。",
+    "stage": "The house next door still has its lid on, and Sack's mouth won't shut again.",
     "lines": [],
     "keep_choices": true
   },

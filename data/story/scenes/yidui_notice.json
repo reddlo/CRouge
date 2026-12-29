@@ -1,6 +1,6 @@
 {
   "id": "yidui_notice",
-  "title": "暂时没数到",
+  "title": "Not Counted Yet",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,7 +23,7 @@
     ]
   },
   "weight": 3,
-  "stage": "豆子说自己少了一颗，刻了张寻豆启事，想托你送给传话管，让它到处说。",
+  "stage": "The Beans say one bean is missing. They made a notice and want Pipe to spread the word.",
   "bind": {
     "outer": {
       "pick": "outermost",
@@ -33,16 +33,16 @@
   "lines": [
     {
       "who": "一堆",
-      "text": "启事送给传话管。——别说「丢了」。——上头刻的是「暂时没数到」。——它没丢，它就是没在。"
+      "text": "Take this notice to Pipe. Don't say \"lost\"! It says \"not counted yet\". It isn't lost. It's just not here."
     },
     {
       "who": "过堂",
-      "text": "豆子让我说：「暂时没数到。」原话。暂时了多久，我没看法。"
+      "text": "The Beans told me to say: \"Not counted yet.\" Those are their words. How long is \"yet\"? I have no opinion."
     }
   ],
   "choices": [
     {
-      "text": "接下那张启事",
+      "text": "Take the notice",
       "need": [
         {
           "belly_empty": 1
@@ -61,22 +61,22 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它接了。——它识字吗？——它不用识字，它管送。"
+        "text": "It took it. Can it read? It doesn't need to read. It just delivers."
       },
       "later": []
     },
     {
-      "text": "把启事上的丢字划掉",
+      "text": "Cross out the word lost",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "上头没有「丢」字。——{vote:21}，从来没有。——谁提的丢？"
+        "text": "That word isn't on there. It's {vote:21} that it never was. Who said lost?"
       },
       "later": []
     },
     {
-      "text": "把启事贴到你架上",
+      "text": "Stick it on your shelf",
       "need": [],
       "now": [
         {
@@ -90,13 +90,13 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它替我们贴在架子上了。——贴得挺高。——那一颗看得见吗？"
+        "text": "It put the notice up on its shelf for us. That's pretty high up. Can that one bean see it?"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "豆子又刻了一张启事，这回少刻了一个字。",
+    "stage": "The Beans made another notice, with one word less this time.",
     "lines": [],
     "keep_choices": true
   },
@@ -107,15 +107,15 @@
       "last": [
         0
       ],
-      "stage": "豆子又刻了一张寻豆启事递过来，这张比上回少刻了一个字。",
+      "stage": "The Beans hand you another notice. It has one word less than the last one.",
       "lines": [
         {
           "who": "一堆",
-          "text": "又一张。上回那张传话管说了，可还是没数到。"
+          "text": "Here's another one. Pipe passed on the last one, but that bean still isn't counted."
         },
         {
           "who": "过堂",
-          "text": "豆子让我说：「还是暂时没数到。」"
+          "text": "The Beans told me to say: \"Still not counted yet.\""
         }
       ]
     },
@@ -124,15 +124,15 @@
         1,
         2
       ],
-      "stage": "豆子又刻了一张寻豆启事，想托你送给传话管。上回那张没送出去。",
+      "stage": "The Beans made another notice for Pipe. The last one never got out.",
       "lines": [
         {
           "who": "一堆",
-          "text": "上回那张没出去。这回写清楚了。"
+          "text": "The last one never got out. This time we wrote it more clearly."
         },
         {
           "who": "过堂",
-          "text": "豆子让我说：「暂时没数到。」原话。"
+          "text": "The Beans told me to say: \"Not counted yet.\" Those are their words."
         }
       ]
     }

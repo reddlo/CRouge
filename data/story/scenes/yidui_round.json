@@ -1,6 +1,6 @@
 {
   "id": "yidui_round",
-  "title": "那是豆子吗",
+  "title": "Is That a Bean?",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子认定你架上圆的物品是大一号的豆子，想要一件。",
+  "stage": "The Beans are sure the round items on your shelf are big beans, and they want one.",
   "bind": {
     "round": {
       "pick": "choose",
@@ -43,20 +43,20 @@
   "lines": [
     {
       "who": null,
-      "text": "豆子是四十颗凡事都要表决的豆子。"
+      "text": "The Beans are 40 beans who vote on everything."
     },
     {
       "who": "一堆",
-      "text": "提手架上那几件是圆的。——{vote:23}，是大一号的豆子。——那它算不算我们的？"
+      "text": "Those items on the handle's shelf are round. It's {vote:23} that they're big beans. So are they ours?"
     },
     {
       "who": "一堆",
-      "text": "要一件过来问问。——问它什么？——问它愿不愿意当豆子。——它不会说话。——那就是愿意。"
+      "text": "Let's get one and ask it. Ask it what? If it wants to be a bean. It can't talk. Then that's a yes."
     }
   ],
   "choices": [
     {
-      "text": "借一件给它们摞在顶上",
+      "text": "Lend them one for the top",
       "need": [],
       "now": [
         {
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它站到顶上了。——它不承重。——顶上本来就不用承重。"
+        "text": "It's standing on top! But it's not holding anybody up. Nobody on top has to."
       },
       "later": [
         {
@@ -84,13 +84,13 @@
           ],
           "say": {
             "who": "一堆",
-            "text": "它在顶上站了一夜。——{vote:24}，它挺好。——它没投票。——它不会。"
+            "text": "It stood on top all night. It's {vote:24} that it's doing fine. It didn't vote. It doesn't know how."
           }
         }
       ]
     },
     {
-      "text": "卖一件圆的给它们",
+      "text": "Sell them a round item",
       "need": [
         {
           "has": {
@@ -108,23 +108,23 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "买了个大的。——它不跟我们说话。——它在自己跟自己表决。"
+        "text": "We bought a big one! It won't talk to us. It's voting all by itself in there."
       },
       "later": []
     },
     {
-      "text": "把圆的都挂到里头",
+      "text": "Hang the round items inside",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "提手把圆的藏起来了。——{vote:21}，它看不起豆子。"
+        "text": "The handle hid the round ones. It's {vote:21} that it looks down on beans."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "豆子又凑到你那几件圆的物品跟前。",
+    "stage": "The Beans crowd around your round items again.",
     "lines": [],
     "keep_choices": true
   },

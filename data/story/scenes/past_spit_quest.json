@@ -1,6 +1,6 @@
 {
   "id": "past_spit_quest",
-  "title": "没送完的",
+  "title": "Never Delivered",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -30,7 +30,7 @@
     }
   },
   "weight": 3,
-  "stage": "板缝底下那只旧提手是从前的你，想托你送一件委托。",
+  "stage": "The old handle Under the Planks is a past you. It wants you to finish a delivery.",
   "bind": {
     "old": {
       "pick": "first",
@@ -45,16 +45,16 @@
   "lines": [
     {
       "who": "旧提手",
-      "text": "这件是我扣下没送的。第{old.run}局，该送给{old.quest_to}。卡在我里头，才抠下来。"
+      "text": "I never delivered this one. It was for {old.quest_to}, in run {old.run}. It was stuck in me until now."
     },
     {
       "who": "旧提手",
-      "text": "收的那位还记着呢，记得很细。我不敢上去。你替我送了吧，你走路没声。"
+      "text": "The one waiting for it still remembers every bit. I can't go up there. You take it. Your steps make no sound."
     }
   ],
   "choices": [
     {
-      "text": "接下这件委托，替旧提手送",
+      "text": "Take the delivery for it",
       "need": [
         {
           "belly_empty": 1
@@ -70,12 +70,12 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "轻了。……原来轻了是这个滋味。我都忘了。"
+        "text": "Lighter. ...So that's how lighter feels. I forgot."
       },
       "later": []
     },
     {
-      "text": "坐下陪它一会儿",
+      "text": "Sit with it for a while",
       "need": [],
       "now": [
         {
@@ -90,12 +90,12 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "你坐不住的，你是空的。……这个配件给你，压一压。"
+        "text": "You can't sit still. You're empty. ...Here, take this part. It'll hold you down a little."
       },
       "later": []
     },
     {
-      "text": "把{old.quest_to}领到缝边来",
+      "text": "Bring {old.quest_to} to the gap",
       "need": [
         {
           "here": "$receiver"
@@ -105,13 +105,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "收件的那位在板缝边站了一会儿，往下看。没下来，也没走。"
+        "aside": "The neighbor stands at the gap and looks down. It doesn't come down, and it doesn't leave."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "旧提手身上卡着的那件委托，颜色又深了一点。",
+    "stage": "The delivery stuck in the old handle is a little darker now.",
     "lines": [],
     "keep_choices": true
   },

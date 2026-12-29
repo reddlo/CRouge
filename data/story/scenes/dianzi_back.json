@@ -1,6 +1,6 @@
 {
   "id": "dianzi_back",
-  "title": "背上",
+  "title": "Mat's Back",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 10,
-  "stage": "垫子趴着，背朝着你。它看不见自己的背，想托你送样东西给大夫。",
+  "stage": "Mat can't see its own back, so it wants you to take something to Doc.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -32,20 +32,20 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "我背上老疼。摸得出四个孔，一排，间隔一样。我自己看不见。"
+      "text": "My back always hurts. I can feel four holes in a row, the same space apart, but I can't see them."
     },
     {
       "who": "垫子",
-      "text": "这张垫背印着那排孔，你带给大夫掂掂。掂掂不在，就给倒倒。"
+      "text": "This Seat Cushion has a print of the holes. Take it to Doc. If Doc is out, give it to Flip."
     },
     {
       "who": "垫子",
-      "text": "让它写两个字：磨的。"
+      "text": "Ask it to write just two words: worn spots."
     }
   ],
   "choices": [
     {
-      "text": "收下垫背，送给掂掂",
+      "text": "Take the Seat Cushion to Doc",
       "need": [
         {
           "belly_empty": 1
@@ -64,12 +64,12 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "送去吧。它要是写了别的字，别念给我听。"
+        "text": "Go ahead. If it writes anything else, please don't read it to me."
       },
       "later": []
     },
     {
-      "text": "把一件 1 格物品塞进孔里",
+      "text": "Push a 1-slot item in a hole",
       "need": [
         {
           "has": {
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "不疼。大小正好。为什么正好，没数。"
+        "text": "That doesn't hurt. It fits just right. Why it fits, I didn't count."
       },
       "later": [
         {
@@ -102,12 +102,12 @@
       ]
     },
     {
-      "text": "数一数那四个孔",
+      "text": "Count the 4 holes",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "四个。我数是四个，你数也是四个。那就是磨的。"
+        "text": "Four. I count four and you count four. So they're worn spots."
       },
       "later": []
     }
@@ -127,15 +127,15 @@
       "last": [
         0
       ],
-      "stage": "垫子趴着，背朝着你。凹槽里那四个小孔排成一排，比上回更亮。",
+      "stage": "Mat lies with its back to you. The four small holes in the dent are in a row, and shinier than last time.",
       "lines": [
         {
           "who": "垫子",
-          "text": "上回那张垫背，你带走了。这是张新揭的。"
+          "text": "You took the last Seat Cushion. I just made this new one."
         },
         {
           "who": "垫子",
-          "text": "还是四个孔，间隔一样。"
+          "text": "It's still four holes, the same space apart."
         }
       ]
     },
@@ -144,15 +144,15 @@
         1,
         2
       ],
-      "stage": "垫子趴着，背朝着你。四个小孔还是一排，你上回在这儿待过。",
+      "stage": "Mat lies with its back to you. The four small holes are still in a row. You spent some time here before.",
       "lines": [
         {
           "who": "垫子",
-          "text": "这张垫背你送给掂掂，掂掂不在就给倒倒。"
+          "text": "Take this Seat Cushion to Doc, and if Doc is out, give it to Flip."
         },
         {
           "who": "垫子",
-          "text": "还是四个孔，没变多。"
+          "text": "It's still four holes. No more than before."
         }
       ]
     }
