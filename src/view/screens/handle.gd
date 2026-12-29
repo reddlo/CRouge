@@ -56,7 +56,7 @@ func paint() -> void:
 	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,r.size.y-90),text,30,INK,5)
 	if body.has("rank_max") and body.has("rank") and can("pick"):
 		difficulty()
-	button("title",L.SECOND[0],"Title",{"do":"title"},false,"",30)
+	button("title",L.SECOND[0],"Main menu",{"do":"title"},false,"",30)
 	var action: Dictionary = {"do":"choose","i":int(op.get("i",selected))}
 	primary_button("start","Play",action,"Locked" if op.get("locked",false) else "")
 	Parts.paragraph(self,Rect2(1300,796,600,250),progress_text(),26,PLUM,4)

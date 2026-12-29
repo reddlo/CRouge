@@ -128,10 +128,10 @@ static func label(f: Frame, ref: String) -> String:
 static func nail_line(f: Frame) -> String:
 	var n: Dictionary = f.game.nail_info()
 	if n.is_empty():
-		return "Nails left: %d. Get them all out to tip the plank." % int(f.state.nails)
+		return "Nails left: %d. Pop them all to tip the plank." % int(f.state.nails)
 	var d := int(n.diff)
-	return "Nails: %d. Lead by %d to break one. Now %s." % [int(n.left),int(n.need),
-		"even" if d == 0 else ("up %d" % d if d > 0 else "down %d" % -d)]
+	return "Nails left: %d. Be %d heavier to pop one. Now %s." % [int(n.left),int(n.need),
+		"even" if d == 0 else ("%d heavier" % d if d > 0 else "%d lighter" % -d)]
 
 static func standing(f: Frame) -> String:
 	var wet := int(f.state.wet)

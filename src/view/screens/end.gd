@@ -117,7 +117,7 @@ func paint() -> void:
 		primary_button("eat","Eat it to gain weight",pick_action)
 	elif choices.is_empty():
 		var done: bool = body.get("done",false)
-		primary_button("next","Title" if done else "Continue",{"do":"title" if done else "next"})
+		primary_button("next","Main menu" if done else "Continue",{"do":"title" if done else "next"})
 	story(Rect2(1300,98,600,top_button-112))
 	if cards.is_empty():
 		account(Rect2(1300,796,600,228))

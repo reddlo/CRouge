@@ -7,9 +7,9 @@ const SWITCHES := {
 	"motion":["Motion",["Off","Low","Full"],2],
 	"window":["Display",["Window","Borderless","Full screen"],0],
 	"vsync":["VSync",["Off","On"],true],
-	"patterns":["Patterns",["Off","On"],false],
+	"patterns":["Show patterns",["Off","On"],false],
 	"dialogue":["Text speed",["Slow","Normal","Fast"],1],
-	"auto_fast":["Skip gaps",["Off","On"],true]
+	"auto_fast":["Skip waiting",["Off","On"],true]
 }
 var adjusting: String = ""
 var preview_value: int
@@ -38,10 +38,10 @@ const NOTES := {
 	"large":"Use large text for small screens.",
 	"motion":"Reduce shaking and page turns. Off is easiest on the eyes.",
 	"window":"Play in a window, without borders or in full screen.",
-	"vsync":"Turn on VSync to stop screen tearing.",
+	"vsync":"Turn this on if the picture looks torn when things move.",
 	"patterns":"Use patterns to tell blocks, balls and mud apart.",
 	"dialogue":"How fast words appear when neighbors talk.",
-	"auto_fast":"Skip quiet gaps between triggers in fights.",
+	"auto_fast":"Skip the quiet parts of a fight, when nothing happens.",
 	"tutorial":"Show the tips again next run.",
 	"clear":"Hold for 3 seconds to erase your run and unlocks. This is permanent."}
 
@@ -67,7 +67,7 @@ func paint() -> void:
 	var card: Rect2 = info_card(L.SECOND[0].position.y-15)
 	Parts.paragraph(self,Rect2(card.position.x,card.position.y,card.size.x-90,380),   # 右上让开纸夹
 		str(NOTES.get(key,"Hover over a setting for details.")),30,INK,8)
-	button("tutorial",L.SECOND[0],"Show tips",{"do":"tutorial"},false,"",30)
+	button("tutorial",L.SECOND[0],"Show tips again",{"do":"tutorial"},false,"",30)
 	primary_button("back","Back",{})
 	var r := Rect2(1300,930,600,110)
 	Parts.paragraph(self,Rect2(1300,850,600,70),"You can't undo this.",26,PLUM,2)

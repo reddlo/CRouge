@@ -81,8 +81,8 @@ func eighth_need() -> String:
 	var n: int = int(body.get("need_diff",0))
 	var nails: int = int(body.get("nails",0))
 	if n <= 0 or nails <= 0:
-		return "Break all nails first."
-	return "Lead by %d to break one, %d to break all." % [int(body.get("nail_step",ceili(n/4.0))),int(body.get("nail_all",ceili(n*nails/4.0)))]
+		return "Pop all the nails first."
+	return "Be %d heavier to pop a nail, %d to pop them all." % [int(body.get("nail_step",ceili(n/4.0))),int(body.get("nail_all",ceili(n*nails/4.0)))]
 
 ## 第八晚的左上：名字带身份，下面一条橙底大字（eighth_need），再下面一行它的招。
 func eighth_notice(foe: Dictionary) -> void:

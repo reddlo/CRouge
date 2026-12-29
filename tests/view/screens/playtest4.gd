@@ -121,7 +121,7 @@ func p8() -> void:
 func r5() -> void:
 	var page: Screen = await open("rack-eight")
 	check(not page.zone("deliver0").is_empty() and not page.zone("quests").is_empty(),"第八晚没有当面交或委托")
-	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("break one") and str(e.text).contains("break all")),"第八晚没写要比对方重多少")   # 第八轮试玩：「比它重 288 崩一根钉子，重 1150 全崩光」
+	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("pop a nail") and str(e.text).contains("pop them all")),"第八晚没写要比对方重多少")   # 第八轮试玩：「比它重 288 崩一根钉子，重 1150 全崩光」
 	page.free()
 
 ## 审查四 11：在架子里整理一下，新画面回来架子照样开着，关上以后接着刚才那一句。

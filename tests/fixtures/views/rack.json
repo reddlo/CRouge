@@ -2442,7 +2442,7 @@
   "money_note": "Coins left: 0. Start with +0 weight.",
   "deliver": [],
   "need_diff": 310,
-  "need_text": "Lead by 310 to fill. The gap drops as water rises."
+  "need_text": "Be 310 heavier to fill tonight. Less as water rises."
  },
  "can": [
   "fight",

@@ -836,7 +836,7 @@ func _outcome() -> void:
 	await _take("win")
 	view.show_outcome({"winner":1,"gain":{},"high":2})
 	await _take("lose")
-	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true,"tip":"1 nail left. Lead by 1150 to break it.\nYour biggest lead was 918 at 22s."})
+	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true,"tip":"1 nail left. Be 1150 heavier to pop it.\nYour biggest lead was 918 at 22s."})
 	await _take("lose-last")
 	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","tip":"Try Sandwich in slot 8 (Outer ×3).\nIts pieces landed in the middle (×2)."})
 	await _take("lose-tip-move")

@@ -119,7 +119,7 @@ func _tip(bad: PackedStringArray) -> void:
 		Cut.text_scale = scale
 		for tip: String in ["Try slot 8 for the iron ball (Outer x3).\nIt always landed in Middle x2.",
 				"Find a second level 3 helmet to merge.\nTheir helmet dropped 12120. Your cart dropped 4410.",
-				"6 nails left. Lead by 12150 to break one.\nYour best lead was 11918 at 22s.",
+				"6 nails left. Be 12150 heavier to pop one.\nYour best lead was 11918 at 22s.",
 				"Try adding a part.\nClick Parts above the bag, then pick an item.",
 				"Put the helmet in your cart.\nThere's room inside."]:
 			for i: int in 2:

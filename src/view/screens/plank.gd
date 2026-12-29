@@ -151,7 +151,7 @@ func paint() -> void:
 	mine_edge()
 	var title: String = "Pick a plank"
 	if manual:
-		title = "Which zone?" if paving() else "Pick up"
+		title = "Which zone?" if paving() else "Pick a plank"
 		if spare or body.get("displaced") != null:
 			title = "Where should the old plank go?"
 	words(Rect2(24,94,1232,80),title,52,INK,true)
@@ -191,7 +191,7 @@ func buttons() -> void:
 		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
 			row.append(["switch","New plank" if spare else "Old plank",{}])
 		if spare_full:
-			row.append(["take_plank","Pick up",{}])
+			row.append(["take_plank","Take it",{}])
 		else:
 			row.append(["skip","Skip",{"do":"leave"}])
 	if paving():
@@ -203,7 +203,7 @@ func buttons() -> void:
 	elif spare_full:
 		primary_button("skip","Skip",{"do":"leave"})
 	elif not paving():
-		primary_button("take_plank","Pick up",{})
+		primary_button("take_plank","Take it",{})
 	else:
 		# 第七轮试玩（0982–0986）：原来拿起来以后同一个位置变成「铺到中间」，连点两下就铺掉了。
 		# 拿起以后主按钮灰着，写「点要铺的那一段」；点了哪一段（或键盘挪到那一段按确认）才铺。
