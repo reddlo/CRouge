@@ -1,6 +1,6 @@
 {
   "id": "diandian_spoon",
-  "title": "一勺添头",
+  "title": "One Extra Scoop",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂给晒场的铃铛开了一勺药，想托你送去。",
+  "stage": "Doc made up a scoop of medicine for Bell in the Yard and wants you to take it there.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -29,16 +29,16 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "铃铛里头是空的，空的才那么响。这一勺药添点重量，垫垫底。你替我送去。"
+      "text": "Bell is empty inside, and that's why it's so loud. This scoop adds a little weight at the bottom. Take it over for me."
     },
     {
       "who": "掂掂",
-      "text": "忌一口吞，忌吃完到处喊自己吃过了。……它一条也忌不住。"
+      "text": "Don't eat it in one bite. Don't yell about it after. ...Bell can't follow either rule."
     }
   ],
   "choices": [
     {
-      "text": "收下，送给铃铛",
+      "text": "Take the scoop to Bell",
       "need": [
         {
           "belly_empty": 1
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "路上别晃，别偷尝。一晃，一勺就剩半勺。"
+        "text": "Don't shake it on the way, and don't taste it. One shake and it's half a scoop."
       },
       "later": []
     },
     {
-      "text": "挑一件物品添一勺",
+      "text": "Add a scoop to one item",
       "need": [
         {
           "money": 3
@@ -80,17 +80,17 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "给物品添也行。别说是我开的。说了，都来找我添。"
+        "text": "You can give it to an item, too. Just don't say it's from me, or they'll all line up for a scoop."
       },
       "later": []
     },
     {
-      "text": "问它吃几勺铃铛能不响",
+      "text": "Ask how many scoops quiet Bell",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "它那不是病。里头没东西，响是应该的。我写的是「嗓门大」。"
+        "text": "That's not a sickness. Bell is empty, so of course it's loud. I just wrote \"big voice\"."
       },
       "later": []
     }

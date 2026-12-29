@@ -1,6 +1,6 @@
 {
   "id": "biehuang_by_itself",
-  "title": "自己晃了",
+  "title": "Shaken by Itself",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "板缝里斜插着一只清水瓶。今天没谁碰它，它自己晃浑了。",
+  "stage": "A bottle of clear water leans in the gap between planks. Nobody touched it today, but it got cloudy by itself.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "水清的时候我什么都不记得，舒服。今天它自己浑了。你陪我等它沉下去。"
+      "text": "When my water is clear, I remember nothing, and it's nice. Today it got cloudy by itself. Wait with me till it settles."
     },
     {
       "who": "别晃",
-      "text": "那晚有谁在敲，一下，又一下，我跟着晃。数到三十一，它停了，板也再不晃了。"
+      "text": "That night somebody kept hitting something, and I shook each time. At 31 it stopped. The plank never moved again."
     }
   ],
   "choices": [
     {
-      "text": "站到它跟前帮它挡风",
+      "text": "Block the wind for Bottle",
       "need": [],
       "now": [
         {
@@ -50,12 +50,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "没有风啊。……你站着吧。你站着，我晃得慢些。"
+        "text": "There's no wind. ...But stay. When you stand there, I shake more slowly."
       },
       "later": []
     },
     {
-      "text": "把那个数告诉垫子",
+      "text": "Tell Mat that number",
       "need": [],
       "now": [
         {
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "告诉它吧，它爱数。……我得浑两天。过两天再来。"
+        "text": "Yes, tell Mat. It loves to count. ...I'll be cloudy for two days. Come back after that."
       },
       "later": [
         {
@@ -79,19 +79,19 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "三十一。这个数我没数过。铃铛也跟我提过一回。"
+            "text": "31. I never counted that number. Bell told me about it once, too."
           }
         }
       ]
     },
     {
-      "text": "等它沉下去",
+      "text": "Wait for it to settle",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "它沉下去一半，停住了。"
+        "aside": "It settles halfway and stops."
       },
       "later": [
         {
@@ -99,7 +99,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "昨天沉到一半的那层，今早沉到底了。你等过我，这个我记得。"
+            "text": "The layer that stopped halfway got to the bottom this morning. You waited with me. I remember that."
           }
         }
       ]

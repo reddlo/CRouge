@@ -1,6 +1,6 @@
 {
   "id": "aige_steady",
-  "title": "熬上来的",
+  "title": "One Level at a Time",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,21 +29,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "记账的铁箍看你架上 3 级的物品多，想赊给你一件 4 级的，三晚后给钱。",
+  "stage": "Hoop sees many level 3 items on your shelf. It will give you a level 4 item now, and you pay in three nights.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "一级一级升上来的，我认。先低后高，按次序，这种我放心赊。"
+      "text": "You went up one level at a time, and I like that. Low first, then high, all in order. I trust that."
     },
     {
       "who": "挨个儿",
-      "text": "一步登天的我不赊。它们的牌子挂不住，自己往下掉。"
+      "text": "I don't lend to the ones who jump to the top in one step. Their tags don't stay on. They just drop off."
     }
   ],
   "choices": [
     {
-      "text": "赊一件 4 级物品",
+      "text": "Take a level 4 item now",
       "need": [
         {
           "free_cell": 1
@@ -70,7 +70,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "挂上了。三晚后来还。我不催，牌子催。"
+        "text": "It's on a tag. Come pay in three nights. I won't push. The tag will."
       },
       "later": [
         {
@@ -78,13 +78,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "三晚到了。从前天说起：前天你赊了一件。说完了，该还了。"
+            "text": "Three nights are up. Starting from two days ago: you took an item. That's the whole story. Time to pay."
           }
         }
       ]
     },
     {
-      "text": "借给它一个金币",
+      "text": "Lend Hoop 1 coin",
       "need": [
         {
           "money": 1
@@ -97,7 +97,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "你借我？……头一回有谁借我。两天后还你两个，按次序。"
+        "text": "You're lending to me? ...Nobody ever did that. I'll pay you back two coins in two days, in order."
       },
       "later": [
         {
@@ -110,18 +110,18 @@
           ],
           "say": {
             "who": "挨个儿",
-            "text": "还你，两个。借我钱的那片牌子，我给你挂在最好的位置。"
+            "text": "Here are your two coins. I gave your tag the best spot on my hoop."
           }
         }
       ]
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "今天轮不到你。明天，你排在昨天后头。"
+        "text": "It's not your turn today. Tomorrow you come after yesterday."
       },
       "later": [
         {
@@ -129,7 +129,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "昨天你没排上。今天你排在昨天后头，正好。"
+            "text": "You missed your turn yesterday. Today you come after yesterday, so it works out."
           }
         }
       ]

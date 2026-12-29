@@ -1,6 +1,6 @@
 {
   "id": "aige_innermost",
-  "title": "最里头那个",
+  "title": "The Oldest Tag",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "记账的铁箍想让你看最里头那片木牌：最大，最旧，磨白了。",
+  "stage": "Hoop wants to show you its oldest tag. It's the biggest, worn white, at the very back.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -32,16 +32,16 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "那片是我自己欠的。要摘它，得先把外头十九片都摘下来。"
+      "text": "That one is what I owe. To take it off, I have to take off the 19 tags in front of it first."
     },
     {
       "who": "挨个儿",
-      "text": "摘下来，那十九家就都不欠我了。所以你明白了吧。"
+      "text": "And if I take those off, those 19 houses don't owe me anymore. So now you see."
     }
   ],
   "choices": [
     {
-      "text": "一片一片往下摘",
+      "text": "Take tags off one by one",
       "need": [],
       "now": [
         {
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "摘到第三片了。……别摘了。明天别来，我得一片片挂回去。"
+        "text": "That's three tags off. ...Stop. Don't come tomorrow. I have to hang them all back."
       },
       "later": [
         {
@@ -62,13 +62,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "昨天摘下的那三片，夜里我都挂回去了。按次序挂的。"
+            "text": "I hung those three tags back last night. I hung them in order."
           }
         }
       ]
     },
     {
-      "text": "拿件 1 格物品当新牌子",
+      "text": "Give a 1-slot item as a tag",
       "need": [
         {
           "has": {
@@ -86,17 +86,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "新的挂最外头。四个金币买你这件。外头多一片，里头远一片。"
+        "text": "New ones go in front. Four coins for it. One more in front, and the old one is farther back."
       },
       "later": []
     },
     {
-      "text": "数一数一共几片",
+      "text": "Count all the tags",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "二十片。十九片是别人欠我的。还有一片……天不早了。"
+        "text": "20 tags. For 19 of them, somebody owes me. And the last one... It's getting dark."
       },
       "later": []
     }

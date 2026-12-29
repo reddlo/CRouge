@@ -1,6 +1,6 @@
 {
   "id": "aige_ring_grown",
-  "title": "多了一片",
+  "title": "One More Tag",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,7 +20,7 @@
     "debt": "grown"
   },
   "weight": 3,
-  "stage": "记账的铁箍停在你架子前。你欠它的钱到期了，欠条在你最外头那件物品里沙沙响。",
+  "stage": "Hoop stops at your shelf. Your payment is due, and its tag rattles inside your outer item.",
   "bind": {
     "owed": {
       "pick": "outermost",
@@ -30,16 +30,16 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "我不催。我就是每天来看看它。"
+      "text": "I'm not pushing. I just come by every day to look at it."
     },
     {
       "who": "挨个儿",
-      "text": "还了，牌子就摘。不还，它就在你那件物品里住下，住久了跟物品一个颜色。"
+      "text": "Pay, and the tag comes off. Don't pay, and it moves into your item. After a while it turns the same color."
     }
   ],
   "choices": [
     {
-      "text": "当场还清",
+      "text": "Pay it all now",
       "need": [
         {
           "debt_payable": true
@@ -60,12 +60,12 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "还了。你听，不响了。……怪静的。"
+        "text": "Paid. Listen, no more rattle. ...It's so quiet now."
       },
       "later": []
     },
     {
-      "text": "拿{owed}抵账",
+      "text": "Pay with {owed}",
       "need": [],
       "now": [
         {
@@ -74,17 +74,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "连欠条带这件，一块儿挂我最外头了。它俩已经分不开了。"
+        "text": "The tag and the item go on my front, together. Those two can't be pulled apart now."
       },
       "later": []
     },
     {
-      "text": "先不还，让欠条留着",
+      "text": "Keep the tag for now",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "也行。明天我还来看。我不催。"
+        "text": "That's fine. I'll come look again tomorrow. I'm not pushing."
       },
       "later": [
         {
@@ -92,14 +92,14 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "那张欠条又在你物品里住了一夜。你听，响得比昨天还实。"
+            "text": "The tag spent one more night in your item. Listen. It rattles louder than yesterday."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "记账的又站在你架子前，听那张欠条响。",
+    "stage": "Hoop stands at your shelf again and listens to the tag rattle.",
     "lines": [],
     "keep_choices": true
   },

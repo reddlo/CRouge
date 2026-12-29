@@ -1,6 +1,6 @@
 {
   "id": "aige_rope_or_word",
-  "title": "绳和话",
+  "title": "Rope or Sorry",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "记账的铁箍欠气球一截绳，想托你送去：送绳，或者送一句对不住。",
+  "stage": "Hoop owes Balloon a bit of rope. It wants you to deliver the rope, or just a sorry.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "那截绳是我借的，压在最里头。气球忘了，我没忘，牌子不让我忘。"
+      "text": "I took that rope on loan, and its tag is at the very back. Balloon forgot. I didn't. The tag won't let me."
     },
     {
       "who": "挨个儿",
-      "text": "绳子和「对不住」，你替我送一样就行。两样都送，我舍不得。"
+      "text": "The rope or a \"sorry\": just take one of them for me. I can't stand to give both."
     }
   ],
   "choices": [
     {
-      "text": "送那句对不住",
+      "text": "Deliver the sorry",
       "need": [
         {
           "belly_empty": 1
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "这句我练了好些晚。昨天练的压在前天练的底下。别先念给别家听。"
+        "text": "I worked on this \"sorry\" for many nights. Don't read it to anybody else first."
       },
       "later": []
     },
     {
-      "text": "送那截绳",
+      "text": "Deliver the rope",
       "need": [
         {
           "belly_empty": 1
@@ -72,17 +72,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "绳子到了，一个字都不用说。这样最好。"
+        "text": "When the rope gets there, nobody has to say a word. That's the best way."
       },
       "later": []
     },
     {
-      "text": "两样都不送",
+      "text": "Deliver neither one",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "那就再欠一晚。……刻上了。又多一道。"
+        "text": "Then I owe it for one more night. ...Marked. That's one more scratch."
       },
       "later": []
     }

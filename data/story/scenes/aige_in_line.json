@@ -1,6 +1,6 @@
 {
   "id": "aige_in_line",
-  "title": "按次序",
+  "title": "In Order",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "记账的是只挂满木牌的铁箍。它想收你一个金币，替你记着委托哪天到期。",
+  "stage": "Hoop is an iron hoop hung with wood tags. For one coin, it will keep track of when your delivery is due.",
   "bind": {
     "q": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "你这件里头装着别家的委托。按次序，别家的事排在你自己的事前头。"
+      "text": "This item is carrying a delivery for somebody else. In my order, their business comes before yours."
     },
     {
       "who": "挨个儿",
-      "text": "我替你记着日子。我没记性，可我有牌子，牌子不忘事。"
+      "text": "I'll keep the day for you. I forget things, but I have tags, and tags don't forget."
     }
   ],
   "choices": [
     {
-      "text": "托它替{q}记期限",
+      "text": "Let Hoop track {q}",
       "need": [
         {
           "money": 1
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "挂上了，到期前一天叫你。这一个金币，下回在我这儿抵两个。"
+        "text": "It's on a tag. I'll call you the day before it's due. Next time, this one coin counts as two here."
       },
       "later": [
         {
@@ -86,13 +86,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "{q}里那件委托明天到期。按次序，今天先告诉你。"
+            "text": "The delivery in {q} is due tomorrow. So, in order, I'm telling you today."
           }
         }
       ]
     },
     {
-      "text": "帮它挪一挪木牌",
+      "text": "Help move its tags",
       "need": [],
       "now": [
         {
@@ -106,17 +106,17 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "挪好了。你的牌子挂到浅浅外头了。按次序，这不算插队。"
+        "text": "All moved. Your tag is now outside Drip's. In my order, that's not cutting the line."
       },
       "later": []
     },
     {
-      "text": "问最里头那片是谁的",
+      "text": "Ask whose tag is the oldest",
       "need": [],
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "最里头那片？那得从昨天说起。昨天，前天……天不早了。"
+        "text": "The oldest? For that I start from yesterday. Yesterday, the day before... It's getting dark."
       },
       "later": []
     }

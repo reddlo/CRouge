@@ -1,6 +1,6 @@
 {
   "id": "diandian_flaw",
-  "title": "看得见的缺陷",
+  "title": "A Flaw You Can See",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂挑着小药盘，停在你那件带缺陷的物品跟前，想给它看看。",
+  "stage": "Doc holds out its little pan and stops at your item with a flaw. It wants to take a look.",
   "bind": {
     "f": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "看得见的缺陷好治。看不见的才难开方子。"
+      "text": "A flaw you can see is easy to treat. The ones you can't see are hard to write a note for."
     },
     {
       "who": "掂掂",
-      "text": "它这个，我写「有脾气」。写「有缺陷」不好听，它听了更犯。"
+      "text": "For this one, I'll write \"has a temper\". \"Has a flaw\" sounds bad, and hearing it makes the flaw worse."
     }
   ],
   "choices": [
     {
-      "text": "花两个金币请它诊诊{f}",
+      "text": "Pay 2 coins to treat {f}",
       "need": [
         {
           "money": 2
@@ -72,22 +72,22 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "诊过了，它放的块重一成。脾气还在，跟它长在一块儿了。"
+        "text": "It's treated. Its blocks are 10% heavier now. It still has its temper. They grew together."
       },
       "later": []
     },
     {
-      "text": "问谁接得住",
+      "text": "Ask who could hold a flaw",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "缺陷卸下来得有谁接着。接得住的，我都开过方子。名字别问。"
+        "text": "When a flaw comes off, somebody has to hold it. I wrote notes for all who can. Don't ask for names."
       },
       "later": []
     },
     {
-      "text": "把{f}撤下养一晚",
+      "text": "Take {f} down for a night",
       "need": [],
       "now": [
         {
@@ -96,7 +96,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "撤下来养一晚。忌挂，忌催。它明早自己就急了。"
+        "text": "Let it rest one night. Don't hang it, and don't rush it. By morning it'll want to go."
       },
       "later": [
         {

@@ -1,6 +1,6 @@
 {
   "id": "diandian_sturdy",
-  "title": "写结实",
+  "title": "Call It Solid",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂的药盘一凑到你架子跟前就往下坠。它想给你最重那件开张方子。",
+  "stage": "Doc's pan sinks as soon as it gets near your shelf. It wants to write a note for your heaviest item.",
   "bind": {
     "h": {
       "pick": "heaviest",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "你这架子重。忌夸，忌夜里自己数。"
+      "text": "Your shelf is heavy. Don't listen to praise, and don't count it at night."
     },
     {
       "who": "掂掂",
-      "text": "重是好事，可写在方子上不好看。我写「结实」。两个金币。"
+      "text": "Heavy is good, but it looks bad on a note. I'll write \"solid\". That's two coins."
     }
   ],
   "choices": [
     {
-      "text": "请它写上结实二字",
+      "text": "Have Doc write solid",
       "need": [
         {
           "money": 2
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "方子贴在{h}上了。别撕。撕了它还是那么重，就是不踏实。"
+        "text": "The note is on {h}. Don't tear it off. It'd be just as heavy, but it wouldn't feel sure."
       },
       "later": []
     },
     {
-      "text": "问它最沉的是谁家",
+      "text": "Ask which house is heaviest",
       "need": [],
       "now": [
         {
@@ -84,17 +84,17 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "最重的那家？没称过，够不着。……明晚跟你比的{next_foe}，倒称过。"
+        "text": "The heaviest house? I can't reach it. ...But I did weigh {next_foe}, your rival tomorrow."
       },
       "later": []
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "走吧。别回头，一回头我就称准了。"
+        "text": "Go on. And don't look back. If you look back, I get your true weight."
       },
       "later": [
         {
@@ -102,7 +102,7 @@
           "until": "once",
           "say": {
             "who": "掂掂",
-            "text": "你昨天没回头。好。今天回一下，我看看。"
+            "text": "You didn't look back yesterday. Good. Now look back once today. Let me see."
           }
         }
       ]
