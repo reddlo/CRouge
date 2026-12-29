@@ -270,7 +270,7 @@ func delivering(place: Dictionary) -> Dictionary:
 	if not bool(place.get("deliver",false)):
 		return {}
 	for q: Dictionary in quests:
-		if q.get("want","") != place.who:
+		if q.get("want","") != place.who and not (q.get("want") == "任选" and place.who == ""):
 			continue
 		if str(place.name).begins_with("Deliver: ") and place.name != "Deliver: "+str(q.name):
 			continue
@@ -283,7 +283,7 @@ func delivery(place: Dictionary, x: float) -> bool:
 		return false
 	var r := Rect2(x+16,682,CARD_W-16-28,74)   # 送委托只在事件牌上：右边让开折角
 	draw_rect(r,PLUM,false,3)
-	var label: String = "For %s · %s" % [with_role(str(place.who)),q.name]
+	var label: String = "For %s · %s" % [with_role(str(q.want)),q.name]
 	words(r.grow(-3),label,26,PLUM,false,1,2)
 	return true
 

@@ -297,12 +297,14 @@ func actions() -> void:
 		reason = "Sold out"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
 	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
-	var r := L.SECOND[0]
-	var widths := [244.0,184.0,152.0]
-	button("reroll",Rect2(r.position,Vector2(widths[0],r.size.y)),"Reroll  "+cost,{"do":"reroll"},false,reroll,26)
+	# 刷新仍用两行显示费用和原因，只和中间的服务键分配宽度，离店热区不动。
+	var extra := 44.0
+	var refresh := L.cell(0,0,3).grow_individual(0,0,extra,0)
+	button("reroll",refresh,"Reroll  "+cost,{"do":"reroll"},false,reroll,26)
 	if not services.is_empty():
-		button("service",Rect2(r.position.x+254,r.position.y,widths[1],r.size.y),services[0] if services.size() == 1 else "Workshop",{},false,"",26)
-	button("leave",Rect2(r.end.x-widths[2],r.position.y,widths[2],r.size.y),"Leave",{"do":"leave"},false,"",26)
+		var workshop := L.cell(0,1,3).grow_individual(-extra,0,0,0)
+		button("service",workshop,services[0] if services.size() == 1 else "Workshop",{},false,"",26)
+	row_button(2,3,"leave","Leave",{"do":"leave"})
 
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:

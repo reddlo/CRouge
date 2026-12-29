@@ -14,7 +14,7 @@
 
 ## 物品成品
 
-按契约五优先读取 `assets/art/items/<id>/`。母版预览包单独放在 `assets/art/fx/pilot/`，无对应图时显示名字黑坯。标题、按钮、物品名、数声固定用仓库提供的 CRougeCut。整句正文和小字使用正文字体，优先读取 `assets/font/` 下的思源黑体，没有时使用系统黑体。
+按契约五优先读取 `assets/art/items/<id>/`。母版预览包单独放在 `assets/art/fx/pilot/`，无对应图时显示名字黑坯。标题、按钮和物品名使用 Lilita One，正文与小字使用 Nunito SemiBold。来源和许可见 [字体清单](../../../assets/font/README.md)。英文按实际字宽在词间换行。数字和后面的词放在同一行。
 
 `py -3 -B src/view/common/pack_items.py` 只烘母版预览包。物品图线可传 `art/src/items --out assets/art/items`，依赖同 `art/style/check.py`。SVG 视框原点为零，格数用 `data-slots` 或 `data-cells`，肚子用 pad 中带 data-cavity 的路径或 water 中 clipPath。hook、mouth、open 均为一对数，空格或逗号分隔。每档的底图、刀版、肚子遮罩大小一致，遮罩白色部分可装水，外面透明。
 

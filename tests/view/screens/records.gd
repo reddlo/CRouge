@@ -148,7 +148,7 @@ static func reached(s: Dictionary, id: String) -> Dictionary:
 				continue
 			var action := {"do":"buy","i":i}
 			var test: Dictionary = RunFlow.act(s,action)
-			if not test.ok and test.error.contains("空格"):
+			if not test.ok and test.error.contains("No free slot"):
 				return scenario(s,["good%d" % i],"buy",action)
 	if id == "lay" and s.phase == "plank":
 		for i: int in s.now.options.size():

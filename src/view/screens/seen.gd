@@ -127,10 +127,10 @@ func count_text() -> String:
 		if c.get("won",false):
 			won += 1
 	if won > 0:
-		text += "Won Night 8 with %d items." % won
+		text += " Won Night 8 with %s." % Plural.of(won,"item")
 	var ends: Variant = body.get("endings")
 	if ends is Dictionary:
-		text += "Endings: %d / %d." % [int(ends.get("seen",0)),int(ends.get("all",5))]
+		text += " Endings: %d / %d." % [int(ends.get("seen",0)),int(ends.get("all",5))]
 		if tab == 2:
 			# 重玩 3：「以前的架子」这一页，没见过的结局各露一句（居民说漏的，不写条件）
 			text = "Endings: %d / %d." % [int(ends.get("seen",0)),int(ends.get("all",5))]

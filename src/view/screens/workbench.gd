@@ -217,9 +217,9 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 	if changes.unchanged() and int(b.cell) > 0:
 		note += "  "+str(b.name)+" stays the same."
 	if not result.get("drops",[]).is_empty():
-		note += "Replace "+", ".join(result.drops)
+		note += " Replace "+", ".join(result.drops)+"."
 	if result.has("money") and int(result.money) != int(top.money):
-		note += "Coins left: %d" % result.money
+		note += " Coins left: %d" % result.money
 	words(Rect2(134,773,1650,92),note if why == "" else why,29,PLUM,false,1,2)
 	var label: String = "Fit"+(", "+Cut.coin_text(price) if price > 0 else "")
 	if why == "":

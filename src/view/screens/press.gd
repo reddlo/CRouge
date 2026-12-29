@@ -185,6 +185,8 @@ static func shop_title(show: String) -> String:
 	return str(_name_table().get("shop","{who}'s Shop")).replace("{who}",show)
 
 static func show_of(who: String) -> String:
+	if who == "任选":
+		return "anyone"
 	var row: Variant = _person(who)
 	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else RunWords.who_show(who)
 
@@ -197,8 +199,7 @@ static func _person(who: String) -> Variant:
 
 ## 有身份写「身份 名字」（修理匠 倒倒），没有只写名字（铃铛）。
 static func with_role(who: String) -> String:
-	var role := role_of(who)
-	return (role+" "+show_of(who)) if role != "" else show_of(who)
+	return "anyone" if who == "任选" else RunWords.who_show(who)
 
 ## 身份小一号写在名字前面，不加括号；返回占的宽度。
 func name_with_role(box: Rect2, who: String, point: int, color: Color, cut: bool = true) -> float:

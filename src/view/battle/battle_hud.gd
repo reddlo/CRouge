@@ -100,7 +100,7 @@ static func _detail(f: Frame) -> String:
 		var side := int(f.hover)
 		var need := f.game.goal_count(side)
 		var have := f.game.bucket_at(side,f.tick)
-		var text := "%s: %.1f / %d buckets, %.1fs each" % [Cut.who(side),have,need,f.game.period(side)*0.1]
+		var text := "%s: %.1f / %s, %.1fs each" % [Cut.who(side),have,Plural.of(need,"bucket"),f.game.period(side)*0.1]
 		return text+(". Full buckets kept: %d" % floori(have) if floori(have) > 0 else "")
 	if f.hover in ["压","水面"]:
 		var delta := f.game.pressure(0)-f.game.pressure(1)
@@ -293,8 +293,8 @@ static func _change(f: Frame, e: Dictionary, src: String, obj: String) -> String
 			if not x.has_all(["need0","need1"]):
 				return src+"  "+change_text(x,n)
 			if x.need0==x.need1:
-				return "%s: both need %d buckets." % [src,int(x.need0)]
-			return "%s: you need %d buckets, they need %d." % [src,int(x.need0),int(x.need1)]
+				return "%s: both need %s." % [src,Plural.of(int(x.need0),"bucket")]
+			return "%s: you need %s, they need %d." % [src,Plural.of(int(x.need0),"bucket"),int(x.need1)]
 		"撑着": return "%s: %s must be %d%% heavier to fill." % [src,Cut.who(1-f.game.actor_side(e.s)),n]
 		_: return obj+"  "+change_text(x,n)
 

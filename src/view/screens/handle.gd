@@ -70,7 +70,7 @@ func progress_text() -> String:
 			open += 1
 	var tip: String = "Skills unlocked: %d / %d." % [open,body.options.size()]
 	if open < body.options.size():
-		tip += "See the left side for how to unlock each skill."
+		tip += " See how to unlock each skill on the left."
 	return tip
 
 ## 难度在说明下面：‹ 难度 N › 一行，下面写这一级多了什么。

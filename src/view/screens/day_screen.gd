@@ -210,10 +210,10 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
 	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
 			and int(card.get("tier",0)) == int(other.get("tier",0)):
-		put_back("Merge "+str(opens.merge))
+		put_back("Merge: "+str(opens.merge))
 		return
 	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
-		put_back("Inside "+str(opens.nest))
+		put_back("Inside: "+str(opens.nest))
 		return
 	var plan: Dictionary = drop_plan(card,other)
 	var merge: bool = plan.kind == "merge"
@@ -346,7 +346,7 @@ func preview(foe: Dictionary) -> void:
 	name_with_role(Rect2(272,96,990,70),name_text if name_text != "" else "Tonight's rival is still hidden.",42,INK)
 	var trick: String = str(foe.get("trick",""))
 	var hint: String = str(foe.get("hint",""))
-	if hint.length() == 1:
+	if RunWords.FAM_NAMES.has(hint):
 		hint = "Likes %s items." % Copy.family_name(hint)
 	var desc: String = ("Trick: "+trick) if trick != "" else (str(foe.get("line","")) if str(foe.get("line","")) != "" else hint)
 	words(Rect2(276,166,986,124),desc,32 if trick != "" else 28,INK if trick != "" else PLUM,trick != "",0,3)

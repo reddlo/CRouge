@@ -282,7 +282,8 @@ static func count_word(n: int) -> String:
 
 func goal(side: int) -> String:
 	var cause := str(state.depth[side]) if state.depth[side] else _cause[side]
-	return cause+"  Goal: "+str(goal_count(side))+" buckets" if cause else "Fill %d buckets first to win." % goal_count(side)
+	var amount := Plural.of(goal_count(side),"bucket")
+	return cause+"  Goal: "+amount if cause else "Fill %s first to win." % amount
 
 func _first_line() -> int:
 	for e: Dictionary in score.events:

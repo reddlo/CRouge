@@ -426,6 +426,15 @@ func t12() -> void:
 		drawn += str(e.text)
 	check(page.overlay == "quests" and drawn.contains("23 coins"),"托付牌没写实给的 23 coins")
 	page.free()
+	v.quests[0].want = "任选"
+	page = await open(v)
+	page.trigger("quests")
+	await redraw(page)
+	drawn = ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	check(drawn.contains("to anyone") and not drawn.contains("任选"),"任选收件人漏出内部编号")
+	page.free()
 
 ## 22：第一屏「我」在右，和战斗里一样；沉下去的是右边我的斗。
 func t22() -> void:

@@ -44,15 +44,19 @@ func f5() -> void:
 	var s: Dictionary = RunFlow.new_run(1,"plain",0,{})
 	s["day"] = 1
 	var heard: Array[String] = []
+	var stalls: Dictionary = RunData.cached_json("res://data/story/stalls.json",{})
+	var offers: Array = stalls.people["隔代"].open.filter(func(o: Dictionary) -> bool: return bool(o.get("trait",false)))
+	var lines: Array = offers.map(func(o: Dictionary) -> String: return str(o.text))
+	check(not lines.is_empty(),"找不到店铺特色的招呼话")
 	for i: int in 16:
 		heard.append(RunWords.stall_open(s,"隔代"))
-	check(not heard.any(func(t: String) -> bool: return t.contains("跟你已有的一样")),"隔代第 1 天说了特色：%s" % [heard])
+	check(not heard.any(func(t: String) -> bool: return t in lines),"隔代第 1 天说了特色：%s" % [heard])
 	s["day"] = 3
 	s["read_lines"] = []
 	heard.clear()
 	for i: int in 16:
 		heard.append(RunWords.stall_open(s,"隔代"))
-	check(heard.any(func(t: String) -> bool: return t.contains("跟你已有的一样")),"隔代特色生效那天不说特色了")
+	check(heard.any(func(t: String) -> bool: return t in lines),"隔代特色生效那天不说特色了")
 
 func f6() -> void:
 	var page: Screen = await open("shop")

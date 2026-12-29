@@ -64,7 +64,7 @@ func setup(view: Dictionary) -> void:
 
 func why_at(card: Dictionary, at: int) -> String:
 	if at < 1 or at + int(card.cells) > count + 1:
-		return "Needs %d slots together." % card.cells
+		return "Needs %s together." % Plural.of(card.cells,"slot")
 	for i: int in range(at,at+int(card.cells)):
 		if slots.has(i) and slots[i].uid != card.uid:
 			return "Here: " + str(slots[i].name)
@@ -187,7 +187,7 @@ func paint(s: Screen, selling: bool) -> void:
 	s.draw_rect(Rect2(-s.margin.x,780,s.size.x+10,320+s.margin.y),s.PLUM)
 	s.draw_line(Vector2(-s.margin.x,780),Vector2(1920+s.margin.x,780),s.INK,6)
 	s.words(Rect2(14,786,160,44),"My shelf",28,s.PAPER,true,0)
-	s.words(Rect2(14,873,150,53),"%d slots" % count,28,s.PAPER,false,1)
+	s.words(Rect2(14,873,150,53),Plural.of(count,"slot"),28,s.PAPER,false,1)
 	kinds(s)
 	# 16：金币只在信息栏写一次，我的区不再重复。
 	var carry: Dictionary = s.held.get("card",{})
@@ -260,7 +260,7 @@ func segments(s: Screen, carry: Dictionary) -> void:
 		if j == 2 and count < first_out:
 			# 未开通的外侧上方没有物品，给说明留两行。
 			r = r.grow_individual(0,33,-12,0)
-			s.words(r,label+"\nat %d slots" % first_out,24,Color(s.PLUM,0.65),false,1,2)
+			s.words(r,label+"\nat "+Plural.of(first_out,"slot"),24,Color(s.PLUM,0.65),false,1,2)
 			continue
 		if plank_names.has(j+1):
 			label += " · Planks: %d" % plank_names[j+1].size()
@@ -381,7 +381,7 @@ func parcel(s: Screen, quest: Dictionary, area: Rect2, one_line: bool = false) -
 	var due: String = "No rush" if left < 0 else ("Today" if left == 0 else "%d left" % left)
 	# 跟委托页同一句（审查四 15）：「今晚前」「明晚前」；再远的牌子上放不下，照旧写「剩 N 晚」，委托页里写全
 	if str(quest.get("due_text","")) in ["Due today","Due tomorrow"]:
-		due = str(quest.due_text).trim_suffix("Due ")
+		due = str(quest.due_text).trim_prefix("Due ")
 	s.slab(area,s.INK,-2)
 	if one_line:
 		s.words(area.grow_individual(-3,0,-3,0),due,22,s.WATER,false,1)   # 格子太窄，只写期限；给谁在委托页、悬停卡里
