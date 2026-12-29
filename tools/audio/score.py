@@ -26,7 +26,7 @@ TRACKS = [
     Track("dusk", "还差一口", 32, 3.5, .034, "傍晚前整理", "bass air 596484 506662"),
     Track("battle-1", "压一晚·底", 48, 2.5, .066, "整晚，低音管和低音拨弦", "bass reed air"),
     Track("battle-2", "压一晚·手", 48, 2.5, .066, "压力差增加时渐入，手拍、木桶", "596484 213919"),
-    Track("battle-3", "压一晚·沿", 48, 2.5, .066, "逼近水线或沾水时，急拨和短簧", "pluck reed"),
+    Track("battle-3", "压一晚·沿", 48, 2.5, .066, "逼近水线或沾水时，急拨和短簧", "pluck reed air"),
     Track("seal", "本户没动", 40, 2.8, .012, "第八晚封口，最后一根钉崩后接压一晚", "bass reed air pluck 506662"),
     Track("ending", "空出来的脚步", 16, 3.5, .055, "结局画面，末句前停，一次", "bass reed air pluck 596484"),
 ]
@@ -42,9 +42,24 @@ RETURN = [(3, -7, 1.4, .54), (6, -2, 1.7, .71), (8.5, 1, 1.33, .65), (10.5, 0, 3
 LINES = [ASK, OBJECT, WEIGH, BRIDGE, PAUSE, RETURN]
 
 
+TITLE = (50, 43, 50)
+DAY = (50, 50, 53, 48, 43, 51, 48, 50)
+BATTLE = (50, 48, 50, 53, 51, 50)
+
+
+def pedal(track: Track) -> list:
+    roots = {"title": TITLE, "day": DAY, "battle-1": BATTLE, "battle-3": BATTLE}
+    if track.key == "battle-2":
+        return [None]*track.bars
+    if track.key in roots:
+        offset = -5 if track.key == "battle-3" else -12
+        return [roots[track.key][i//8]+offset for i in range(track.bars)]
+    return [38]*track.bars
+
+
 def title(b: Band, n: int) -> None:
     phrase, j = divmod(n, 8)
-    root = (50, 43, 50)[phrase]
+    root = TITLE[phrase]
     if j in (0, 2, 5):
         b.line(n, "bass", root - 12, [(0, 0, 6, .96), (10, 7, 2, .51)])
     if j in (0, 1, 3, 6):
@@ -64,7 +79,7 @@ def title(b: Band, n: int) -> None:
 
 def day(b: Band, n: int) -> None:
     song, j = divmod(n, 8)
-    root = (50, 50, 53, 48, 43, 51, 48, 50)[song]
+    root = DAY[song]
     if n == 0:
         b.line(n, "pluck", 57, [(0, 7, 2, .69), (2, 5, 1.6, .54), (6, 0, 3, .86), (11, 1, 2, .49)])
         b.beat(n, "rim", "...5.....3..4...", .73)
@@ -119,7 +134,7 @@ def dusk(b: Band, n: int) -> None:
 
 def battle(b: Band, n: int, layer: int) -> None:
     phrase, j = divmod(n, 8)
-    root = (50, 48, 50, 53, 51, 50)[phrase]
+    root = BATTLE[phrase]
     pivot = root + [0, -2, -5, 0, 3, 2, -5, -5][j]
     if layer == 1:
         b.add(n, 0, "bass", pivot - 12, .99, 4.4)
@@ -199,7 +214,7 @@ def ending(b: Band, n: int) -> None:
 
 
 def compose(track: Track) -> np.ndarray:
-    band = Band(track.key, track.bars, track.bar_sec, track.swing)
+    band = Band(track.key, track.bars, track.bar_sec, track.swing, loop=track.key != "ending")
     pieces = {"title": title, "day": day, "dusk": dusk, "seal": seal, "ending": ending}
     for n in range(track.bars):
         if track.key.startswith("battle-"):

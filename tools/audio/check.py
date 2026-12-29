@@ -22,8 +22,8 @@ from scipy.signal import resample_poly
 from catalog import DOC, LICENSE, license_page, score_table, table
 from cues import BATTLE, UI, RESIDENTS
 from foley import RATE
-from music import MUSIC, TRACKS, metadata, meter
-from render import ALL, ROOT, SFX
+from music import MUSIC, TRACKS, blend_stems, metadata, meter
+from render import ALL, ROOT, SFX, AUDIO
 
 GODOT = "F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe"
 
@@ -106,6 +106,24 @@ def effects() -> list[str]:
     return errors
 
 
+def continuity(y: np.ndarray, loop: bool, threshold: float = -45.) -> tuple[int, float, float]:
+    """20 ms stereo RMS. Count each gap once, including one across the join."""
+    frames = y.reshape(-1, RATE//50, 2)
+    power = np.mean(frames**2, axis=(1, 2))
+    quiet = power < 10**(threshold/10)
+    if loop and quiet[0] and quiet[-1] and not quiet.all():
+        quiet = np.roll(quiet, -np.argmax(~quiet))
+    spans = np.diff(np.flatnonzero(np.diff(np.r_[False, quiet, False])).reshape(-1,2),axis=1).ravel()
+    return int((spans>=3).sum()), .02*int(spans.max(initial=0)), db(float(power.min())**.5)
+
+
+def inspect_gaps(y: np.ndarray, name: str, errors: list[str]) -> None:
+    count, longest, lowest = continuity(y, name!="ending")
+    print(f"{name} 最低 {lowest:.1f} dBFS，低于 −45 dBFS 连续 60 ms 共 {count} 段")
+    if count:
+        errors.append(f"{name} 断口 {count} 段，最长 {longest:.2f} 秒")
+
+
 def music() -> list[str]:
     expected, errors, stems = set(), [], []
     path = MUSIC / "loops.json"
@@ -113,11 +131,19 @@ def music() -> list[str]:
         require(json.loads(path.read_text(encoding="utf8")) == metadata(), "循环点与谱面不符")
     except (OSError, ValueError) as exc:
         errors.append(f"{path} {exc}")
+    try:
+        shore = read(AUDIO/"ambient"/"shore.ogg", 36., 2, True)
+        inspect_gaps(shore,"shore",errors)
+        require(abs(db(np.sqrt(np.mean(shore**2))) + 24.) <= .5, "环境底与清单电平不符")
+        require(peak_db(shore) <= -1., "环境底峰值越界")
+    except (OSError, ValueError, RuntimeError) as exc:
+        errors.append(f"shore {exc}")
     for track in TRACKS:
         path = MUSIC / (track.key + ".ogg")
         expected.add(path)
         try:
             y = read(path, track.seconds, 2, track.key != "ending")
+            inspect_gaps(y,track.key,errors)
             level, peak = meter(path)
             print(f"{track.key:<11} {track.seconds:5.1f}s  {level:.1f} LUFS  {peak:.1f} dBTP")
             require(-20.0 <= level <= -18.0, f"响度越界 {level:.1f} LUFS")
@@ -129,10 +155,8 @@ def music() -> list[str]:
     errors.extend(f"未登记 {p}" for p in MUSIC.glob("*.ogg") if p not in expected)
     if len(stems) == 3:
         for w in [[1, .28, 0], [1, .56, 0], [1, .56, .25], [1, .56, .50]]:
-            weights = np.asarray(w, dtype="float32") / np.float32(np.linalg.norm(w))
-            trim_db = 1.1 * w[1] / .56 + .2 * w[2] / .50
-            weights *= 10 ** (trim_db / 20)
-            mixed = sum(g * stem for g, stem in zip(weights, stems))
+            mixed = blend_stems(stems, w)
+            inspect_gaps(mixed, f"战斗合层 {w}", errors)
             level, peak = meter(mixed)
             print(f"战斗合层 {w}  {level:.1f} LUFS  {peak:.1f} dBTP")
             if not (-20 <= level <= -18 and peak <= -1.):

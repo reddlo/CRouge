@@ -58,9 +58,10 @@
 | music/dusk.ogg | 原创曲《还差一口》 + bass air 596484 506662 | 项目授权，录音 CC0 1.0 |
 | music/battle-1.ogg | 原创曲《压一晚·底》 + bass reed air | 项目授权，录音 CC0 1.0 |
 | music/battle-2.ogg | 原创曲《压一晚·手》 + 596484 213919 | 项目授权，录音 CC0 1.0 |
-| music/battle-3.ogg | 原创曲《压一晚·沿》 + pluck reed | 项目授权，录音 CC0 1.0 |
+| music/battle-3.ogg | 原创曲《压一晚·沿》 + pluck reed air | 项目授权，录音 CC0 1.0 |
 | music/seal.ogg | 原创曲《本户没动》 + bass reed air pluck 506662 | 项目授权，录音 CC0 1.0 |
 | music/ending.ogg | 原创曲《空出来的脚步》 + bass reed air pluck 596484 | 项目授权，录音 CC0 1.0 |
+| ambient/shore.ogg | 项目原创，水面、风与木榫程序合成 | 项目授权 |
 | sfx/rain.ogg | 项目原创 | 项目授权 |
 | sfx/timber.ogg | 项目原创 + 506662、456814、577648 | 项目授权，录音 CC0 1.0 |
 | sfx/stress.ogg | 项目原创 + 506662、456814、577648 | 项目授权，录音 CC0 1.0 |
