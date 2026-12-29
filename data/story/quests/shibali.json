@@ -36,7 +36,7 @@
   "expire": [
     {
       "who": "一堆",
-      "text": "The 18 are back. They're not back! They just couldn't go. It's {vote:22}. They couldn't go."
+      "text": "The 18 are back. No, they're not back, they just never left! It's {vote:22} that they never left."
     }
   ],
   "on_deliver": [

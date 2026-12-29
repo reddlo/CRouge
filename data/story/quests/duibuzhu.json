@@ -10,13 +10,13 @@
   "accept": [
     {
       "who": "挨个儿",
-      "text": "I worked on this \"sorry\" for many nights. Yesterday's try is under the one before. Take it to Balloon."
+      "text": "I worked on this \"sorry\" for many nights, and this is the best one. Take it to Balloon."
     }
   ],
   "carry": [
     {
       "who": "挨个儿",
-      "text": "Is it still with you? Today's part is done, and yesterday's... You go on ahead."
+      "text": "Is it still with you? Good. I go in order, and I'm busy with yesterday. You go on ahead."
     }
   ],
   "deliver": [
@@ -36,7 +36,7 @@
   "expire": [
     {
       "who": "挨个儿",
-      "text": "It didn't get there. Then it goes under today's, and we'll see tomorrow."
+      "text": "It didn't get there. Then it goes back in line, and we'll see tomorrow."
     }
   ],
   "on_deliver": [

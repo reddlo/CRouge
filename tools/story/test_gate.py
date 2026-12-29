@@ -30,6 +30,8 @@ CASES = [
     ("That was 2006 fights and 31 hits.", "垫子", False),
     ("You have a mousetrap on your shelf.", "晒两天", True),
     ("You have a Mouse Trap on your shelf.", "晒两天", False),
+    ("Its Cash Box drops all its saved weight.", None, False),   # 物品名里的 Cash 不算忌讳词
+    ("I have no cash.", "浅浅", True),
     ("Meet me on main street.", None, True),
     ("This sentence just keeps going and going and going and it never stops to take a breath and nobody can follow it at all.", None, True),
 ]

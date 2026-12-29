@@ -104,7 +104,7 @@ def hits(text, words=True):
     if not words:
         return out
     bare = gate.PLACEHOLDER.sub("X", text)
-    for m in gate.BANNED_RE.finditer(bare):
+    for m in gate.BANNED_RE.finditer(gate.strip_names(bare)):
         out.append((m.group(1), "别的说法（22-english 第 1 节）"))
     for pat, name in gate.BAD_PUNCT:
         m = pat.search(text)
@@ -115,7 +115,7 @@ def hits(text, words=True):
 
 def walk_json(node, path, key, out, keys=None):
     if isinstance(node, str):
-        if (key in keys) if keys is not None else (key not in SKIP_KEYS):
+        if (key in keys) if keys is not None else (key not in SKIP_KEYS and not key.startswith("_")):
             for word, say in hits(node):
                 out.append((path, word, say, node))
     elif isinstance(node, dict):
