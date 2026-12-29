@@ -1,6 +1,6 @@
 {
   "id": "ending_moved",
-  "title": "赢了：板动了一下",
+  "title": "Win: It Moved",
   "kind": "ending",
   "group": "ending",
   "tags": [],
@@ -25,18 +25,18 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "你赢了。你从架上挑一件吞下去，卡在身子当中，头一回有了重量。你站上那块板，板往你这头沉了一下。垫子：「动了。」",
-    "水往你这头走了一步。你往回走，那件没卡严，走一步磕一下，一条街都听得见。",
-    "这回没人说「没事，是提手」。走到板缝边，板撑不住你，你掉了下去。底下早坐着几位，往边上挪了挪。"
+    "You won. You swallow 1 item from your shelf. It sticks in your middle. Now you have weight. You step on the plank. It dips your way. Mat: \"It moved.\"",
+    "The water takes a step toward you. You walk home. The item is loose in you. It knocks at each step. The whole street hears it.",
+    "Nobody says \"It's just a handle\" now. At the gap, the planks can't hold you. You fall in. A few neighbors sit down there. They move over."
   ],
   "last": {
     "who": "你",
-    "text": "原来走路是有声音的。"
+    "text": "So that's what my steps sound like."
   },
   "keeps": {
     "meta": [
-      "你住在板缝，带着这套架子、这件东西、这一局输过哪几晚",
-      "倒倒的绳短一截，多一个结"
+      "You live Under the Planks. You keep this shelf, this item, and this run's lost nights",
+      "Flip's rope gets shorter, with 1 more knot"
     ]
   },
   "note": ""

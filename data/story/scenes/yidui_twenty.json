@@ -1,6 +1,6 @@
 {
   "id": "yidui_twenty",
-  "title": "二十比二十",
+  "title": "20 to 20",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -23,25 +23,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子表决又打平了，想请你挑一颗，去浅浅家住几晚。",
+  "stage": "The Beans tied again. They want you to pick 1 bean to stay at Drip's a few nights.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "豆子是四十颗凡事都要表决的豆子。这会儿它们排成两排，谁也不挨着谁。"
+      "text": "The Beans are 40 beans who vote on everything. Right now they stand in 2 rows. No bean touches another."
     },
     {
       "who": "一堆",
-      "text": "表决谁去浅浅家住几晚。——{vote:20}，又打平了。——出去一颗，就不会打平了。"
+      "text": "Who goes to stay at Drip's? We voted. {vote:20}. A tie again! If 1 bean leaves, no more ties."
     },
     {
       "who": "一堆",
-      "text": "那谁出去？——{vote:20}。——让提手挑！挑中的不许恨我们。——它已经在恨了。"
+      "text": "So who leaves? {vote:20}. Let the handle pick! The one it picks can't hate us. It hates us already."
     }
   ],
   "choices": [
     {
-      "text": "挑最外面那颗",
+      "text": "Pick the bean on the edge",
       "need": [
         {
           "belly_empty": 1
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "走了一颗。——以后不会打平了。——那以后吵什么？"
+        "text": "1 bean is gone. No more ties! Then what do we fight about?"
       },
       "later": [
         {
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "挑中间那颗",
+      "text": "Pick the bean in the middle",
       "need": [],
       "now": [
         {
@@ -96,7 +96,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "中间那颗是承重的。豆子塌了一地，今天只能散着卖。"
+        "aside": "The middle bean was holding the pile up. The Beans fall all over. Today they sell from the floor."
       },
       "later": [
         {
@@ -109,13 +109,13 @@
           ],
           "say": {
             "who": "一堆",
-            "text": "中间换了一颗。——它是新来的。——它说它承重。——谁都说自己承重。"
+            "text": "We got a new middle bean. It's new here. It says it holds us up. Every bean says that."
           }
         }
       ]
     },
     {
-      "text": "往两排中间一站",
+      "text": "Stand between the 2 rows",
       "need": [],
       "now": [
         {
@@ -128,7 +128,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "提手算一票吗？——它没重量。——那算弃权。——还是打平。"
+        "text": "Does the handle get a vote? It weighs nothing. So its vote is nothing. Still a tie."
       },
       "later": [
         {
@@ -141,14 +141,14 @@
           ],
           "say": {
             "who": "一堆",
-            "text": "又打平了。——去喊提手来站着。——它来了。——给它一个金币，站一回一个。"
+            "text": "A tie again! Go get the handle to stand here. It's here! Give it 1 coin. 1 coin each time."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "豆子又排成了两排，看见你，中间自动让出一道。",
+    "stage": "The Beans are in 2 rows again, with a path for you down the middle.",
     "lines": [],
     "keep_choices": true
   },

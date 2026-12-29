@@ -1,6 +1,6 @@
 {
   "id": "fengkou_bundle",
-  "title": "一包东西",
+  "title": "A Bag of Things",
   "kind": "mainline",
   "group": "main",
   "tags": [
@@ -26,25 +26,25 @@
     "history": null
   },
   "weight": 10,
-  "stage": "最低处那只封死的封口坛，从门缝推出一包东西，托你送去水口。",
+  "stage": "Jar, the sealed jar at the Bottom, pushes out a bag. It wants it taken to the Waterside.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "布裹着，两头都戳破了。浅盘浅浅正好路过，这是它第二趟路过了。"
+      "text": "A cloth bag. Something sharp pokes out at both ends. Drip walks by. That's twice now."
     },
     {
       "who": "封口",
-      "text": "一包东西。送水口大口袋家。三天。问了，就不必送了。"
+      "text": "One bag. Take it to Sack at the Waterside. 3 days. No questions."
     },
     {
       "who": "浅浅",
-      "text": "我没看见，我也不认识。四根我都不认识。"
+      "text": "I saw nothing! I don't know them. All 4 of them. Never met them!"
     }
   ],
   "choices": [
     {
-      "text": "收下，送去水口",
+      "text": "Take it to the Waterside",
       "need": [
         {
           "belly_empty": 1
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "收讫。三天。"
+        "text": "Noted. 3 days."
       },
       "later": [
         {
@@ -99,21 +99,21 @@
           ],
           "say": {
             "who": "撑着",
-            "text": "封口坛家那包东西，我等了三天没等来。挡板还松着，愁死了。"
+            "text": "Jar's bag never came. I waited 3 days. My wall is still loose. It's awful."
           }
         },
         {
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "托过你一包东西。送没送到，本户不提。今天有事，面谈。"
+            "text": "You took a bag for me. I won't ask about it. Today we need to talk."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "拆开，拿给垫子看",
+      "text": "Open it and show Mat",
       "need": [],
       "now": [
         {
@@ -128,7 +128,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "四根长钉，一排。我背上也有四个孔，一排。那是磨的。"
+        "text": "4 long nails, in a row. My back has 4 holes, in a row. Those are just worn spots."
       },
       "later": [
         {
@@ -152,7 +152,7 @@
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "有包东西被拆过。拆的事，本户不提。今天有事，面谈。"
+            "text": "A bag was opened. I won't talk about that. Today we need to talk."
           },
           "until": "once"
         },
@@ -160,14 +160,14 @@
           "after": "night8",
           "say": {
             "who": "垫子",
-            "text": "你给我看过那四根。今晚板上崩的要是那个间隔，我认得。"
+            "text": "You showed me those 4 nails. If 4 pop out tonight, that far apart, I'll know them."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "绕开走，不管它",
+      "text": "Walk around it",
       "need": [],
       "now": [
         {
@@ -185,7 +185,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "没人叫住你。那包东西在门缝底下等了一会儿，自己缩回去了。"
+        "aside": "Nobody stops you. The bag waits under the door a while. Then it slides back in."
       },
       "later": [
         {
@@ -193,7 +193,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "那包东西？别人送走了。我就是别人。"
+            "text": "That bag? Somebody else took it. I'm somebody else."
           }
         },
         {
@@ -201,14 +201,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "那包东西你没拿？我也没拿。我是说，我没见过。"
+            "text": "You didn't take the bag? Me neither! I mean, I never saw it."
           }
         },
         {
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "你绕着本户走了好几天。今天请勿绕，有事面谈。"
+            "text": "You walked around me for days. Not today. We need to talk."
           },
           "until": "once"
         }
@@ -226,7 +226,7 @@
   ],
   "repeat": {
     "from_4th": {
-      "stage": "一包东西搁在你门口。没人。",
+      "stage": "A bag sits at your door. Nobody's around.",
       "lines": []
     }
   },
@@ -236,15 +236,15 @@
       "last": [
         0
       ],
-      "stage": "封口坛又从门缝里推出一包东西，比上回那包短一截，想托你送到水口。",
+      "stage": "Jar pushes out another bag. It's shorter than the last one. It wants it taken to the Waterside.",
       "lines": [
         {
           "who": "封口",
-          "text": "一包东西。送水口大口袋家。三天内。"
+          "text": "One bag. To Sack at the Waterside. Within 3 days."
         },
         {
           "who": "浅浅",
-          "text": "上回那包是你送的吧？我没问，也没见过。"
+          "text": "You took the last one, right? I didn't ask. I didn't see it either."
         }
       ]
     },
@@ -253,15 +253,15 @@
         1,
         2
       ],
-      "stage": "封口坛又从门缝里推出一包东西，捆了三道，想托你送到水口。",
+      "stage": "Jar pushes out another bag, tied 3 times. It wants it taken to the Waterside.",
       "lines": [
         {
           "who": "封口",
-          "text": "一包东西。送水口。三天。请勿拆。"
+          "text": "One bag. To the Waterside. 3 days. Do not open."
         },
         {
           "who": "浅浅",
-          "text": "这回接不接？我是说，我没看见。"
+          "text": "Taking it this time? I mean, I saw nothing."
         }
       ]
     }

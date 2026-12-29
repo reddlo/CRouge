@@ -1,6 +1,6 @@
 {
   "id": "gedai_all_good",
-  "title": "又是这句",
+  "title": "Same Words Again",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -26,20 +26,20 @@
     ]
   },
   "weight": 3,
-  "stage": "传话管替街坊带话，路过晒场。木盒拦住它，问搬去低处的三个孩子有没有信儿。",
+  "stage": "Pipe carries messages and is passing the Yard. The Boxes stop it. They ask about their 3 kids who moved to the Bottom.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "有信儿没有？老二、老三、老四的。它们在最低处那家，忙。"
+      "text": "Any news? From our Two, Three and Four? They live at the lowest house. They're busy."
     },
     {
       "who": "过堂",
-      "text": "「都好。」"
+      "text": "\"All good.\""
     },
     {
       "who": "小的",
-      "text": "又是这句。",
+      "text": "Same again.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -48,12 +48,12 @@
     },
     {
       "who": "隔代",
-      "text": "一个字没变过。可见是真好。"
+      "text": "Not 1 word changed. So it must be true."
     }
   ],
   "choices": [
     {
-      "text": "跟在传话管后头走",
+      "text": "Follow Pipe",
       "need": [],
       "now": [
         {
@@ -65,12 +65,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "我没看法。……路上听来一句：明晚是{next_foe}。这句是真听来的。"
+        "text": "No opinion. ...I heard this on the way: tomorrow night it's {next_foe}. I really heard that one."
       },
       "later": []
     },
     {
-      "text": "敲一下传话管的拐弯处",
+      "text": "Tap Pipe on its bend",
       "need": [],
       "now": [
         {
@@ -84,12 +84,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "拐弯那儿响了半声，像卡着什么。传话管走快了。"
+        "aside": "The bend makes half a sound, like something is stuck in there. Pipe walks faster."
       },
       "later": []
     },
     {
-      "text": "给木盒一个金币再问",
+      "text": "Pay the Boxes 1 coin, ask again",
       "need": [
         {
           "money": 1
@@ -105,14 +105,14 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "「都好。」一个金币也是这两个字。",
-        "aside": "木盒把金币收进了最里头那只。"
+        "text": "\"All good.\" For 1 coin it's the same 2 words.",
+        "aside": "The Boxes put the coin in their smallest box."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "传话管又从晒场经过，木盒又挡了上去。",
+    "stage": "Pipe passes the Yard again, and the Boxes block its way again.",
     "lines": [],
     "keep_choices": true
   },

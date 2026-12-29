@@ -1,6 +1,6 @@
 {
   "id": "day1_filler",
-  "title": "凑数",
+  "title": "Filling In",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -25,25 +25,25 @@
     }
   },
   "weight": 10,
-  "stage": "中街有半块板缺一家凑数，你被拉来站上去，板子一点没动。",
+  "stage": "Half a plank on Main Street needs one more. They pull you up on it. The plank doesn't move at all.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "你是一只提手，篮子上那道弯把，中间空着，没有重量。这里谁重谁就低，低的那头才有水。"
+      "text": "You're a handle off a basket. Nothing inside, so no weight. Here the heavier side sinks. Water runs to the low side."
     },
     {
       "who": "垫子",
-      "text": "我在板底下数场次。今天第{dianzi_n}场，一场没歇过。没人问，我先说。"
+      "text": "I count fights under the plank. Today is fight {dianzi_n}. Nights off: zero. Nobody asked."
     },
     {
       "who": "浅浅",
-      "text": "来得正好，这件给你，快拿着！再晚就不是我给的，是它自己走的了。"
+      "text": "Good timing! Here, take this. Quick! Any later and it leaks away by itself."
     }
   ],
   "choices": [
     {
-      "text": "在板当中站一会儿",
+      "text": "Stand on the plank a while",
       "need": [],
       "now": [
         {
@@ -58,23 +58,23 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "板子还是没动。两头的住户都看着别处，有一位说：「没事，是提手。」"
+        "aside": "The plank doesn't move. The neighbors look away. One says, \"It's okay. It's just a handle.\""
       },
       "later": []
     },
     {
-      "text": "去看远处那块平板",
+      "text": "Look at the flat plank",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "那块板平得不像话。板底下顶着一截木桩，没有垫子。"
+        "aside": "That plank is way too flat. A wood post holds it up from below. No mat."
       },
       "later": []
     },
     {
-      "text": "接住浅浅递来的物品",
+      "text": "Take Drip's item",
       "need": [],
       "now": [
         {
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "只借你今晚啊。明早它就没了，可不是我要回去的。"
+        "text": "It's just for tonight! It'll be gone by morning. I'm not taking it back. It just goes."
       },
       "later": [
         {
@@ -96,7 +96,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "昨天那件没了吧？你看，我说过，不是我要回去的。"
+            "text": "Yesterday's item is gone, right? See? I told you. I didn't take it back."
           }
         }
       ]
