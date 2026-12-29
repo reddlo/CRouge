@@ -256,7 +256,7 @@ func ending_hints() -> void:
 	var all: Array = RunEnd.hints([])
 	ok(all.size() == RunEnd.SCENE_OF.size(), "五个结局各一句线索（现在 %d 句）" % all.size())
 	for h in all:
-		ok(str(h["who"]) != "" and str(h["text"]).length() >= 8 and str(h["text"]).length() <= 34, "线索有人说、不长不短：%s：%s" % [h["who"], h["text"]])
+		ok(str(h["who"]) != "" and str(h["text"]).length() >= 8 and str(h["text"]).replace(" ", "").length() <= 74, "线索有人说、不长不短：%s：%s" % [h["who"], h["text"]])
 		for bad in ["委托", "第八晚", "三件", "赢", "输", "{", "$"]:
 			ok(not str(h["text"]).contains(bad), "线索不写条件（「%s」里有「%s」）" % [h["text"], bad])
 	var left: Array = RunEnd.hints(["先住下", "动了一下"])

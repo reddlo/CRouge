@@ -21,8 +21,12 @@ const CAN := {
 }
 
 
+## 末尾的 LANG_MARK：这一版起存档里的字是英文。没有它的是中文版存的，读档时要过一遍 RunOldText。
+const LANG_MARK := "+en"
+
+
 static func content_version() -> String:
-	return "0.2.0+%d" % RunData.items().size()
+	return "0.2.0+%d%s" % [RunData.items().size(), LANG_MARK]
 
 
 ## handle 传空串时先停在「选提法」。meta 是跨局存档（第几局、往局阵容、解锁）。

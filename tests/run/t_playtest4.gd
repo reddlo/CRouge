@@ -87,7 +87,7 @@ func p_wild_weight_tier() -> void:
 	var same: Array = s["shelf"].map(func(h): return {"id": h["id"], "tier": int(h["tier"])})
 	var mine := RunFoes.wild_weight(s, w, {"items": same})
 	ok(mine == "Easy", "跟我方一样重的写简单：%s" % mine)
-	var big := {"items": [{"id": "gunqiu", "tier": 3}, {"id": "gunqiu", "tier": 3}]}
+	var big := {"items": [{"id": "gundan", "tier": 3}, {"id": "gundan", "tier": 3}]}
 	ok(RunFoes.wild_weight(s, w, big) == "Hard", "一排 4 级对我方 1 级写困难：%s" % RunFoes.wild_weight(s, w, big))
 	for h in s["shelf"]:
 		h["tier"] = 2

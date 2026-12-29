@@ -1,8 +1,8 @@
 class_name RunOldText
 ## 中文版存下来的一局里还躺着整句中文（路口卡、店里那句、往局的自己说的话……）。
 ## 读档时过一遍：凡是带中文的句子，按编号重新拼；拼不出就去掉那一句（22 号第 6 节：存档里只认编号）。
-## 编号字段（who、place、kind、flags、fams……）照旧是中文，一个不动。不动随机数。
-## 全英文的存档进来什么都不改。
+## 编号字段（who、place、kind、flags、fams……）照旧是中文，一个不动，判断「带不带中文」也不看它们。不动随机数。
+## 只改中文版存的档（content 末尾没有 RunFlow.LANG_MARK）；新版存的一个字不动。
 
 static var _cjk: RegEx = RegEx.create_from_string("[\\x{3000}-\\x{303f}\\x{3400}-\\x{9fff}\\x{ff00}-\\x{ffef}]")
 
@@ -11,9 +11,33 @@ static func has_cjk(v: Variant) -> bool:
 	return v is String and _cjk.search(v) != null
 
 
-## 这一坨里有没有带中文的字符串（只看给定的几个键）。
+## 这些键里的中文是编号，不是给玩家看的字。
+const ID_KEYS := ["who", "fam", "fams", "fam5", "place", "kind", "what", "id", "tags", "shape", "from", "to", "cast",
+	"keeper", "key", "terms", "want", "seg", "reason", "type", "hint", "foe", "side"]
+
+
+## 显示字段里有没有中文：编号键下的字符串（和字符串数组）不算，字典照样往里看。
+static func shows_cjk(v: Variant) -> bool:
+	if v is Dictionary:
+		for k in v:
+			var x: Variant = v[k]
+			if ID_KEYS.has(str(k)) and (x is String or (x is Array and (x as Array).all(func(i): return i is String))):
+				continue
+			if shows_cjk(x):
+				return true
+		return false
+	if v is Array:
+		return (v as Array).any(func(x): return shows_cjk(x))
+	return has_cjk(v)
+
+
+## 这一坨里有没有带中文的显示字段（只看给定的几个键）。
 static func _dirty(d: Dictionary, keys: Array) -> bool:
-	return keys.any(func(k): return d.has(k) and has_cjk(JSON.stringify(d[k])))
+	return keys.any(func(k): return d.has(k) and shows_cjk(d[k]))
+
+
+static func is_old(d: Dictionary) -> bool:
+	return not str(d.get("content", "")).ends_with(RunFlow.LANG_MARK)
 
 
 ## 旧的往局对手名「第 2 局的你」换成现在的叫法；不是这种名字返回空串。
@@ -22,8 +46,11 @@ static func past_name(who: String) -> String:
 	return RunFoes.PAST_NAME % int(m.get_string(1)) if m != null else ""
 
 
-## 一局。就地改。
+## 一局。就地改。改过一回就记上标记，下回不再动。
 static func run(s: Dictionary) -> void:
+	if not is_old(s):
+		return
+	s["content"] = str(s.get("content", "")) + RunFlow.LANG_MARK
 	_names(s)
 	_past_list(s.get("past", []))
 	for h in s.get("history", []):
@@ -40,7 +67,7 @@ static func run(s: Dictionary) -> void:
 		s["notes"] = (s["notes"] as Array).filter(func(x): return not has_cjk(x))
 	_report(s)
 	_report(s.get("meta_delta", {}))
-	if s.get("morning") is Dictionary and has_cjk(JSON.stringify(s["morning"])):
+	if s.get("morning") is Dictionary and shows_cjk(s["morning"]):
 		s["morning"] = _morning(s)
 	_later(s.get("later", []))
 	if s.get("meta_delta") is Dictionary:
@@ -53,13 +80,16 @@ static func run(s: Dictionary) -> void:
 
 ## 跨局记录里的往局阵容、带到下一局的话。
 static func meta(m: Dictionary) -> void:
+	if not is_old(m):
+		return
+	m["content"] = str(m.get("content", "")) + RunFlow.LANG_MARK
 	_past_list(m.get("past", []))
 	_report(m)
 	_later(m.get("later_next", []))
 
 
 static func _report(d: Variant) -> void:
-	if d is Dictionary and d.get("report") is Dictionary and has_cjk(JSON.stringify(d["report"])):
+	if d is Dictionary and d.get("report") is Dictionary and shows_cjk(d["report"]):
 		d["report"] = {}
 
 
@@ -181,7 +211,7 @@ static func _morning(s: Dictionary) -> Variant:
 	var probe := s.duplicate(true)
 	probe["fam5_told"] = false if (s["morning"].get("items", []) as Array).any(func(i): return str(i.get("what", "")) == "fam5") else s.get("fam5_told", false)
 	var m: Variant = RunMorning.build(probe)
-	return m if m != null and not has_cjk(JSON.stringify(m)) else null
+	return m if m != null and not shows_cjk(m) else null
 
 
 ## 当前这一页。
@@ -224,9 +254,9 @@ static func _now(s: Dictionary, now: Dictionary, phase: String) -> void:
 				now["events"] = (now.get("events", []) as Array).filter(func(x): return not has_cjk(x))
 				now["tomorrow"] = RunNight._tomorrow(s)
 		"battle", "result":
-			if has_cjk(JSON.stringify(now.get("me_cards", []))) and s.get("shelf") is Array:
+			if shows_cjk(now.get("me_cards", [])) and s.get("shelf") is Array:
 				now["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h, {"side": RunCards.side_of(s)}))
-			if has_cjk(JSON.stringify(now.get("foe_cards", []))):
+			if shows_cjk(now.get("foe_cards", [])):
 				var f: Dictionary = s.get("tonight", {}) if str(now.get("kind", "")) == "night" else now.get("foe", {})
 				now["foe_cards"] = RunView._foe_cards(f.get("items", []))
 		"end":
