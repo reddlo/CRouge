@@ -13,9 +13,23 @@ sys.path[:0] = [str(HERE.parent / "capture"), str(HERE.parent / "audio"), str(OU
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 from capture import engine
 from isolated_desktop import run_isolated, sandbox_env
-import win32process
 import win32api
-win32process.SetPriorityClass(win32api.GetCurrentProcess(), 0x4000)
+import win32job
+
+
+# Godot can raise its own priority during startup even when the process was
+# created BELOW_NORMAL. Constrain just this python process and its children.
+def batch_job():
+    job = win32job.CreateJobObject(None, "")
+    kind = win32job.JobObjectBasicLimitInformation
+    limits = win32job.QueryInformationJobObject(job, kind)
+    limits.update(LimitFlags=win32job.JOB_OBJECT_LIMIT_PRIORITY_CLASS, PriorityClass=0x4000)
+    win32job.SetInformationJobObject(job, kind, limits)
+    win32job.AssignProcessToJobObject(job, win32api.GetCurrentProcess())
+    return job
+
+
+_batch = batch_job()
 
 
 PROJECT = OUT / "studio"
@@ -56,6 +70,8 @@ def run(name, script, *extra, movie=None, fps=30, width=960, folder=OUT):
         info = run_isolated(project, args, env, timeout=1500)
     (folder / (name+".json")).write_text(json.dumps(info, indent=2), encoding="utf8")
     report = log.read_text(encoding="utf8")
+    if movie and ("PV Dummy 48000" not in report or f"{width}×{width*9//16} @ {fps} FPS" not in report):
+        raise RuntimeError(report[:1400])
     if "ERROR:" in report or "PV_OK" not in report or "4.8.stable" not in report:
         raise RuntimeError(report[:1400])
     print(name, info["seconds"], "s", info["peak_mib"], "MiB", flush=True)
