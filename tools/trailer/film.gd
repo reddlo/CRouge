@@ -97,6 +97,7 @@ func _process(_delta):
 		live.leverage = shot.get("leverage",false)
 		for view in live._items.values():
 			view.card.hide_tier = true
+		live.crop_at = shot.get("crop","")
 		live.show_buckets = not shot.get("hide_buckets",false)
 		var prev := live.clock
 		live.seek_seconds(clock)

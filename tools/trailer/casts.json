@@ -45,8 +45,8 @@
     2
   ],
   "night": [
-    "tiegongji:3:7 gundan:2:4",
-    "tiegongji:3:4",
+    "jixingzi:3 yaxiangdi:3 xintoushi:3 xiangulu:2 gundan:3",
+    "qianzhui:3 jixingzi:3:7",
     4
   ],
   "rush": [
@@ -55,8 +55,8 @@
     4
   ],
   "climb": [
-    "leishi:3 leishi:3 leishi:3 niwanzi:3:7 gundan:3",
-    "leishi:3 leishi:3 leishi:3 niwanzi:3:7 gundan:3",
+    "leishi:2 leishi:3 leishi:3 leishi:3 geyezhou:3:7 gundan:3",
+    "leishi:2 leishi:3 leishi:3 leishi:3 geyezhou:3:7 gundan:3",
     7
   ],
   "jar": [

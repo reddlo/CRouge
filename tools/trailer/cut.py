@@ -70,7 +70,7 @@ def rough(folder, reuse):
 def check_cuts():
     shots = json.loads((HERE/"shots.json").read_text(encoding="utf8"))
     assert shots[0]["at"] == 0
-    assert all(s["at"]*4 == int(s["at"]*4) for s in shots)
+    assert all(s["at"]*8 == int(s["at"]*8) for s in shots)
     captions = {s["text"] for s in shots if "text" in s and s["take"]!="title"}
     assert sum(len(c.split()) for c in captions) <= 32
     for i, shot in enumerate(shots):
@@ -103,10 +103,10 @@ def check_take(movie):
             for line in log.splitlines() if line.startswith("SYNC ")]
     # Sync points in the actual combat log. Other secondary triggers are free
     # to fall between beats, including the very fast runs before the cut.
-    expected = {"落":[.75,3,4,6,7.5,8,8.5,19.16,21.25,28.625,28.975,29.25,
+    expected = {"落":[.75,3,4,6,7.5,8,8.5,15.5,19.16,21.25,28.625,28.975,29.25,
                      29.55,30.75,31,31.25,31.5,33.5,34,34.25,49.5,50,50.5],
                 "声":[10,11,12,35.625,36.5,37.125,53.25,53.75,54.25],
-                "崩":[48.5,50,51,51.75],"沾":[34.75,52.25],
+                "崩":[48.5,50,51,51.75],"沾":[16.5,34.75,52.25],
                 "钉":[21.5],"口":[20.25],"减":[19.58,22.5]}
     sync = []
     for kind, times in expected.items():
@@ -219,4 +219,4 @@ if __name__ == "__main__":
     else:
         folder = OUT/("review60" if a.review else "final")
         reel = folder/"reel.avi" if a.reuse_take else record(folder,"reel",0,3600,60,3840)
-        deliver(folder, "Heavy-End-1080p60" if a.review else "Heavy-End", reel)
+        deliver(folder, "Heavy-End-1080p60" if a.review else "Heavy-End-trailer", reel)

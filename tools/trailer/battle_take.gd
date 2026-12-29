@@ -7,6 +7,7 @@ class CleanReplay extends BattleReplay:
 
 var show_buckets := true
 var leverage := false
+var crop_at := ""
 
 func _middle() -> void:
 	Cut.track(_front)
@@ -39,3 +40,11 @@ func _foreground() -> void:
 			var p := frame.board(Vector2(-604+56*int(frame.event.n),32))
 			p += Vector2(-88*frame.phase,-210*sin(frame.phase*2.25))*frame.power
 			Blocks.nail(_overlay,p,1.1,-5*frame.phase*frame.power,false,frame.power>0)
+
+	# Crop the pile layer at the right edge of the close-up, keeping the full
+	# width of the board underneath. Use the game's paper for the overscan.
+	if crop_at in frame.piles:
+		var right: Rect2 = frame.piles[crop_at]
+		Cut.place(_overlay,frame.center,frame.angle)
+		_overlay.draw_rect(Rect2(right.position.x-1,-600,600,595),Cut.PAPER.lerp(Cut.INK,.107))
+		Cut.place(_overlay,Vector2.ZERO)
