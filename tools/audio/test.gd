@@ -34,6 +34,7 @@ func _test() -> void:
 	_fixtures()
 	_board()
 	_count()
+	_release()
 	_fast_forward()
 	_pool()
 	_music()
@@ -158,6 +159,92 @@ func _count() -> void:
 	audio.battle_event({"k": "断", "n": 10, "o": "1"})
 	audio._process(.5)
 	check(audio._mix.last_take.has("cut") and audio._beds[0].volume_linear > 0., "断声后雨回来")
+
+
+## 木敲独响收得快、放得缓：样本还没放完背景就开始回来，整条总线不出现一段数字静音；
+## 被收掉的短音不在木敲后从半截冒出来；斗响后的让位也是渐回，不是一帧跳回原电平。
+func _release() -> void:
+	var dt: float = 1.0 / 60.0
+	audio.begin_battle({"line": 180})
+	audio._process(.3)
+	var full: float = audio._beds[0].volume_linear
+	audio.battle_event({"k": "落", "n": 30, "o": "0/1/圆", "d": 30})
+	var hit: Mixer.Voice
+	for v: Mixer.Voice in audio._mix.voices:
+		if v.key == "round" and v.live():
+			hit = v
+	audio.battle_event({"k": "声", "n": 1, "o": "0"})
+	audio.battle_event({"k": "断", "n": 10, "o": "0"})
+	# 停掉的声部会马上让给木敲，所以按声部上现在放的是什么来认。
+	check(hit != null and not (hit.key == "round" and hit.player.playing), "木敲一响，正在响的落块收掉")
+	check(audio._beds[0].volume_linear == 0.0, "木敲时雨全收")
+	var sample: float = float(Bank.CUES.one[3]) * .001
+	var t: float = 0.0
+	var back_at: float = -1.0
+	var step_up: float = 0.0
+	var last: float = 0.0
+	var revived: bool = false
+	var early: bool = false
+	while t < sample + 0.3:
+		audio._process(dt)
+		if audio._mix.has_method("_process"):
+			audio._mix._process(dt)
+		t += dt
+		var rain: float = audio._beds[0].volume_linear
+		if back_at < 0.0 and rain > 0.0:
+			back_at = t
+		step_up = maxf(step_up, (rain - last) / full)
+		last = rain
+		revived = revived or (hit.key == "round" and hit.player.playing)
+		early = early or (audio._hold > 0.0 and audio._pending.is_empty())
+	check(back_at > 0.0 and back_at < sample - 0.02, "木敲尾巴里雨已开始回来（%.3f 秒，样本 %.2f 秒）" % [back_at, sample])
+	check(step_up <= 0.4, "雨渐回，一帧最多回 %.0f%%" % (step_up * 100.0))
+	check(not revived, "收掉的落块不从半截冒出来")
+	check(not early and audio._pending.is_empty(), "排着的断声仍等木敲响完")
+	audio._process(.5)
+	if audio._mix.has_method("_process"):
+		audio._mix._process(.5)
+	audio.battle_event({"k": "沾", "n": 0, "o": "1"})
+	check(absf(audio._beds[0].volume_linear - full * 0.30) < 0.001, "斗响时雨让位")
+	audio.battle_event({"k": "落", "n": 30, "o": "1/1/方", "d": -30})
+	var knock: Mixer.Voice
+	for v: Mixer.Voice in audio._mix.voices:
+		if v.key == "square" and v.live():
+			knock = v
+	var top: float = knock.level * float(audio._mix.volume.sfx)
+	var jump_rain: float = 0.0
+	var jump_hit: float = 0.0
+	var rain_was: float = audio._beds[0].volume_linear
+	var hit_was: float = knock.player.volume_linear
+	for i: int in 60:
+		audio._process(dt)
+		if audio._mix.has_method("_process"):
+			audio._mix._process(dt)
+		jump_rain = maxf(jump_rain, (audio._beds[0].volume_linear - rain_was) / full)
+		rain_was = audio._beds[0].volume_linear
+		if knock.player.playing:
+			jump_hit = maxf(jump_hit, (knock.player.volume_linear - hit_was) / top)
+			hit_was = knock.player.volume_linear
+	check(jump_rain <= 0.4 and absf(audio._beds[0].volume_linear - full) < 0.001, "斗响完雨渐回原电平（一帧 %.0f%%）" % (jump_rain * 100.0))
+	check(jump_hit <= 0.4, "斗响完细响渐回（一帧 %.0f%%）" % (jump_hit * 100.0))
+	audio.end_battle()
+	# 最后一声木敲和胜负之间也不留空：板和雨等胜负真响起来才收。
+	audio.begin_battle({"line": 180})
+	audio._process(.3)
+	audio.battle_event({"k": "声", "n": 3, "o": "0"})
+	audio.battle_event({"k": "完", "n": 0})
+	var rain_at_result: float = -1.0
+	for i: int in 90:
+		var queued: bool = not audio._pending.is_empty()
+		var rain_before: float = audio._beds[0].volume_linear if not audio._beds.is_empty() else 0.0
+		audio._process(dt)
+		if queued and audio._pending.is_empty():
+			rain_at_result = maxf(rain_before, audio._beds[0].volume_linear if not audio._beds.is_empty() else 0.0)
+	check(rain_at_result > 0.0, "末声和胜负之间雨还在（%.3f）" % rain_at_result)
+	for i: int in 60:
+		audio._process(dt)
+	check(audio._beds.is_empty(), "胜负响起后板和雨收掉")
+	audio.end_battle()
 
 
 func _fast_forward() -> void:

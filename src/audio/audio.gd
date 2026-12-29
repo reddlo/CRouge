@@ -7,6 +7,12 @@ const Mixer = preload("res://src/audio/mixer.gd")
 const Music = preload("res://src/audio/music.gd")
 const Bank = preload("res://src/audio/bank.gd")
 const PAUSE_GAIN := 0.40
+## 木敲独响时其余全收。收是一下（木敲起头盖得住），放回来从独响计时的最后 SOLO_LEAD 秒起
+## （约在木敲样本结束前 40 毫秒）用 RELEASE 秒渐回。原先等独响计时走完才一下放回，木敲样本放完到放回之间整条总线是数字静音，
+## 每次 15–45 毫秒，听着像卡了一下（docs/design/09-audio.md「收和放」）。
+const SOLO_LEAD := 0.06
+const RELEASE := 0.12
+const FOCUS_BED := 0.30
 
 var _mix: Mixer = Mixer.new()
 var _music: Music = Music.new(_mix)
@@ -27,6 +33,8 @@ var _hold: float = 0.0
 var _water_gap: float = 0.0
 var _focus: float = 0.0
 var _speech: float = 0.0
+var _gate: float = 1.0       # 雨和木板随木敲独响的收放，0..1
+var _bed_focus: float = 1.0  # 斗响时雨和木板让到 FOCUS_BED，回来同样渐回
 var _pending: Array[Dictionary] = []
 
 
@@ -123,6 +131,8 @@ func _clear() -> void:
 	_water_gap = 0.0
 	_focus = 0.0
 	_speech = 0.0
+	_gate = 1.0
+	_bed_focus = 1.0
 	_pending.clear()
 	_mix.stop_voices()
 	_mix.duck(false, false)
@@ -230,11 +240,13 @@ func _play(key: String, side: int, amount: int) -> void:
 	var duration: float = float(info[3]) * 0.001 / pitch
 	if info[2] == "count":
 		_hold = duration + 0.018
+		_gate = 0.0
 	elif info[2] in ["bucket", "result"]:
 		_focus = maxf(_focus, duration)
+		_bed_focus = FOCUS_BED
 		if key in ["steal", "cut", "spill"]:
 			_water_gap = minf(.14, duration * .4)
-	_mix.duck(_hold > 0.0, _focus > 0.0)
+	_mix.duck(_solo(), _focus > 0.0)
 	_update_music(0.0)
 	_apply_beds()
 	_mix.fire(key, side, pitch, gain, _paused)
@@ -249,28 +261,37 @@ func _process(delta: float) -> void:
 	if _hold == 0.0 and _water_gap == 0.0 and not _pending.is_empty():
 		var next: Dictionary = _pending.pop_front()
 		_play(next.key, next.side, next.amount)
-	_mix.duck(_hold > 0.0, _focus > 0.0)
+	_gate = 0.0 if _solo() else move_toward(_gate, 1.0, delta / RELEASE)
+	_bed_focus = FOCUS_BED if _focus > 0.0 else move_toward(_bed_focus, 1.0, delta * (1.0 - FOCUS_BED) / RELEASE)
+	_mix.duck(_solo(), _focus > 0.0)
 	_update_music(delta)
 	if _beds.is_empty():
 		return
 	if not _paused:
 		_tilt = lerpf(_tilt, _target, 1.0 - exp(-13.0 * delta))
 		_motion *= exp(-3.6 * delta)
-	_air = move_toward(_air, 1.0 if _active else 0.0, delta * 4.0)
+	# 「完」之后板和雨等末声和胜负真响起来才收，木敲和胜负之间不留一段数字静音。
+	var waiting: bool = _hold > 0.0 or not _pending.is_empty()
+	_air = move_toward(_air, 1.0 if _active or waiting else 0.0, delta * 4.0)
 	_apply_beds()
 	if not _active and _air == 0.0:
 		_free_beds()
 
 
+## 木敲还在独响。尾巴最后 SOLO_LEAD 秒起放背景回来，排队的斗响仍等 _hold 走完。
+func _solo() -> bool:
+	return _hold > SOLO_LEAD
+
+
 func _update_music(delta: float) -> void:
 	var strength: float = float(absi(_diff)) / float(_line)
-	_music.tick(delta, strength, _wet, _hold > 0.0, _focus > 0.0 or _speech > 0.0)
+	_music.tick(delta, strength, _wet, _solo(), _focus > 0.0 or _speech > 0.0)
 
 
 func _apply_beds() -> void:
 	if _beds.is_empty():
 		return
-	var gain: float = 0.0 if _hold > 0.0 else _air * (0.30 if _focus > 0.0 else 1.0)
+	var gain: float = _air * _gate * _bed_focus
 	_beds[0].volume_linear = float(_mix.volume.ambient) * gain * 0.26 * _mix.background_gain
 	# 0 在画面右侧，压力差为正时往右沉，吱呀也往低处走。单声道仍能听音高。
 	var tension: float = absf(_tilt)

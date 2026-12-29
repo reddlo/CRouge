@@ -8,7 +8,7 @@ const Audio = preload("res://src/audio/audio.gd")
 const TARGET := 24
 
 var sound: Sound = Sound.new()
-var battle: Battle = Battle.new()
+var battle: BattleView = BattleView.new()
 var audio: Audio
 var capture: AudioEffectCapture
 var entry: AudioStreamPlayer

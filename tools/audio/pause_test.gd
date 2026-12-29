@@ -18,7 +18,7 @@ class FastBattle extends Control:
 
 var sound: Sound = Sound.new()
 var settings: Settings = Settings.new()
-var battle: Battle = Battle.new()
+var battle: BattleView = BattleView.new()
 var prefs: Dictionary = {"music": 100, "ambient": 100, "sfx": 100, "master": 100}
 var capture: AudioEffectCapture = AudioEffectCapture.new()
 var audio: Audio

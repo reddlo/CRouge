@@ -47,6 +47,16 @@ func on_log_shown(event: Dictionary) -> void:
 - 试听用 `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/audio/probe.gd -- --dump`。从总线截取翻边、落块、断声和胜负，存到 `tools/audio/.scratch/battle-probe.wav`。追加 `--fixture=day8-1 --speed=4` 可听指定样例。
 - 逐个文件的来源存放在 `tools/audio/LICENSES/audio.md`，由外壳线复制到发行目录 `LICENSES/audio.md`。所有素材均可离线重建。
 
+## 收和放
+
+木敲独响、斗响让位都是「收得快，放得缓」。收那一下有木敲或斗响的起头盖着，放回来没有东西盖，一下跳回就像卡了一下。
+
+- 木敲一响，雨、板、音乐和其余短音立刻收掉。正在响的短音直接停掉，不压成零等着放回，所以木敲后不会从半截再冒出来。
+- 独响计时的最后 60 毫秒开始放回，约在木敲样本结束前 40 毫秒。雨和板用 120 毫秒渐回，音乐照旧约 260 毫秒回满。排着的斗响和胜负仍等木敲响完才出，时机不变。原先要等独响计时走完才一下放回，木敲放完到放回之间整条总线是数字静音，每场两三次，每次 15–45 毫秒。
+- 斗响时雨和板让到 30%，细响让到 38%。斗响完都用 120 毫秒渐回，不在半截一帧跳回原电平。
+- 收到「完」以后，板和雨等末声和胜负真响起来才收，末声和胜负之间不空。胜负仍等末声响完。
+- 回归测试是 `tools/audio/test.gd` 的 `_release`，已在 `check.py` 里。真声卡实测用 `tools/audio/stutter_run.gd` 和 `stutter_wav.py`，做法和数字见 [卡顿排查](09-audio-stutter.md)。
+
 <!-- 声音清单 -->
 
 ## 音乐

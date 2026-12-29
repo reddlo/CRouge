@@ -30,7 +30,7 @@ class PreviewHost extends Control:
 
 var sound: Sound = Sound.new()
 var audio: Recorder = Recorder.new()
-var battle: Battle = Battle.new()
+var battle: BattleView = BattleView.new()
 var page: Event = Event.new()
 var host: PreviewHost = PreviewHost.new()
 var sample: Dictionary
