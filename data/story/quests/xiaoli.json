@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "浅浅",
-      "text": "Put it inside, and don't say it was empty before. Quick, or it won't be from me anymore!"
+      "text": "Put this inside Parcel, and don't say it was empty! Quick! I've had it since this morning! That's so long for me!"
     }
   ],
   "carry": [
     {
       "who": "浅浅",
-      "text": "You still have it, right? With me it would be long gone."
+      "text": "Do you still have Parcel's present? You do? You're so good at this! I would be looking for it by now!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The tiny thing goes in. Now Parcel rattles with each step it takes."
+      "text": "The tiny present goes in. Now Parcel rattles when it walks. It walks up and down the street, just to hear it."
     },
     {
       "who": "没拆",
-      "text": "It rattled! Listen! I had something in me all along. ...I did, right?"
+      "text": "Did you hear that? I rattle! There's something in me! I always said so! ...All good. All VERY good."
     }
   ],
   "expire": [
     {
       "who": "没拆",
-      "text": "The gift didn't come. That's fine. I was packed full anyway."
+      "text": "There was a present for me, and it didn't come? All good! I'm full anyway. I'm sure I'm full. All good!"
     }
   ],
   "on_deliver": [],

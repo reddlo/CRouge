@@ -21,7 +21,7 @@
     "step": 1
   },
   "weight": 3,
-  "stage": "Early in the morning, Mat waits on Main Street. It's the old mat under the plank, and it has last night's numbers.",
+  "stage": "Good morning! Mat, the old mat under the seesaw, felt the whole fight last night. It has numbers for you.",
   "bind": {
     "outer": {
       "pick": "outermost",
@@ -31,11 +31,11 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "Last night, {report}."
+      "text": "Last night, {report}. I was there. I'm always there."
     },
     {
       "who": "垫子",
-      "text": "Both sides ask me which is heavier, but never by how much. One item was slow. Ask and I'll tell you."
+      "text": "I noticed something else. One of your items was slow. I won't say which one unless you ask. Please ask."
     }
   ],
   "choices": [
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "It was {report_item}. It was half a beat late that time."
+        "text": "It was {report_item}. Half a beat late. Now you know, so you'll be faster tonight."
       },
       "later": []
     },
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Take it down and the numbers change. Up or down, I'll tell you in the morning."
+        "text": "That's one less thing on my back. And you'll be a bit faster tonight. We both win."
       },
       "later": [
         {
@@ -84,7 +84,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "Last night, {report}. The item you took down isn't in the count."
+            "text": "Last night, {report}. That was without the item you took down. My back says thank you."
           }
         }
       ]
@@ -99,7 +99,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "One. Nights off: zero. ...That last part was about me."
+        "text": "One. ...Let me check. Yes, one. That was easy. You're my favorite thing to count."
       },
       "later": [
         {
@@ -107,14 +107,14 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "I counted you yesterday, and you were one. Today you're still one. You're easy to remember."
+            "text": "Yesterday you asked me to count you. I did it again this morning, just for fun. You're still one."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Mat calls out a number, and it's smaller than last time.",
+    "stage": "It's morning, and Mat has been waiting to tell somebody about last night's numbers.",
     "lines": [],
     "keep_choices": true
   },

@@ -25,16 +25,16 @@
     ]
   },
   "weight": 3,
-  "stage": "Flip the fixer is working up on its rope, and a part drops right by your feet. Flip says it's your call.",
+  "stage": "Flip, the fixer who hangs upside down from a rope, just dropped a part. It landed right next to you.",
   "bind": {},
   "lines": [
     {
       "who": "倒倒",
-      "text": "It's right by your feet, so it's yours. I didn't throw it. It fell all by itself."
+      "text": "Oops! Did I drop that? No, no. I never drop things. It must be yours!"
     },
     {
       "who": "倒倒",
-      "text": "And if you don't want it, then you said no, not me. I'll write that down."
+      "text": "Go on, take it! Or don't! But whatever happens to it now, it was your idea."
     }
   ],
   "choices": [
@@ -51,7 +51,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You picked it up, so you wanted it. I just didn't catch it."
+        "text": "See? It WAS yours! I'm so glad we found it."
       },
       "later": []
     },
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "A part from Flip? It fell to me, so I found it. Here's one coin for you."
+        "text": "A part from Flip! Whatever falls on me is mine. That's my only rule. Here, have a coin."
       },
       "later": []
     },
@@ -75,7 +75,7 @@
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "You won't pick it up or kick it. So it just stays there. I don't know how to write that down."
+        "text": "You're looking at it. I'm looking at it. This could take all day."
       },
       "later": [
         {
@@ -83,14 +83,14 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "Nobody picked up that part? Then it keeps going down. Once it gets to me, I found it."
+            "text": "Remember that part Flip dropped? You both just looked at it. Well, it rolled off and fell on me. Thanks."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Another part falls from above Flip, but not by your feet this time.",
+    "stage": "Flip the fixer dropped another part, and now it acts like it didn't see it fall.",
     "lines": [],
     "keep_choices": true
   },

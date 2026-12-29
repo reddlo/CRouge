@@ -30,16 +30,16 @@
     }
   },
   "weight": 3,
-  "stage": "Mat lies under the plank. The dent in its back is full of dust, and the four small holes are filled in.",
+  "stage": "Mat lies under the plank. It has been there for so long that dust has filled the four small holes in its back.",
   "bind": {},
   "lines": [
     {
       "who": "垫子",
-      "text": "Fight {dianzi_n}. Nights off: zero. Nobody asked, but I'm telling you."
+      "text": "Fight {dianzi_n}. Nights off: zero. I say that every day. Today I'll say one more thing."
     },
     {
       "who": "垫子",
-      "text": "...In {handle_nights} of those fights, a handle like you held the plank for me. They never gave their names."
+      "text": "In {handle_nights} of those fights, a handle held up the plank for me. A handle just like you. I never got their names."
     }
   ],
   "choices": [
@@ -59,7 +59,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The dust is gone. The four small holes show again, in a row, the same space apart."
+        "aside": "Now you can see the four small holes again, in a row, the same space apart. Mat says thank you."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "When you lie here, it's not a fight. It only counts when I do. ...But stay."
+        "text": "Two of us, lying down. That's not a fight, that's a nap. I have no number for naps. Stay."
       },
       "later": []
     },
@@ -91,7 +91,7 @@
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "I didn't count. ...I mean, they held it up and left, with no names. They were all bent like you."
+        "text": "They never said. They came, they held it up, and they left. They were all bent like you."
       },
       "later": []
     }

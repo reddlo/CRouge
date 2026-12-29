@@ -8,7 +8,7 @@
     "days": 3,
     "inside": "This item's pieces are pinned in the zone below, so they can't roll or be pushed.",
     "dent": "尖",
-    "story": "A bag of long nails from Jar. Sack's wall is loose, so they're just the thing to fix it.",
+    "story": "Jar sends this bag of long nails to Sack at the Waterside, who has a loose wall to fix.",
     "switch": {
       "nailed": true
     },
@@ -23,7 +23,7 @@
     "days": 0,
     "inside": "They need 4 buckets to beat you.",
     "dent": "抢声",
-    "story": "Mat counted one bucket too many that night. Carry it, and your rival needs four buckets to win.",
+    "story": "Mat counted one bucket too many and wants it gone. While you carry it, your rival needs four buckets to win.",
     "switch": {
       "calls_need": 4
     },
@@ -40,7 +40,7 @@
     "days": 2,
     "inside": "It holds its pieces until the item on the right drops one, then it drops them all.",
     "dent": "赊",
-    "story": "A bit of rope that Flip cut off itself. Flip wants it gone, but doesn't want to be the one to throw it out.",
+    "story": "Flip cut this off its own rope and can't throw it away, so Net gets it.",
     "switch": {},
     "needs_rule": "缺“落块悬着，等外侧邻居响了一起落”的开关",
     "rivals": []
@@ -54,7 +54,7 @@
     "days": 3,
     "inside": "Each time it drops a piece, 20% of it lands one zone in.",
     "dent": "带小",
-    "story": "Mat's back has four worn holes. It wants Doc to say if they're really just worn spots.",
+    "story": "Mat has four holes in its back. It sends this cushion to Doc, and hopes Doc says they're only worn spots.",
     "switch": {},
     "needs_rule": "缺“落块漏一小份到里侧那段”的开关",
     "rivals": [
@@ -89,7 +89,7 @@
     "days": 2,
     "inside": "It starts each fight with 2s on its timer.",
     "dent": "倒流",
-    "story": "A bowl of rain that Drip can't keep. It wants Pole to soak its cloth in it.",
+    "story": "Drip sends this old rain to Pole, because Pole's cloth is dry and misses being wet.",
     "switch": {
       "start_water": "full"
     },
@@ -124,7 +124,7 @@
     "days": 4,
     "inside": "Each piece splits in half: one half lands below, the other one zone out.",
     "dent": "急",
-    "story": "The Beans keep tying their votes, so one bean has to go stay somewhere else for a few nights.",
+    "story": "The Beans have too many ties, so they're sending one bean to live with Drip for a while.",
     "switch": {
       "split": true
     },
@@ -143,7 +143,7 @@
     "days": 3,
     "inside": "Each piece splits in 3, one part per zone.",
     "dent": "带小",
-    "story": "The 18 beans that lost the vote want to move out and live on the Boxes' steps.",
+    "story": "These 18 beans lost a vote, so now they're moving in with the Boxes. They're still angry.",
     "switch": {},
     "needs_rule": "split 只能分两份落同段，缺“散成三小份、一段一份”的开关",
     "rivals": [
@@ -159,7 +159,7 @@
     "days": 2,
     "inside": "Before it triggers, each item on the right skips ahead a little.",
     "dent": "空响",
-    "story": "The Beans are one bean short. They made a notice and want Pipe to spread the word.",
+    "story": "One bean is missing. The Beans made this notice for Pipe, who reads the news to the whole street.",
     "switch": {},
     "needs_rule": "缺“响之前先把自己的水分给架上一格的物品”的开关",
     "rivals": []
@@ -301,7 +301,7 @@
     "days": 1,
     "inside": "It and the item on the right don't affect each other, as if there were a gap between them.",
     "dent": "隔着",
-    "story": "A message from Thin to Thick: \"You let go first.\"",
+    "story": "Thin sends Thick a message: \"You let go first.\" They still can't agree who did.",
     "switch": {},
     "needs_rule": "缺“宿主和外侧邻居不算挨着”的邻接开关",
     "rivals": [
@@ -317,7 +317,7 @@
     "days": 1,
     "inside": "The items on its left and right count as next to each other.",
     "dent": "贴着",
-    "story": "A message from Thick to Thin. It also says: \"You let go first.\"",
+    "story": "Thick sends Thin a message: \"You let go first.\" Yes, it's the same message.",
     "switch": {},
     "needs_rule": "缺“宿主两侧两件算互相挨着”的邻接开关",
     "rivals": [
@@ -349,7 +349,7 @@
     "days": 2,
     "inside": "When they push your pieces, a ball rolls out of it.",
     "dent": "带小",
-    "story": "Drip wants to put a little something inside Parcel, so Parcel never knows it was empty.",
+    "story": "Drip sends this to Parcel, so Parcel isn't empty anymore. Parcel doesn't know it's empty.",
     "switch": {},
     "needs_rule": "缺“块里裹一颗圆的，挨推挨敲就滚出来”的开关",
     "rivals": [
@@ -464,7 +464,7 @@
     "days": 1,
     "inside": "It triggers halfway through its timer, but its pieces weigh half as much.",
     "dent": "急",
-    "story": "Drip finally got enough coins together and wants you to carry them to Hoop.",
+    "story": "Drip finally has the coins it owes Hoop. You carry them, because Drip would lose them.",
     "switch": {
       "speed": 100,
       "belly": -50
@@ -546,7 +546,7 @@
     "days": 1,
     "inside": "All its pieces weigh the same as the first one, never more and never less.",
     "dent": "盖",
-    "story": "A \"same as ever\" that Jar wants Pipe to pass on.",
+    "story": "Jar sends Pipe a \"same as ever\", so the whole street knows that nothing is new.",
     "switch": {},
     "needs_rule": "缺“这一场每块都和头一块一样重、加减都无效”的开关",
     "rivals": [
@@ -634,7 +634,7 @@
     "days": 2,
     "inside": "It doesn't count as next to any item.",
     "dent": "隔着",
-    "story": "A letter sent to the wrong door. Jar says it has nothing to do with Jar and passes it on to Brush.",
+    "story": "This letter is for Brush, but it came to Jar's door by mistake. Jar wants it gone.",
     "switch": {},
     "needs_rule": "缺“不算任何一件的邻居，也没有邻居”的邻接开关",
     "rivals": [
@@ -681,7 +681,7 @@
     "days": 2,
     "inside": "Each time it triggers, it also copies the item on the left, up to 50% power.",
     "dent": "照着",
-    "story": "Drip has a flat little puddle. It wants Flip to look down and see what's in its own bag.",
+    "story": "Drip sends this mirror puddle up to Flip, so Flip can see what's in its own bag.",
     "switch": {},
     "needs_rule": "缺“照里侧邻居上一次的动作做一遍，有上限”的开关（copy 是动作）",
     "rivals": [
@@ -697,7 +697,7 @@
     "days": 3,
     "inside": "For 2s after they land, its pieces can't be pushed or cut.",
     "dent": "小声",
-    "story": "A very tight knot from Flip's rope. Flip wants Doc to check it, but doesn't want to know the answer.",
+    "story": "Flip cut this knot off its rope. Doc has to weigh it, to find out if there's something in it.",
     "switch": {},
     "needs_rule": "缺“块落下头两秒对面推不动也敲不着”的临时保护开关",
     "rivals": [

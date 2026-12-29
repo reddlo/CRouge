@@ -4,23 +4,23 @@
   "people": {
     "垫子": {
       "who": "垫子",
-      "text": "Got it. One item. The fight gets its own count."
+      "text": "One delivery. Thank you. Counted. Now we fight."
     },
     "一堆": {
       "who": "一堆",
-      "text": "Got it! First we take it, then we fight. We voted."
+      "text": "A delivery! For us! Thank you! Now we fight you! Sorry!"
     },
     "倒倒": {
       "who": "倒倒",
-      "text": "You gave first, so I take first. The fight was your idea."
+      "text": "For me? You're the best! Okay, now let's fight!"
     },
     "浅浅": {
       "who": "浅浅",
-      "text": "For me? Quick, while I can still hold it. ...Okay, fight!"
+      "text": "For me? Thank you! Oops, I dropped it. Okay, fight!"
     },
     "封口": {
       "who": "封口",
-      "text": "Received. The fight is same as ever."
+      "text": "I have your delivery. Thank you. Now please lose."
     },
     "晒两天": {
       "who": "晒两天",

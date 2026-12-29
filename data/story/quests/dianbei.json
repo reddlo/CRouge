@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "垫子",
-      "text": "I peeled this Seat Cushion off my back, and it shows the four holes. Take it to Doc and ask it to write one line."
+      "text": "This Seat Cushion shows the four holes in my back. Take it to Doc, please. I only need two words: worn spots."
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "Is the Seat Cushion with you? Don't fold it. If you fold it, the holes won't line up. I'll check."
+      "text": "Do you have Mat's Seat Cushion? Don't fold it. Don't sit on it. Yes, I know it's a cushion. Don't."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Doc holds its pan over the four holes. It doesn't set it down. It measures the holes one by one."
+      "text": "Doc looks at the four holes for a long time. It measures them one by one. Then it does it all again."
     },
     {
       "who": "掂掂",
-      "text": "Four holes in a row. Worn spots are never this even. ...I wrote that down. Don't read it out."
+      "text": "Four holes in a straight row, all the same. Worn spots don't do that. I wrote it down. Don't read it to Mat."
     }
   ],
   "expire": [
     {
       "who": "垫子",
-      "text": "Doc never saw it. Then they're still worn spots."
+      "text": "The Seat Cushion never got to Doc? Oh, good. I mean, too bad. Then they're still just worn spots."
     }
   ],
   "on_deliver": [
@@ -64,11 +64,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "Flip hangs down and holds its bag next to the Seat Cushion, checking the four holes one by one."
+          "text": "Flip hangs down and checks the four holes one by one. Then it quietly pushes its tool bag out of sight."
         },
         {
           "who": "倒倒",
-          "text": "Four holes in a row. You say they're worn spots, so they are. My own work is never this even."
+          "text": "Four holes in a straight row! Beautiful work! I mean, how sad! They're worn spots! Only worn spots! Bye!"
         }
       ]
     }

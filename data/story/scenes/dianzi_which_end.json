@@ -25,20 +25,20 @@
     ]
   },
   "weight": 3,
-  "stage": "Thin & Thick are two boards tied together that don't talk. They want to know who's heavier, so they send you to Mat.",
+  "stage": "Thin & Thick are two boards tied together, and they're not talking. Each one wants to know who's heavier.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "Go ask Mat which of us is heavier. Don't say I asked."
+      "text": "Go ask Mat which of us is heavier. But don't say I asked! Say it's for a friend."
     },
     {
       "who": "垫子",
-      "text": "It's close. One has a little extra. Which one? I have no number for that."
+      "text": "It's close, but one is a tiny bit heavier. I won't say which. I have to lie under both."
     },
     {
       "who": "垫子",
-      "text": "I told a house once which side was heavier. The house across from it moved out the next day."
+      "text": "I once told two neighbors who was heavier. The light one moved out the next day. Never again."
     }
   ],
   "choices": [
@@ -57,7 +57,7 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "It sent you to ask? ...Then I'm not saying anything. Tell it I didn't ask."
+        "text": "Thin wants to know about me? Aww! Today everything here is one coin less."
       },
       "later": []
     },
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "Tell it I let it have that little extra."
+        "text": "Thick sent you? Hmph! Fine, I'll put one more item in our shop. For YOU!"
       },
       "later": []
     },
@@ -93,13 +93,13 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Even. Not a bit off. ...The little extra was you."
+        "text": "Now they're exactly even. You weigh nothing, and it still helped. Strange."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Thin & Thick are pushing at the gap again, waiting for somebody to go ask Mat.",
+    "stage": "Thin & Thick, the two boards tied together, still want you to ask Mat which one is heavier.",
     "lines": [],
     "keep_choices": true
   },

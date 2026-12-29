@@ -22,7 +22,7 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "It's raining. The Beans should roll to the low side, but they can't agree which side that is.",
+  "stage": "It's raining. The Beans want to roll to the low side, but they can't agree which side is low.",
   "bind": {
     "block": {
       "pick": "choose",
@@ -35,20 +35,20 @@
   "lines": [
     {
       "who": null,
-      "text": "The Beans are 40 beans who vote on everything."
+      "text": "The Beans are 40 beans who vote on everything. Now they're also wet."
     },
     {
       "who": "一堆",
-      "text": "Roll to the low side! Which side is low? It's {vote:20}. A tie again. Then we don't roll."
+      "text": "Roll to the low side! That way! No, THAT way! It's {vote:20}! A tie! Then nobody rolls, and we ALL get wet!"
     },
     {
       "who": "一堆",
-      "text": "The plank decides which side is low. But the plank doesn't vote. Then let the handle go stand on it."
+      "text": "Handle, stand on one end of the plank! If it goes down, that's the low side! We're so smart!"
     }
   ],
   "choices": [
     {
-      "text": "Stand on the low end",
+      "text": "Stand on one end",
       "need": [],
       "now": [
         {
@@ -62,12 +62,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "The handle stood there, and the plank didn't move. It weighs nothing. No help at all."
+        "text": "Nothing moved! Oh right, you weigh nothing! But thanks for getting wet with us!"
       },
       "later": []
     },
     {
-      "text": "Prop it up with a block item",
+      "text": "Put a block item under one end",
       "need": [
         {
           "has": {
@@ -85,7 +85,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It's level now, thanks to the handle. We voted, and it's {vote:21} to say thanks."
+        "text": "Now it's flat! No low side, no problem! We voted {vote:21} to say thank you!"
       },
       "later": []
     },
@@ -96,7 +96,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The rain gets heavy, and it holds every bean down right where it is."
+        "aside": "The rain gets heavier. Now the Beans can't roll even if they agree."
       },
       "later": [
         {
@@ -104,14 +104,14 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "The rain held us down last night, and nobody rolled. It's {vote:21} that we just didn't want to roll."
+            "text": "Remember the rain last night? None of us rolled away! It's {vote:21} that we stayed because we LIKE rain!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The rain just started, and all the Beans have stopped again.",
+    "stage": "It's raining on the Beans again, and they still can't agree which side is low.",
     "lines": [],
     "keep_choices": true
   },

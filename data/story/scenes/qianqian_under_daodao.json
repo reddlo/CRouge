@@ -22,7 +22,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Flip hangs on its rope, and its tool bag is dripping. Drip lies right under it to catch the drops.",
+  "stage": "Water drips from the tool bag of Flip, the fixer on a rope. Drip, the leaky dish, lies below and tries to catch it.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -35,11 +35,11 @@
   "lines": [
     {
       "who": "浅浅",
-      "text": "I catch its drips, and the water shows me its bag. Look for me. What's in there?"
+      "text": "When I catch the drips, I can see Flip's bag in my water! Look! There's something in there! What is it?"
     },
     {
       "who": "倒倒",
-      "text": "From down there, can you see anything in my bag? ...Don't tell me. Step away, and you never looked."
+      "text": "There's nothing in my bag! Why, what did you see? No, don't tell me! ...Was it big? No, don't tell me!"
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The water shows the bag. At the bottom is a short, hard thing with one flat end."
+        "aside": "You can see into Flip's bag. At the bottom is a short, hard thing with one flat end."
       },
       "later": []
     },
@@ -75,12 +75,12 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Did you catch any? ...You can't keep it either. Then we're the same!"
+        "text": "Did you catch any? No? You can't keep water either? We're the SAME!"
       },
       "later": []
     },
     {
-      "text": "Prop up Drip's short leg",
+      "text": "Put a 1-slot item under Drip",
       "need": [
         {
           "has": {
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "I'm level! The water isn't running to one side! ...It still is. But slower."
+        "text": "I'm not tipping over anymore! The water stays in! ...No, it doesn't. But it leaves slower!"
       },
       "later": [
         {
@@ -114,7 +114,7 @@
     }
   ],
   "seen_again": {
-    "stage": "Drip is still lying under Flip, and the water in its dish is flat.",
+    "stage": "Drip, the leaky dish, is back under Flip's bag to catch the drips, and so far it has kept none.",
     "lines": [],
     "keep_choices": true
   },
@@ -127,15 +127,15 @@
       "last": [
         0
       ],
-      "stage": "Drip is catching drips under Flip again. You saw something in its water last time, so Flip has its rope pulled way up today.",
+      "stage": "Drip is lying under Flip's dripping bag again. Last time you saw something in there, so Flip pulled the bag way up.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "Don't say what you saw last time. I saw it too, and I'm not saying."
+          "text": "Don't say what you saw in Flip's bag last time! I saw it too! It's so hard not to say it!"
         },
         {
           "who": "倒倒",
-          "text": "Why are you looking down there? You already looked last time."
+          "text": "You're looking at my bag again? You did that last time! It's still in there! I mean, NOTHING is still in there!"
         }
       ]
     },
@@ -144,15 +144,15 @@
         1,
         2
       ],
-      "stage": "Drip is catching drips under Flip again. The water in its dish is flat, and it shows what's up above.",
+      "stage": "Drip is lying under Flip again to catch the drips. Its water is very still, and you can see Flip's bag in it.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "You stayed with me last time. Nothing that stays with me lasts. And you're back?"
+          "text": "You're back! Last time you lay down next to me, and now you came BACK! Nothing ever comes back to me!"
         },
         {
           "who": "倒倒",
-          "text": "That's Drip down there. If you say it's Drip, then it is."
+          "text": "Is that Drip under me again? Tell it I'm not leaking! My bag is just a little sweaty!"
         }
       ]
     }

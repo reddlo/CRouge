@@ -25,20 +25,20 @@
     }
   },
   "weight": 10,
-  "stage": "Half a plank on Main Street needs one more neighbor, so they pull you up. The plank doesn't move at all.",
+  "stage": "The seesaw on Main Street needs one more neighbor, so they pull you up. It doesn't move.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "You're a basket handle with nothing inside, so you weigh nothing. Here the heavy side sinks and gets the water."
+      "text": "You're a handle without a basket. You weigh nothing. Here, the heavy side goes down and gets the water."
     },
     {
       "who": "垫子",
-      "text": "I count the fights from under here. Today is fight {dianzi_n}. Nights off: zero."
+      "text": "I'm Mat. I lie under here and count the fights. Today is fight {dianzi_n}. Nights off: zero."
     },
     {
       "who": "浅浅",
-      "text": "Good timing! Here, take this, quick! If you wait, it'll leak away all by itself."
+      "text": "Hi! I'm Drip! Take this item, quick! I leak, so I can't keep things!"
     }
   ],
   "choices": [
@@ -58,18 +58,18 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The plank doesn't move. One neighbor says, \"It's okay. It's just a handle.\""
+        "aside": "You stand very still. So does the plank. A neighbor says, \"It's okay. It's just a handle.\""
       },
       "later": []
     },
     {
-      "text": "Look at the flat plank",
+      "text": "Look under the plank",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "That plank is way too flat. A wood post holds it up from below."
+        "aside": "This plank is way too flat for a seesaw. A wood post is holding it up."
       },
       "later": []
     },
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "It's only for tonight! It'll be gone by morning, but I didn't take it."
+        "text": "It's yours! But only for tonight! By morning it's gone. It's not you. It's me!"
       },
       "later": [
         {
@@ -96,7 +96,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "Yesterday's item is gone, right? See, I told you. I didn't take it back."
+            "text": "The item I gave you yesterday is gone, right? That always happens! And I didn't even touch it!"
           }
         }
       ]

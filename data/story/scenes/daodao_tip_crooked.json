@@ -32,7 +32,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Flip hangs down by your outer item and says it's leaning. For one coin, Flip will set it straight.",
+  "stage": "Flip the fixer says your outer item is leaning. It will fix that for one coin. Flip is upside down, by the way.",
   "bind": {
     "tip": {
       "pick": "first",
@@ -46,16 +46,16 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "I say it's leaning. You didn't say no, so it's leaning."
+      "text": "Look, it's leaning! Or I'm leaning. One of us is leaning, and I'm the fixer, so it's not me!"
     },
     {
       "who": "倒倒",
-      "text": "I'm not judging it. I only charge to fix it. You decide if it leans, and you decide if you pay."
+      "text": "One coin, and I'll make it straight. It's your item, so you decide. But come on! Look at it!"
     }
   ],
   "choices": [
     {
-      "text": "Pay the 1 coin",
+      "text": "Pay 1 coin",
       "need": [
         {
           "money": 1
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You paid, so it really was leaning. It's straight now, and its blocks are a bit heavier."
+        "text": "There! Nice and straight! Its blocks will be a bit heavier now, too. You're welcome!"
       },
       "later": []
     },
@@ -86,7 +86,7 @@
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "You say it's not leaning, so it's not. And I didn't take a coin. You saw that."
+        "text": "Fine! It's not leaning. I'm fine. I won't think about it all night."
       },
       "later": [
         {
@@ -94,7 +94,7 @@
           "until": "once",
           "say": {
             "who": "倒倒",
-            "text": "Yesterday you said it wasn't leaning. I looked again this morning, and it's just like you said."
+            "text": "I thought about your leaning item all night! Then I turned around and looked again. It's straight. Sorry!"
           }
         }
       ]
@@ -113,13 +113,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "The water ran to one side, so it IS leaning! Thanks for asking me. My shop's cheaper for you now!"
+        "text": "My water ran to one side! It IS leaning! And you asked ME! My shop is cheaper for you now!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Flip hangs down by your outer item again, but doesn't measure this time.",
+    "stage": "Flip the fixer is back, and it's sure that your outer item is leaning again.",
     "lines": [],
     "keep_choices": true
   },

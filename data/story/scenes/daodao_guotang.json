@@ -25,20 +25,20 @@
     ]
   },
   "weight": 3,
-  "stage": "Main Street is blocked. Flip hangs on its rope, Pipe lies across the road below, and neither one will move first.",
+  "stage": "Flip the fixer hangs above the road, Pipe the message pipe lies on it, and neither one will go first.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "Pipe, the bent pipe, carries messages. It never shares a road with Flip."
+      "text": "Long ago, Pipe brought Flip a message, and Flip is still mad about it."
     },
     {
       "who": "过堂",
-      "text": "Flip gave me a message: \"I'm not here.\" But it's hanging right up there."
+      "text": "Flip told me to say: \"I'm not here.\" But it's hanging right there. Hi, Flip."
     },
     {
       "who": "倒倒",
-      "text": "Pipe said that for me. I didn't say it. I don't stand by any message it ever carried."
+      "text": "I said I'm not here FOR PIPE! See? It always loses half of the message!"
     }
   ],
   "choices": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Flip gave me a message: \"Don't squeeze.\" ...But you're through already."
+        "text": "Flip told me to tell you: \"Don't squeeze past Pipe.\" ...Oh. You're already past."
       },
       "later": []
     },
@@ -78,12 +78,12 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "If you stand there, Pipe can't come over. That was your idea. ...It's a good idea."
+        "text": "Perfect! Now Pipe can't get to me! Can you stay there? Forever?"
       },
       "later": []
     },
     {
-      "text": "Go away and give them room",
+      "text": "Walk away and give them room",
       "need": [],
       "now": [
         {
@@ -93,7 +93,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You walk off. Up on its rope, Flip writes it down: \"The handle made room.\""
+        "aside": "You make room, and Flip swings right past Pipe. It looks very pleased with itself."
       },
       "later": [
         {
@@ -101,14 +101,14 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "Flip gave me a message: \"Thanks.\" Its own word. It never asked me to carry one before."
+            "text": "Remember when you made room for Flip? It has a message for you: \"Thanks.\" That's all of it. I checked twice."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Pipe and Flip are stuck on Main Street again, and this time Flip pulls its rope up first.",
+    "stage": "Flip the fixer and Pipe the message pipe block Main Street again, because neither one will go first.",
     "lines": [],
     "keep_choices": true
   },

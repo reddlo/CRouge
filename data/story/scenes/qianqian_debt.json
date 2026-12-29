@@ -23,20 +23,20 @@
     ]
   },
   "weight": 3,
-  "stage": "Drip finally has enough coins to pay Hoop back, and it wants you to carry them.",
+  "stage": "Drip, the leaky dish, can finally pay Hoop back. It wants you to carry the coins.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "I have it all! That almost never happens! Quick, take it to Hoop while it's all here!"
+      "text": "I have it all! That never happens! Quick, take it to Hoop before I lose it!"
     },
     {
       "who": "挨个儿",
-      "text": "Drip said that yesterday too. I wrote it down."
+      "text": "Drip had it all yesterday, too. And the day before. I have a tag for each time."
     },
     {
       "who": "浅浅",
-      "text": "It's true this time! Look, it's full! ...It was fuller before."
+      "text": "This time it's true! Look, they're all here! ...There was one more when I started talking."
     }
   ],
   "choices": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Go, go, go! Don't look back at me. If you look back, the coins want to come back!"
+        "text": "Go, go, go! Don't stop! Don't look inside! Coins fall out when I look at them!"
       },
       "later": []
     },
@@ -81,17 +81,17 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "It's enough! One extra, even! ...Keep it. You counted so slowly that I can't ask for it back."
+        "text": "There's one too many? That has NEVER happened to me! Keep it! Quick, before I lose it!"
       },
       "later": []
     },
     {
-      "text": "Tell Drip to take them",
+      "text": "Let Drip carry them",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Me? I'd lose them all on the way. ...Okay. Maybe tomorrow."
+        "text": "Me? Okay! I'll walk very carefully! ...That sound was a coin. Maybe tomorrow."
       },
       "later": [
         {
@@ -99,14 +99,14 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Drip says it's paying me back. It's on its way. That's a long road for Drip."
+            "text": "Remember when Drip wanted to bring me its coins by itself? So far, I have received one puddle."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The puddle in Drip's dish is full to the edge again, and Drip doesn't dare move.",
+    "stage": "Drip, the leaky dish, has coins for Hoop again, and it stands very still so it won't lose any.",
     "lines": [],
     "keep_choices": true
   },
@@ -117,15 +117,15 @@
       "last": [
         0
       ],
-      "stage": "Drip saved up enough to pay Hoop again, and it wants you to rush the coins over.",
+      "stage": "Drip saved up enough coins to pay Hoop again. It wants you to take them there as fast as you can.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "I have it all again! Did you make it last time? ...Don't tell me. Just go!"
+          "text": "I have it all again! Did you bring Hoop the last coins? No, don't tell me! Just go, quick!"
         },
         {
           "who": "挨个儿",
-          "text": "Drip says it's paying again. I still have last time's promise on a tag."
+          "text": "Drip is paying me again. Good. The coins you brought last time were wet. I wrote that down, too."
         }
       ]
     },
@@ -134,15 +134,15 @@
         1,
         2
       ],
-      "stage": "Drip saved up enough to pay Hoop again. It's full to the edge and scared to take a step, so it wants you to go.",
+      "stage": "Drip saved up enough coins to pay Hoop again. It's too nervous to take even one step, so it wants you to go.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "I have it all! It didn't work last time, so help me this time. Quick!"
+          "text": "I have it all again! Last time the coins never got there. This time they will! Hurry, I can feel them leaving!"
         },
         {
           "who": "挨个儿",
-          "text": "Drip says it's paying again. Last time's coins never got here."
+          "text": "Drip is paying me again. The last coins never got here. I have a tag for that. I need a bigger tag."
         }
       ]
     }

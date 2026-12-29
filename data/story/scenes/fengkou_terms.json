@@ -25,16 +25,16 @@
     "pick_lines": 2
   },
   "weight": 10,
-  "stage": "Jar wants to pay you to skip tomorrow night's fight. The neighbors on the road are all \"just passing by\".",
+  "stage": "Tomorrow night you fight Jar, the boss of the street. Jar wants to pay you to stay home.",
   "bind": {},
   "lines": [
     {
       "who": "封口",
-      "text": "You fight me tomorrow night. Take a level 4 item, and you were never here."
+      "text": "Take this level 4 item and stay home tomorrow night. It is a very nice item."
     },
     {
       "who": "封口",
-      "text": "In over 2000 nights nobody dared to fight me. I did not plan for a handle."
+      "text": "Nobody has fought me in over 2000 nights. I have no plan for a handle."
     }
   ],
   "choices": [
@@ -59,14 +59,14 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Good. I have never seen you."
+        "text": "Good. I have never seen you. Who are you? ...I am practicing."
       },
       "later": [
         {
           "after": "night8",
           "say": {
             "who": "封口",
-            "text": "You took the item and you came anyway. The deal is off, but keep the item. Same as ever."
+            "text": "You took my item, and you came anyway. That was not the deal. Keep it. I am too full to be angry."
           },
           "until": "once"
         }
@@ -78,7 +78,7 @@
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "No deal, then. Tomorrow night, same as ever."
+        "text": "No? But it is level 4. ...Fine. Tomorrow night, then. Same as ever."
       },
       "later": [
         {
@@ -86,7 +86,7 @@
           "until": "once",
           "say": {
             "who": "封口",
-            "text": "We made no deal yesterday. Tonight, same as ever."
+            "text": "You said no to my offer yesterday. So tonight we fight. Same as ever."
           }
         }
       ]
@@ -102,7 +102,7 @@
       "reply": {
         "who": "封口",
         "text": "Please do not measure.",
-        "aside": "A note under the lid says what Jar will do tomorrow: \"{next_trick}\""
+        "aside": "Jar's plan is under the lid: \"{next_trick}\""
       },
       "later": []
     }
@@ -120,23 +120,23 @@
   "pleas": [
     {
       "who": "撑着",
-      "text": "Just passing by. If that plank moves, the water stops coming to my place."
+      "text": "Just passing by! Please don't move Jar. All my water comes from there!"
     },
     {
       "who": "沾光",
-      "text": "Just passing by! Jar's paint is on me. If Jar goes, whose paint is it?"
+      "text": "Just passing by! I'm wearing Jar's paint! If Jar goes, who do I match?"
     },
     {
       "who": "掂掂",
-      "text": "Passing by. I made its \"FULL\" sign, so please don't weigh Jar in the street."
+      "text": "Just passing by. I wrote that Jar is full. Please don't weigh it out here."
     },
     {
       "who": "隔代",
-      "text": "Just passing by. Our three kids are in there, and a moving plank would squeeze them."
+      "text": "Just passing by! Three of our kids are in there. Please don't shake it!"
     },
     {
       "who": "一堆",
-      "text": "Passing by. We voted, and it's {vote:22} for don't move it. The rest won't say why."
+      "text": "Just passing by! We voted {vote:22} for leaving Jar alone. We won't say why!"
     }
   ],
   "again": [
@@ -144,15 +144,15 @@
       "last": [
         0
       ],
-      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants to make a deal again so you stay home.",
+      "stage": "Tomorrow is Night 8, and you fight Jar again. Jar wants to pay you to stay home again.",
       "lines": [
         {
           "who": "封口",
-          "text": "You fight me tomorrow night. I have an offer."
+          "text": "We fight tomorrow night. I have an offer. You have heard it before."
         },
         {
           "who": "封口",
-          "text": "I'll give you a level 4 item. You took it last time, and you can take it again."
+          "text": "One level 4 item, and you stay home. Last time you took it and came anyway. Please only do the first part."
         }
       ]
     },
@@ -161,15 +161,15 @@
         1,
         2
       ],
-      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants a deal again, and the words on its sign got smaller.",
+      "stage": "Tomorrow is Night 8, and you fight Jar again. It wants you to stay home. The words on its sign got smaller.",
       "lines": [
         {
           "who": "封口",
-          "text": "You fight me tomorrow night. I have an offer."
+          "text": "We fight tomorrow night. I have an offer. It is still a very nice item."
         },
         {
           "who": "封口",
-          "text": "I'll give you a level 4 item. We made no deal last time, but I don't remember that."
+          "text": "One level 4 item, and you stay home. Last time you said no. I have decided to forget that."
         }
       ]
     }

@@ -26,12 +26,12 @@
     "short_ok": true
   },
   "weight": 10,
-  "stage": "Flip is working with its rope pulled up as short as it goes. A nail head shows at the bottom of its bag.",
+  "stage": "Flip the fixer pulled its rope up very high today. A nail is poking out of its tool bag.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "Long ago, one night, somebody hit some nails 31 times. You just heard about it.",
+      "text": "You just heard an old story: one night, somebody hit some nails 31 times.",
       "when": {
         "flags_any": [
           "响得很.数过",
@@ -42,16 +42,16 @@
     },
     {
       "who": "倒倒",
-      "text": "Fixing costs one coin more today. You didn't ask why, so I guess you don't care."
+      "text": "Fixing costs one coin more today! It's a long way down to you!"
     },
     {
       "who": "倒倒",
-      "text": "What are you looking up at? ...You want to say I can't reach, right? Yes. I can't reach."
+      "text": "Are you looking at my bag? That's not a nail! Okay, it's a nail. I'm a fixer! That's normal!"
     }
   ],
   "choices": [
     {
-      "text": "Pay the extra coin",
+      "text": "Pay 1 extra coin",
       "need": [
         {
           "money": 1
@@ -67,7 +67,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You paid. And I wrote down that you didn't ask a thing."
+        "text": "You paid, and you didn't ask about the nail. You're my favorite customer!"
       },
       "later": []
     },
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You're standing there, so you must be waiting to catch something. ...Catch!"
+        "text": "Don't stand there! Things fall out of my... oops! Well, that one is yours now."
       },
       "later": [
         {
@@ -92,13 +92,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "Why were you under Flip? That's my spot. ...Well, you can share it."
+            "text": "Hey, you stood under Flip the other day! That's MY spot! I catch the drips there! ...Okay, we can share it."
           }
         }
       ]
     },
     {
-      "text": "Stomp 31 times under Flip",
+      "text": "Knock 31 times under Flip",
       "need": [
         {
           "flag_any": [
@@ -119,8 +119,8 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "31. ...You did the stomping, not me. I never touched that plank.",
-        "aside": "Its rope pulls up a little more."
+        "text": "...30, 31. Stop! Who told you that number? It wasn't me!",
+        "aside": "Flip closes its shop for the day."
       },
       "later": [],
       "when": {

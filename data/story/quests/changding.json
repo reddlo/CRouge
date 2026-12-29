@@ -15,29 +15,29 @@
   "accept": [
     {
       "who": "封口",
-      "text": "One bag. Take it to the Waterside. Three days."
+      "text": "One bag. Take it to Sack at the Waterside. You have three days. Please do not look at the pointy part."
     }
   ],
   "carry": [
     {
       "who": "封口",
-      "text": "Just deliver it. No questions."
+      "text": "Just deliver it. No questions. Not even a small one."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Sack pushes the bag into the gap by its door and sits back down, even lower than before."
+      "text": "Sack pushes the bag into the gap by its door. Then it sits down again, even lower than before."
     },
     {
       "who": "撑着",
-      "text": "Four in a row. One more thing to own. It's awful. I'll nail up my wall tonight."
+      "text": "Four long nails? One more thing to own! I'm so tired of owning things. I'll fix my wall with them tonight."
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "I waited for a bag and got nothing. All I have tonight is air."
+      "text": "I waited for Jar's bag and got nothing. Nothing! Where am I going to put nothing? I have no room!"
     }
   ],
   "on_deliver": [
@@ -72,11 +72,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "Stump puts the bag under its rock and moves it around a bit. The rock sits a little straighter."
+          "text": "Stump puts the bag under its rock and moves it around a bit. Now the rock sits a little straighter."
         },
         {
           "who": "拿着呢",
-          "text": "Four of them? I'll hold them. ...They're not mine, so don't tell. I'll give them to Sack when it's back."
+          "text": "Four nails for Sack. Sack is out. So I will hold them until Sack is back. I'm good at holding things."
         }
       ]
     },
@@ -85,11 +85,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "Brush sticks the bag right on its front, with the nail heads pointing out."
+          "text": "Brush sticks the bag right on its front, with the pointy side out. Everybody takes one step back."
         },
         {
           "who": "沾光",
-          "text": "From Jar? For me? Then Jar and I are in this together now!"
+          "text": "Jar's bag! And I get to have it? Jar and I are so close! Look, I'm so pointy now! Who wants a hug?"
         }
       ]
     },
@@ -98,11 +98,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "Drip takes the bag and presses it under its bottom, tighter than it holds most things."
+          "text": "Drip pushes the bag under its bottom and holds on tight. Drip never holds on tight to anything."
         },
         {
           "who": "浅浅",
-          "text": "Four of them? I don't know them. ...Leave them with me. This time I can keep them."
+          "text": "Four nails? Never met them! ...Leave them with me. I kept them safe last time. I mean, WHAT last time?"
         }
       ]
     }
@@ -113,7 +113,7 @@
       "until": "once",
       "say": {
         "who": null,
-        "text": "Last night there was one soft knock down at the Bottom. Then it went quiet."
+        "text": "Last night there was one soft knock down at the Bottom. Then it was quiet again."
       }
     }
   ]

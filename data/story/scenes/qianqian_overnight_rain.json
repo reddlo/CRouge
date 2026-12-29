@@ -23,7 +23,7 @@
     ]
   },
   "weight": 3,
-  "stage": "Drip holds a bowl of rain and wants you to take it to Pole in the Yard.",
+  "stage": "Drip, the leaky dish, has a bowl of old rain. It's for Pole, who lives in the Yard.",
   "bind": {
     "empty": {
       "pick": "choose",
@@ -36,16 +36,16 @@
   "lines": [
     {
       "who": "浅浅",
-      "text": "This rain is a night old! Really! ...It spent the night at somebody else's place. I can't keep anything."
+      "text": "This rain is a whole night old! I didn't keep it, of course. A friend did. I would've lost it by dinner!"
     },
     {
       "who": "浅浅",
-      "text": "It's for Pole. Its cloth is as dry as paper, so let it soak one more time. Quick, before the bowl leaks."
+      "text": "It's for Pole! Pole's cloth is so dry, and it misses being wet. Hurry, before the bowl learns leaking from me!"
     }
   ],
   "choices": [
     {
-      "text": "Take the Bowl of Old Rain",
+      "text": "Take the bowl to Pole",
       "need": [
         {
           "belly_empty": 1
@@ -64,17 +64,17 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Take it, take it! Don't spill, or they'll say I leaked it!"
+        "text": "Yes! Thank you! Don't spill it! If you spill it, everybody will say it was me!"
       },
       "later": []
     },
     {
-      "text": "Tell Drip to carry it",
+      "text": "Let Drip carry it",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Me? It'd be an empty bowl when I got there. Pole won't take an empty bowl."
+        "text": "Me? Then Pole gets an empty bowl. I already gave Pole an empty bowl. It didn't like it."
       },
       "later": []
     },
@@ -99,7 +99,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "That works too. Tonight that item starts the fight already full."
+        "text": "Good idea! Now that item starts tonight's fight already full! I wish I was that item!"
       },
       "later": [
         {
@@ -107,14 +107,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "It's still with you after a whole night! You kept it. ...Well, I helped a little."
+            "text": "You kept my rain in your item for a whole night! I helped! I stood nearby and hoped!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Drip holds another bowl of rain, and hides its own bottom behind the bowl.",
+    "stage": "Drip has another bowl of old rain for Pole, and it holds the bowl far away from its own leak.",
     "lines": [],
     "keep_choices": true
   },

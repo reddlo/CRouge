@@ -16,29 +16,29 @@
   "accept": [
     {
       "who": "垫子",
-      "text": "That night I counted one bucket too many. I don't know whose it was. You carry it."
+      "text": "Here's the bucket I counted by mistake. It isn't real, so it's very light. Please don't lose it."
     }
   ],
   "carry": [
     {
       "who": "垫子",
-      "text": "While you carry it, your rival has to fill four buckets to win."
+      "text": "While you carry my extra bucket, your rival has to fill four to win. It's a small mistake, but it helps you."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The neighbor tucks the bucket away, then takes it out again to look, like it's checking that one extra count."
+      "text": "The neighbor looks into the extra bucket, looks at you, and quietly puts the bucket behind its door."
     },
     {
       "who": "垫子",
-      "text": "Done. From now on that house has to fill four buckets. This bucket has an owner now."
+      "text": "So the extra bucket lives there now. From now on, that house has to fill four to win. I'm glad it's gone."
     }
   ],
   "expire": [
     {
       "who": "垫子",
-      "text": "Take as long as you like. ...I'm not counting the days."
+      "text": "Take your time with that bucket. I'm not counting the days. ...Okay, I am. But take your time."
     }
   ],
   "on_deliver": [],

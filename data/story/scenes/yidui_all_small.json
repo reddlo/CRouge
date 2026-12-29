@@ -37,7 +37,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Beans see only small items on your shelf. They think you're copying them.",
+  "stage": "The Beans are 40 beans with a small shop. They think your shelf is copying them.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -50,20 +50,20 @@
   "lines": [
     {
       "who": null,
-      "text": "The Beans are 40 beans who vote on everything. They run a shop that only sells small items."
+      "text": "They only sell small items. And right now, you only have small items."
     },
     {
       "who": "一堆",
-      "text": "The handle's shelf is all small items. It's copying us! We voted, and it's {vote:24}. But it's bad at it. It never argues."
+      "text": "All small items! You're copying us! We voted, and it's {vote:24}! But you never argue. Real beans argue!"
     },
     {
       "who": "一堆",
-      "text": "If it buys one more, it'll look more like us. Do we vote on that?"
+      "text": "One more item, and you're a bean! But you're not round! Bean 22 isn't either! Leave Bean 22 alone!"
     }
   ],
   "choices": [
     {
-      "text": "Buy a 1-slot item",
+      "text": "Pay 2 coins for a 1-slot item",
       "need": [
         {
           "money": 2
@@ -89,12 +89,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It bought one! So it says we're right. It says we're great."
+        "text": "You bought one! You want to be just like us! We're famous!"
       },
       "later": []
     },
     {
-      "text": "Sell 1, hang a big item",
+      "text": "Sell a small item for 3 coins",
       "need": [
         {
           "has": {
@@ -112,7 +112,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It sold one. We voted, and it's {vote:21} that sold is not the same as left."
+        "text": "You sold us one! A new small friend! We voted, and it's {vote:21} for a party!"
       },
       "later": []
     },
@@ -122,13 +122,13 @@
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "It made two rows! What if the rows tie? It doesn't even know how to vote."
+        "text": "Two rows? What if they don't agree? Who wins? You didn't think about this at all!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The Beans line up in a row just as wide as your shelf.",
+    "stage": "Your shelf is all small items again, and the Beans want everybody to know who did it first.",
     "lines": [],
     "keep_choices": true
   },

@@ -22,12 +22,12 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Beans say they're 41, and Mat says 40. The top spot of their pile is empty. They want you to count.",
+  "stage": "The Beans say there are 41 of them. Mat, who counts everything, says 40. Now you have to count, too.",
   "bind": {},
   "lines": [
     {
       "who": "一堆",
-      "text": "We're 41! Mat keeps saying 40. The handle is standing on one of us. It isn't? Well, it was."
+      "text": "We're 41! Mat says 40! So who's missing? If you're missing, say something! ...See? Nobody's missing!"
     },
     {
       "who": "垫子",
@@ -35,11 +35,11 @@
     },
     {
       "who": "一堆",
-      "text": "Count again! And let the handle count too!"
+      "text": "Come on, handle, count us! Nobody move! ...Bean 12 moved! Start over!"
     },
     {
       "who": "垫子",
-      "text": "40. Count again and it's still 40. I don't count the empty spot on top."
+      "text": "40. I counted four times. There's a gap on top, and I don't count gaps."
     }
   ],
   "choices": [
@@ -54,7 +54,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You count 40. Mat says nothing, and it pushes a small item over to your feet."
+        "aside": "You count 40. Mat doesn't say \"I told you so\", but it looks very happy."
       },
       "later": []
     },
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "The handle is on top! Now we're 41! But it weighs nothing. Then nobody is on top."
+        "text": "You're on top! Now we're 41! Free reroll for everybody! I mean, for you!"
       },
       "later": []
     },
@@ -83,7 +83,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You walk off. Behind you the Beans tell Mat to count again, and Mat stays quiet."
+        "aside": "You walk away. The Beans yell \"41!\" Mat says \"40\" without getting up."
       },
       "later": [
         {
@@ -91,14 +91,14 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "We voted, and we're 41. Mat's vote doesn't count. Mat didn't even vote."
+            "text": "Remember when Mat counted us? We voted, and now we're 41! Bean 41 didn't come to the vote. How rude!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Mat counted again, and the Beans told it to count again.",
+    "stage": "The Beans still say they're 41, Mat still says 40, and now they want you to count again.",
     "lines": [],
     "keep_choices": true
   },

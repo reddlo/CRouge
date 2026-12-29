@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "封口",
-      "text": "One letter, sent to the wrong door. It has nothing to do with me. Take it to Brush."
+      "text": "One letter. It came to the wrong door. Take it to Brush. Brush does not need to come here and say thank you."
     }
   ],
   "carry": [
     {
       "who": "封口",
-      "text": "Just deliver it. Do not open it."
+      "text": "Just deliver it. Do not open it. It is Brush's letter. I only had it for a moment."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Brush sticks the letter right on its front. Then it walks past every door, even slower than usual."
+      "text": "Brush sticks the letter on its front. Then it walks past every door on the street, very slowly, twice."
     },
     {
       "who": "沾光",
-      "text": "A letter from Jar, passed on to me! I can't read the words, but the stamp is real."
+      "text": "A letter from Jar! Can you read it to me? No? I can't read either! But it's from JAR! Everybody, look!"
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "The letter did not get there. That has nothing to do with me."
+      "text": "The letter did not get to Brush. It was not my letter, so it is not my problem. Same as ever."
     }
   ],
   "on_deliver": [],

@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 10,
-  "stage": "Mat can't see its own back, so it wants you to take something to Doc.",
+  "stage": "Mat, the old mat under the seesaw, has a sore back. It wants to know what Doc says.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -32,15 +32,15 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "My back always hurts. I can feel four holes in a row, the same space apart, but I can't see them."
+      "text": "My back hurts. I have four small holes in it, all in a row, the same space apart. That's normal, right?"
     },
     {
       "who": "垫子",
-      "text": "This Seat Cushion has a print of the holes. Take it to Doc. If Doc is out, give it to Flip."
+      "text": "This Seat Cushion shows the holes. Take it to Doc. If Doc is out, take it to Flip."
     },
     {
       "who": "垫子",
-      "text": "Ask it to write just two words: worn spots."
+      "text": "I want just two words from Doc: \"worn spots\". No other words, please."
     }
   ],
   "choices": [
@@ -64,7 +64,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Go ahead. If it writes anything else, please don't read it to me."
+        "text": "Thank you. If Doc writes \"worn spots\", tell me. If Doc writes something else, I'm asleep."
       },
       "later": []
     },
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "That doesn't hurt. It fits just right. Why? I have no number for that."
+        "text": "It fits. It doesn't even hurt. That's strange. Why would a worn spot be so round?"
       },
       "later": [
         {
@@ -107,7 +107,7 @@
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "Four. I count four and you count four. So they're worn spots."
+        "text": "You got four too? Good. It's nice when somebody else counts for once."
       },
       "later": []
     }
@@ -127,15 +127,15 @@
       "last": [
         0
       ],
-      "stage": "Mat lies with its back to you. The four small holes in the dent are in a row, and shinier than last time.",
+      "stage": "Mat's back hurts again, and it wants to ask Doc. The four small holes in a row look shinier than last time.",
       "lines": [
         {
           "who": "垫子",
-          "text": "You took the last Seat Cushion. I just made this new one."
+          "text": "You took my last Seat Cushion to Doc. I never asked what the note said. Here's a new one. Let's try again."
         },
         {
           "who": "垫子",
-          "text": "It's still four holes, the same space apart."
+          "text": "It's still four holes in a row. I was hoping for three."
         }
       ]
     },
@@ -144,15 +144,15 @@
         1,
         2
       ],
-      "stage": "Mat lies with its back to you. The four small holes are still in a row. You spent some time here before.",
+      "stage": "Mat's back still hurts, and it still wants to ask Doc. You've seen those four holes in a row before.",
       "lines": [
         {
           "who": "垫子",
-          "text": "Take this Seat Cushion to Doc, and if Doc is out, give it to Flip."
+          "text": "Please take this Seat Cushion to Doc. If Doc is out, Flip can look at it."
         },
         {
           "who": "垫子",
-          "text": "It's still four holes. No more than before."
+          "text": "I still have four holes. I count them every morning. It never gets better, but it's always four."
         }
       ]
     }

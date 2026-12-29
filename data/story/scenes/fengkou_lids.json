@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Jar sees two items with lids on your shelf. It doesn't want you to open them in front of it.",
+  "stage": "Jar, the closed jar at the Bottom, sees two items with lids on your shelf. It really wants them to stay closed.",
   "bind": {
     "lid": {
       "pick": "first",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "封口",
-      "text": "If it has a lid, nobody needs to look. Please do not open lids in front of me."
+      "text": "You have nice lids. Please keep them closed. What is under a lid is private."
     },
     {
       "who": "封口",
-      "text": "Each house knows what is under its own lid. And if it doesn't know, that is fine too."
+      "text": "First somebody opens one lid. Then they want to open the next one. And where does it end? At my house."
     }
   ],
   "choices": [
@@ -64,7 +64,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "No need. Please close it. ...Please close it."
+        "text": "Please close it. Please close it. ...Is it closed? I am not looking until it is closed."
       },
       "later": []
     },
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "I will keep it for one night. I won't ask what is inside, so please don't ask me."
+        "text": "I will keep it for one night. We will both stay closed. It will be very nice."
       },
       "later": [
         {
@@ -101,14 +101,14 @@
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "Please do not knock. Nobody knocks at my door.",
-        "aside": "Dong."
+        "text": "Please do not knock on lids. What if something knocks back?",
+        "aside": "Dong! It sounds very empty."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Jar's lid presses down a tiny bit more.",
+    "stage": "Jar sees two items with lids on your shelf again, and it pushes its own lid down tighter.",
     "lines": [],
     "keep_choices": true
   },

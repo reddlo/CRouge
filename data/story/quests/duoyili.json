@@ -15,29 +15,29 @@
   "accept": [
     {
       "who": "一堆",
-      "text": "It's going to stay at Drip's for a few nights. The handle picked it. The one it picked can't be mad at us!"
+      "text": "This bean is going to live with Drip for a while. YOU picked it, handle! So if it's sad, it's sad at you!"
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "Is it still in your item? It is. Does it miss us? Let's vote."
+      "text": "Is our bean still in your item? Is it okay? Did it ask about us? Tell it we're not crying!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Drip sets the bean in its deepest end. Then it stands on its three legs and doesn't dare to move."
+      "text": "Drip puts the bean in its deepest spot, far away from the leak. Then it stands still and doesn't dare to move."
     },
     {
       "who": "浅浅",
-      "text": "Keep a bean? Me? ...Come look in the morning. Not too early. It won't know yet if it's staying."
+      "text": "I get to keep a BEAN? Me? Come back in the morning and see IF it's still here! I mean, THAT it's still here!"
     }
   ],
   "expire": [
     {
       "who": "一堆",
-      "text": "It didn't go. It came back! Then it's {vote:20} again."
+      "text": "Our bean never got to Drip's! It came back! We're so happy! ...And now it's {vote:20} again. Oh no."
     }
   ],
   "on_deliver": [
@@ -61,7 +61,7 @@
       "until": "once",
       "say": {
         "who": "浅浅",
-        "text": "It's still here! It made up its mind and stayed. ...Don't look too long, or it'll think again."
+        "text": "Remember the bean you brought me? It's still here! It can leave any time, and it doesn't! I told everybody!"
       }
     }
   ]

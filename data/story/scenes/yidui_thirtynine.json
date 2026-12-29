@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "One bean went to stay at Drip's. Without it, every vote passes right away, and the Beans aren't used to that.",
+  "stage": "One bean went to live with Drip. Now there are 39, and their votes never tie. They hate it.",
   "bind": {},
   "lines": [
     {
       "who": "一堆",
-      "text": "Vote on what to sell today. It's {vote:20}. Passed! That's it? We used to argue about this until night."
+      "text": "What do we sell today? It's {vote:20}! Done! ...Wait, that's all? We used to argue about that until it got dark!"
     },
     {
       "who": "一堆",
-      "text": "Vote on if we're used to it. It's {vote:21}, and we're not. That passed too. This is no fun."
+      "text": "Do we like it better this way? It's {vote:21} for no! Done again! This is terrible! Somebody please argue with us!"
     }
   ],
   "choices": [
     {
-      "text": "Buy 1 more, nice and fast",
+      "text": "Pay 3 coins for a small item",
       "need": [
         {
           "money": 3
@@ -58,7 +58,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "Sold! That was fast. It didn't even ask for a lower price. Nothing is fun now."
+        "text": "Sold! So fast! We didn't even argue about the price! ...We miss arguing about the price."
       },
       "later": []
     },
@@ -80,7 +80,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It wants us to argue, but every vote just passes. Let's call that bean back. Let's vote."
+        "text": "You're waiting for us to argue? So sweet! ...No, we all agree. Take a free reroll!"
       },
       "later": []
     },
@@ -99,13 +99,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "It's still here! It leaked out of my dish twice and climbed back in! It wants to stay!"
+        "text": "The bean is still here! It fell out of me twice and climbed back in! It LIKES it here!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The Beans are one bean short, and the shop opens very fast.",
+    "stage": "One bean still lives with Drip, so the other 39 never have a tie, and they still hate it.",
     "lines": [],
     "keep_choices": true
   },

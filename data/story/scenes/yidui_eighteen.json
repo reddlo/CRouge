@@ -21,20 +21,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The 18 beans that lost the vote want to move out. They want a ride to the Boxes' place.",
+  "stage": "The Beans voted. The 18 that lost are angry, and they want to live with the Boxes.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "The Beans vote on everything. Now the short pile is climbing into a bag."
+      "text": "The 18 angry beans climb into a bag. The other 22 help them pack."
     },
     {
       "who": "一堆",
-      "text": "We voted on splitting up, and it's {vote:22}. The 18 that lost are leaving. We didn't lose!"
+      "text": "The vote was {vote:22}. The 18 that lost say they're moving out! We say good! They say good! We say it louder!"
     },
     {
       "who": "一堆",
-      "text": "The Boxes have three empty steps, six beans on each. Will we like it? We voted. We will."
+      "text": "The Boxes have three empty steps. That's six beans on each! The math took all 40 of us!"
     }
   ],
   "choices": [
@@ -55,12 +55,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It took the bag! It's not on our side or their side. So it must be fair."
+        "text": "Bye, 18! Don't write to us! ...Write a little! Don't shake them, handle!"
       },
       "later": []
     },
     {
-      "text": "Push the short pile back",
+      "text": "Put the 18 beans back",
       "need": [],
       "now": [
         {
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "We're back on the pile. It's still {vote:22}, so nothing changed. We'll leave tomorrow."
+        "text": "We're back together! It's still {vote:22}, but we're angry together! Free reroll!"
       },
       "later": []
     },
@@ -86,13 +86,13 @@
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "It won't go. Does it want to split up too? It's only one. It can't split."
+        "text": "Whose side are you on? Both? Then split up, like us! Oh. There's only one of you."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The Beans are in a tall pile and a short pile again.",
+    "stage": "The Beans are in a tall pile and a short pile again, and the short one wants to move out.",
     "lines": [],
     "keep_choices": true
   },
@@ -104,15 +104,15 @@
       "last": [
         0
       ],
-      "stage": "The Beans are in two piles again. The short pile is back in a bag, tied tighter than last time.",
+      "stage": "The Beans are in two piles again. The 18 that lost are back in the bag, and it's tied tighter than last time.",
       "lines": [
         {
           "who": "一堆",
-          "text": "Those 18 went over there and came back. The steps at the Boxes' place were too small."
+          "text": "Remember the 18 that moved to the Boxes? They came back! They say the steps were too small. We say they missed us!"
         },
         {
           "who": "一堆",
-          "text": "It's 18 again this time. Are they the same 18? We have to vote on that."
+          "text": "Now 18 beans want to leave again. Is it the same 18? Nobody knows! They all look like beans!"
         }
       ]
     },
@@ -121,15 +121,15 @@
         1,
         2
       ],
-      "stage": "The Beans are in a tall pile and a short pile. The short pile didn't get to leave last time, and its bag is still tied.",
+      "stage": "The Beans are in two piles again. The 18 in the short pile never got to the Boxes last time. Their bag is still packed.",
       "lines": [
         {
           "who": "一堆",
-          "text": "The 18 that lost still want to move out. They didn't make it last time."
+          "text": "The 18 that lost still want to move out! They never got to the Boxes last time. They've been sitting in that bag, singing angry songs!"
         },
         {
           "who": "一堆",
-          "text": "The Boxes still have empty steps. It's {vote:22}, so this time we go."
+          "text": "The Boxes still have three empty steps, and it's still {vote:22}. Please take the 18 this time! They know a LOT of angry songs!"
         }
       ]
     }

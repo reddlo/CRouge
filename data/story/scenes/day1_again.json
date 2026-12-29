@@ -29,16 +29,16 @@
     }
   },
   "weight": 10,
-  "stage": "It's a new run. That half plank on Main Street needs one more again, so they grab a handle. It's you.",
+  "stage": "A new run! The seesaw on Main Street needs one more neighbor. Everybody looks around. Then they look at you.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "Mat counts the fights from under the plank. The closed jar at the Bottom has a sign that counts its nights there."
+      "text": "Mat lies under the plank and counts the fights. Jar, down at the Bottom, has a sign that counts its nights."
     },
     {
       "who": "垫子",
-      "text": "Today is fight {dianzi_n}. Nights off: zero. Nobody asked."
+      "text": "Today is fight {dianzi_n}. Nights off: zero. Nobody asked, but I like saying it."
     },
     {
       "who": "封口",
@@ -67,12 +67,12 @@
       "later": []
     },
     {
-      "text": "Check Mat's count and the sign",
+      "text": "Compare the two numbers",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "They're {dianzi_gap} apart. I didn't miss any. The missing {dianzi_gap} is not mine to count."
+        "text": "They're {dianzi_gap} apart? I never missed a fight. So that {dianzi_gap} can't be mine."
       },
       "later": []
     },
@@ -87,7 +87,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You find a coin on the way. Nobody says it's theirs."
+        "aside": "You find a coin on the way. Nobody says it's theirs, so now it's yours."
       },
       "later": []
     }
@@ -107,15 +107,15 @@
       "last": [
         0
       ],
-      "stage": "It's the same half plank, and it's empty again. You stood on it last time, and it never moved.",
+      "stage": "The same seesaw needs one more neighbor again. You stood on it last time, and it never moved.",
       "lines": [
         {
           "who": "垫子",
-          "text": "Today is fight {dianzi_n}. Nights off: zero. Nobody asked, but I'm telling you."
+          "text": "Today is fight {dianzi_n}. Nights off: zero. Oh, it's you again. Then you've heard this before."
         },
         {
           "who": "封口",
-          "text": "Night {fengkou_n} at the Bottom. If you stood on a plank last time, please do not stand again."
+          "text": "Night {fengkou_n} at the Bottom. If you stood on a plank last time, please do not do it again."
         }
       ]
     },
@@ -124,11 +124,11 @@
         1,
         2
       ],
-      "stage": "It's the same half plank. The number on the sign went up again, and so did Mat's.",
+      "stage": "The same seesaw needs one more neighbor again. The number on Jar's sign went up, and so did Mat's count.",
       "lines": [
         {
           "who": "垫子",
-          "text": "Fight {dianzi_n}. Nights off: zero. Last time it was {dianzi_gap} apart, and it's {dianzi_gap} apart now."
+          "text": "Fight {dianzi_n}. Nights off: zero. The sign and I were {dianzi_gap} apart last time. Still {dianzi_gap} apart."
         },
         {
           "who": "封口",
@@ -140,11 +140,11 @@
   "repeat": {
     "short": {
       "after_seen": 2,
-      "stage": "The half plank on Main Street needs one more again, and it's you again.",
+      "stage": "The seesaw on Main Street needs one more neighbor. This time nobody looks around. They all just look at you.",
       "lines": [
         {
           "who": "垫子",
-          "text": "Today is fight {dianzi_n}. Nobody asked, but I'm telling you."
+          "text": "Today is fight {dianzi_n}. I know, you didn't ask. You never ask. I still like saying it."
         }
       ]
     }

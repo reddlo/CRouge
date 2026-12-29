@@ -20,7 +20,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip holds a flat little puddle. It wants you to carry it up so Flip can look in it.",
+  "stage": "Drip, the leaky dish, made a mirror puddle. It wants Flip to look into it.",
   "bind": {
     "empty": {
       "pick": "choose",
@@ -33,15 +33,15 @@
   "lines": [
     {
       "who": null,
-      "text": "Flip the fixer hangs on its rope right above Drip. It never looks down."
+      "text": "Flip the fixer hangs up above and never looks down. It says its tool bag is empty."
     },
     {
       "who": "浅浅",
-      "text": "Flip always thinks its bag is empty. It's not! I'm under it every day, and I can see in my water!"
+      "text": "That bag is NOT empty! I'm under it all day, and I can see it in my water!"
     },
     {
       "who": "浅浅",
-      "text": "Take this up and let it look. Don't say what's in there. Let it see. Quick, the water is leaving!"
+      "text": "Take this puddle up, so Flip can see it too! Quick, before the puddle leaves!"
     }
   ],
   "choices": [
@@ -65,17 +65,17 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Keep it level! If it tips, there's nothing to see."
+        "text": "Keep it flat! Walk slowly! No, walk fast! No, slowly! Just don't walk like me!"
       },
       "later": []
     },
     {
-      "text": "Tell Drip to carry it up",
+      "text": "Let Drip carry it up",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "I can't reach, and it won't come down. ...Okay. Then that's that."
+        "text": "Me? Climb up there? With water? Okay! What could go wrong? ...Don't answer that!"
       },
       "later": [
         {
@@ -83,7 +83,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "I carried it up! It spilled halfway. Flip didn't look down, but I saw Flip in it."
+            "text": "I carried that puddle up to Flip! Well, half of it. Well, one drop. Flip didn't look. But it was a good drop!"
           }
         }
       ]
@@ -109,13 +109,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "That works too. If it stays a night with you, it still stayed a night. I'm counting that."
+        "text": "That's good too! Now that item starts tonight's fight full of water! I'm so jealous!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Drip holds a flat little puddle again and nods toward Flip up above.",
+    "stage": "Drip, the leaky dish, made another mirror puddle, and it still wants Flip to look into it.",
     "lines": [],
     "keep_choices": true
   },

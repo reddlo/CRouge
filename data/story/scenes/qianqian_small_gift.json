@@ -23,21 +23,21 @@
     ]
   },
   "weight": 3,
-  "stage": "Drip saved up one tiny thing. It wants you to quietly put it inside Parcel.",
+  "stage": "Drip, the leaky dish, saved a tiny present. It wants you to put it inside Parcel.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "Parcel is empty inside and doesn't know it. Put this in for me. Don't tell Parcel it was empty before."
+      "text": "Parcel is a package with nothing inside, and it doesn't know! Please put this in! But don't say it was empty!"
     },
     {
       "who": "浅浅",
-      "text": "I know how it feels to have nothing inside. ...I mean, so I've heard. Quick, while I still have it!"
+      "text": "I know how it feels to have nothing inside. I mean, a friend told me. Quick, while I still have it!"
     }
   ],
   "choices": [
     {
-      "text": "Take it and put it in Parcel",
+      "text": "Take the present to Parcel",
       "need": [
         {
           "belly_empty": 1
@@ -56,7 +56,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Go, go! It won't stay with me. ...Don't say it's from me. Or do. That's fine too."
+        "text": "Go, go! And don't say it's from me! Or say it! No, don't! ...Maybe say it a little."
       },
       "later": []
     },
@@ -66,7 +66,7 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Back with me? ...See, it rolled away. Even it knows I can't keep things."
+        "text": "Back to me? Aww, look, it wants to stay! ...No, there it goes. That's okay. I'm used to it."
       },
       "later": []
     },
@@ -88,13 +88,13 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "Drip came to see me? It looked at me and went quiet, like they all do. ...But only for a moment."
+        "text": "Drip came to visit me! It was so nice, and a bit wet. All good! I'll make things cheaper for you."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Drip leans in again and tries to talk quietly, but it's not very quiet.",
+    "stage": "Drip has another tiny present for Parcel, and it's trying very hard to whisper about it.",
     "lines": [],
     "keep_choices": true
   },
@@ -106,15 +106,15 @@
       "last": [
         0
       ],
-      "stage": "Drip saved up one more tiny thing, and it wants you to put it inside Parcel.",
+      "stage": "Drip has one more tiny present for Parcel. It's worried that the first one is lonely in there.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "Did you deliver the last one? Don't tell me. If you tell me, I'll want it back."
+          "text": "Did the last present get into Parcel? No, don't tell me! I'll start to miss it!"
         },
         {
           "who": "浅浅",
-          "text": "Put this one in Parcel too. Don't tell it that it was empty before."
+          "text": "Please put this one in Parcel, too! And don't tell Parcel it used to be empty! It's so proud right now!"
         }
       ]
     },
@@ -123,15 +123,15 @@
         1,
         2
       ],
-      "stage": "Drip saved up one more tiny thing to put inside Parcel. The last one never got in.",
+      "stage": "Drip has another tiny present to put inside Parcel. The last one never got there.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "The last one never got in. I saved up one more, and I still have it, so hurry!"
+          "text": "The last present never got to Parcel? That's okay! I lose things too! I saved another one! Hurry!"
         },
         {
           "who": "浅浅",
-          "text": "Put it in Parcel. I've heard how it feels to have nothing inside."
+          "text": "Parcel still has nothing inside! And it doesn't know! But I know, and I can't sleep!"
         }
       ]
     }

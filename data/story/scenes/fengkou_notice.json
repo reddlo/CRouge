@@ -23,20 +23,20 @@
     ]
   },
   "weight": 3,
-  "stage": "A letter came to Jar's door by mistake. Jar wants you to pass it on to Brush.",
+  "stage": "A letter for Brush came to Jar's door by mistake. Jar wants you to take it to Brush.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "Brush, full of paste, slides slowly past the door. A spot of paint on it matches Jar's door frame."
+      "text": "Brush, covered in paste, walks past. It has paint on it. Jar's door is missing some paint."
     },
     {
       "who": "封口",
-      "text": "One letter, sent to the wrong door. It has nothing to do with me. Neither does that paint."
+      "text": "This letter came to the wrong door. It is not mine. The paint on Brush is mine."
     },
     {
       "who": "沾光",
-      "text": "For me? Passed on by Jar? I'll stick it right on my front! You all saw that, right?"
+      "text": "A letter for me? From Jar? We're such good friends! I'll stick it on my front!"
     }
   ],
   "choices": [
@@ -57,7 +57,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Just deliver it. Do not open it."
+        "text": "Just deliver it. Do not open it. And do not let Brush hug you."
       },
       "later": []
     },
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "It's on! See that? It's from Jar! I can't read the words, but I know that door!"
+        "text": "It's on! A letter from Jar! What does it say? I can't see it. It's stuck to my front."
       },
       "later": []
     },
@@ -92,13 +92,13 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "I have taken that paint back. Here are two coins. We will not talk about this again."
+        "text": "That is my paint. Thank you. Here are two coins. We will not talk about this."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Brush is moving very slowly past Jar's door again.",
+    "stage": "Another letter for Brush came to Jar's door, and Brush walks past very slowly, hoping to get it.",
     "lines": [],
     "keep_choices": true
   },
@@ -110,15 +110,15 @@
       "last": [
         0
       ],
-      "stage": "The bare spot on Jar's door frame is a little bigger. Brush is slowly passing by again.",
+      "stage": "Another letter for Brush came to Jar's door. The spot where the door is missing paint got a little bigger.",
       "lines": [
         {
           "who": "封口",
-          "text": "One more letter for the wrong door. We will not talk about the last one."
+          "text": "One more letter at the wrong door. We will not talk about the last one. Please take it to Brush."
         },
         {
           "who": "沾光",
-          "text": "Another one? Jar wrote to me again?"
+          "text": "Another letter? Jar can't stop writing to me! I have to tell everybody!"
         }
       ]
     },
@@ -127,15 +127,15 @@
         1,
         2
       ],
-      "stage": "Another letter came to Jar's door by mistake, and Jar wants it passed on. Brush walks by with its paint spot facing the door.",
+      "stage": "Another letter for Brush came to Jar's door. Brush walks past, and turns so that Jar can see the paint on it.",
       "lines": [
         {
           "who": "封口",
-          "text": "One letter. It has nothing to do with me."
+          "text": "One letter. It came to the wrong door. It is for Brush. It is always for Brush."
         },
         {
           "who": "沾光",
-          "text": "Stick it on me? Sure! This time it goes right on my front."
+          "text": "Is that letter for me? Don't tell me, I want a surprise! Is it from Jar? It's from Jar, right?"
         }
       ]
     }

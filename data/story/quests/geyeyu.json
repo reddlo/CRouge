@@ -15,29 +15,29 @@
   "accept": [
     {
       "who": "浅浅",
-      "text": "This rain really is a night old. It spent the night at somebody else's. Take it to Pole for one more soak."
+      "text": "This rain is from last night! Take it to Pole in the Yard, so its poor dry cloth can get wet again!"
     }
   ],
   "carry": [
     {
       "who": "浅浅",
-      "text": "It's still there, right? With you, sure. With me it would be long gone."
+      "text": "Is the rain still in the bowl? All of it? Wow! With me, it would be long gone!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Pole pours the whole bowl on the black cloth at its end. The cloth sinks, and Pole sinks with it."
+      "text": "Pole pours the whole bowl over its black cloth. The wet cloth gets heavy, and Pole sinks a little with it."
     },
     {
       "who": "晒两天",
-      "text": "I'm wet! Back home it's this wet every day. Look, I'm closer to the ground."
+      "text": "I'm wet! Just like in the old days! I feel so heavy and happy! ...I'm still leaving in two days. Maybe three."
     }
   ],
   "expire": [
     {
       "who": "晒两天",
-      "text": "The cloth on my pole dried out a bit more. That's fine. Two more days and I go down."
+      "text": "That rain never came, and my cloth is drier than ever. That's fine. I'm leaving in two days anyway."
     }
   ],
   "on_deliver": [],

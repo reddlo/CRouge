@@ -23,20 +23,20 @@
     ]
   },
   "weight": 3,
-  "stage": "A note slides out under Jar's door. It has just three words on it: same as ever.",
+  "stage": "A note comes out from under Jar's door. It's for Pipe. It says: same as ever.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "Pipe, the bent pipe that carries messages, waits at the door. It carries spoken words, not notes."
+      "text": "Pipe, the message pipe, waits outside. It only carries spoken words, and Jar won't say them."
     },
     {
       "who": "过堂",
-      "text": "Jar always sends the same three words, but it won't say them. So please bring the note to my place."
+      "text": "It's the same three words every day, but Jar never says them! Can you bring the note to my place?"
     },
     {
       "who": "过堂",
-      "text": "Half of an old message from Jar is still stuck in my bend: \"It's on me.\""
+      "text": "I still have half of an old message from Jar in my bend: \"It's on me.\" I lost the other half."
     }
   ],
   "choices": [
@@ -58,7 +58,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "A paper slides out under Jar's door: \"Just deliver it.\""
+        "aside": "One more note comes out: \"Just deliver it.\""
       },
       "later": []
     },
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Please don't listen. ...Hmmm. \"It's on me.\" I carried that one, and I have no opinion."
+        "text": "Hear it? \"It's on me.\" It goes around and around in there. Who was it for? I'd rather not say."
       },
       "later": []
     },
@@ -87,7 +87,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "There's a coin on the road, and nobody says it's theirs."
+        "aside": "You find a coin on the road. Nobody says it's theirs, so now it's yours."
       },
       "later": [
         {
@@ -95,14 +95,14 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "I told them you were \"just passing by\" yesterday. My bend rang a little, but it's nothing."
+            "text": "Yesterday you walked right past Jar's door and me. I told everybody about it. It was a slow day for news."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Pipe stops for a bit at Jar's door again.",
+    "stage": "Pipe the message pipe waits at Jar's door again, and there's a new note with the same three words.",
     "lines": [],
     "keep_choices": true
   },

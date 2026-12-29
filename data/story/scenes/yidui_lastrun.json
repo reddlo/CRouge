@@ -27,16 +27,16 @@
     }
   },
   "weight": 3,
-  "stage": "At the Beans' shop, all 40 beans lean toward you. They're sure you're the handle that once took one of them away.",
+  "stage": "The Beans run a shop on Main Street. Once, a handle took one of them away. All 40 stare at you. Was it you?",
   "bind": {},
   "lines": [
     {
       "who": "一堆",
-      "text": "A handle took one of us away once. We voted, and it's {vote:21} that it's this one. It's bent the same way."
+      "text": "A handle took one of us away once! Was it you? You're bent the same way! We voted, and it's {vote:21}: it was you!"
     },
     {
       "who": "一堆",
-      "text": "That bean came back by itself later. It says it wasn't this handle. But it doesn't get a say. It was there."
+      "text": "That bean came back later. It says it was another handle. But what does that bean know? It was only there!"
     }
   ],
   "choices": [
@@ -50,12 +50,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It turned around. The back looks the same too. Vote: it's this one. Passed!"
+        "text": "From the back, you look exactly like a handle! So it was you! We knew it! Welcome back!"
       },
       "later": []
     },
     {
-      "text": "Buy a 1-slot item and go",
+      "text": "Pay 2 coins for a 1-slot item",
       "need": [
         {
           "money": 2
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It bought and left. The last one bought and left too. So it's this one."
+        "text": "You paid with coins? The other handle paid with coins, too! That can't be an accident!"
       },
       "later": []
     },
@@ -89,7 +89,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You walk around. Behind you, the Beans are still voting on if you are you."
+        "aside": "You walk around the shop. Behind you, the Beans start a new vote: are you really you?"
       },
       "later": [
         {
@@ -97,14 +97,14 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "It walked around us last time. Then it's not this one. It's {vote:20}, so who knows."
+            "text": "Last time you walked around our shop. So we voted again: are you that handle? It's {vote:20}. We'll never know!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The Beans are leaning your way again.",
+    "stage": "The Beans are staring at you again, because they still think you once took one of them away.",
     "lines": [],
     "keep_choices": true
   },

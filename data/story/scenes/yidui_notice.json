@@ -23,7 +23,7 @@
     ]
   },
   "weight": 3,
-  "stage": "The Beans say one bean is missing. They made a notice and want Pipe to spread the word.",
+  "stage": "The Beans are missing one bean. They made a notice, and Pipe has to read it out.",
   "bind": {
     "outer": {
       "pick": "outermost",
@@ -33,11 +33,11 @@
   "lines": [
     {
       "who": "一堆",
-      "text": "Take this notice to Pipe. Don't say \"lost\"! It says \"not counted yet\". It isn't lost. It's just not here."
+      "text": "Please take this to Pipe! It does NOT say \"lost\"! It says \"not counted yet\"! Nobody is lost! We just can't find it!"
     },
     {
       "who": "过堂",
-      "text": "The Beans told me to say: \"Not counted yet.\" Those are their words. How long is \"yet\"? I have no opinion."
+      "text": "The Beans want me to say \"not counted yet\". I can also say \"lost\", but then all of them start to cry."
     }
   ],
   "choices": [
@@ -61,17 +61,17 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It took it. Can it read? It doesn't need to read. It just delivers."
+        "text": "Thank you! It's a very good notice. We voted on every single word!"
       },
       "later": []
     },
     {
-      "text": "Cross out the word lost",
+      "text": "Look for the word lost",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "That word isn't on there. It's {vote:21} that it never was. Who said lost?"
+        "text": "That word isn't on there! We voted {vote:21} to never say \"lost\"! ...Oh no, we said \"lost\"!"
       },
       "later": []
     },
@@ -90,13 +90,13 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It put the notice up on its shelf for us. That's pretty high up. Can that one bean see it?"
+        "text": "You put it up on your shelf! It's so high! Now our bean can see it from anywhere!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The Beans made another notice, with one word less this time.",
+    "stage": "The Beans are still missing one bean, so they made another notice for Pipe.",
     "lines": [],
     "keep_choices": true
   },
@@ -107,15 +107,15 @@
       "last": [
         0
       ],
-      "stage": "The Beans hand you another notice. It has one word less than the last one.",
+      "stage": "One of the Beans is still missing. They made another notice for Pipe. It has one word less than the last one.",
       "lines": [
         {
           "who": "一堆",
-          "text": "Here's another one. Pipe passed on the last one, but that bean still isn't counted."
+          "text": "Here's a new notice for Pipe! The last one went all over the street, but our bean didn't answer. Maybe it's a slow reader!"
         },
         {
           "who": "过堂",
-          "text": "The Beans told me to say: \"Still not counted yet.\""
+          "text": "Now they want me to say \"STILL not counted yet\". I said it to every house. I even said it to a tree."
         }
       ]
     },
@@ -124,15 +124,15 @@
         1,
         2
       ],
-      "stage": "The Beans made another notice for Pipe. The last one never got out.",
+      "stage": "One of the Beans is missing, and they made another notice for Pipe. The last one never got there.",
       "lines": [
         {
           "who": "一堆",
-          "text": "The last one never got out. This time we wrote it more clearly."
+          "text": "The last notice never got to Pipe! So we made a new one, with bigger letters! Please take it! Our bean can't wait forever!"
         },
         {
           "who": "过堂",
-          "text": "The Beans told me to say: \"Not counted yet.\" Those are their words."
+          "text": "The Beans want me to say \"not counted yet\". I'm ready. I was ready last time, too."
         }
       ]
     }

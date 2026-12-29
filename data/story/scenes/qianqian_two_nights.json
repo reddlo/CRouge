@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip comes up to your shelf. You kept two deliveries overnight, and it wants to see how you do it.",
+  "stage": "Drip, the leaky dish, stares at your shelf. You kept two deliveries all night, and you didn't lose any of them.",
   "bind": {
     "held": {
       "pick": "first",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "浅浅",
-      "text": "Two of them! Both still here! After a whole night! How do you keep them?"
+      "text": "Two of them! Both still here! After a whole night! How do you DO that?"
     },
     {
       "who": "浅浅",
-      "text": "Don't teach me. I still couldn't do it. I'll just stay close and hope a little of it rubs off."
+      "text": "No, don't tell me. I'd only forget it. Can I just stand next to you and hope?"
     }
   ],
   "choices": [
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "I'm just near it. I'm not touching. ...It didn't go! A whole night and it didn't go!"
+        "text": "I'm not touching it! I'm only standing next to it! ...Oops. Now it's full of water."
       },
       "later": []
     },
@@ -78,7 +78,7 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Higher up is right. If it stays near me, it'll learn bad habits."
+        "text": "Good idea! Keep it away from me! I would keep it away from me too!"
       },
       "later": []
     },
@@ -104,13 +104,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "One coin? ...Okay, it's gone. But I let it go this time. You saw that."
+        "text": "A coin! I'll practice keeping it! ...It's gone. But thank you! My shop is cheaper for two days!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Drip comes up close to your items that hold deliveries again.",
+    "stage": "Drip is back to stare at your shelf, because you still have your deliveries and it can't believe it.",
     "lines": [],
     "keep_choices": true
   },

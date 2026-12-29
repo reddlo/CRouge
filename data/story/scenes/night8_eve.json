@@ -20,12 +20,12 @@
     "history": null
   },
   "weight": 10,
-  "stage": "It's Night 8. Nobody else is fighting tonight. Everyone came to watch you and Jar.",
+  "stage": "It's Night 8. You fight Jar, the boss of the street. Everybody came to watch.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "That plank has never moved. A wood post holds it up, and Mat lies next to the post."
+      "text": "Jar's plank has never moved. Nails hold it down. Mat lies by the post that holds it up."
     },
     {
       "who": "封口",
@@ -33,11 +33,11 @@
     },
     {
       "who": "垫子",
-      "text": "Fight {dianzi_n}. Nights off: zero. I'll call each nail that pops. When all are out, the plank can move."
+      "text": "Fight {dianzi_n}. Nights off: zero. I'll call every nail that pops out. Then the plank can move."
     },
     {
       "who": "垫子",
-      "text": "...Fine, one night off, when you filled in. I can still count tonight.",
+      "text": "...Okay, one night off. You filled in for me. I won't miss tonight.",
       "when": {
         "flags_all": [
           "垫子.歇过"
@@ -62,7 +62,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You step on the plank. It doesn't move, and nobody says, \"It's just a handle.\""
+        "aside": "You step on the plank. It doesn't move. This time nobody says, \"It's just a handle.\""
       },
       "later": []
     },
@@ -82,7 +82,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The top of the post is worn white. Something else used to sit here."
+        "aside": "The top of the post is worn white. Something flat used to be here."
       },
       "later": []
     },
@@ -105,7 +105,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "The post has my spot now, so I can't go back. I'll pull out one loose nail for you."
+        "text": "I can't. The post has my spot. But I'll pull out one loose nail for you. ...That felt good."
       },
       "later": []
     }
@@ -126,7 +126,7 @@
         0,
         2
       ],
-      "stage": "It's Night 8, and tonight you fight Jar. The plank sits at the same angle. A post holds it up, Mat lies next to it, and nobody set up a shelf.",
+      "stage": "It's Night 8, and you fight Jar. The plank is just as flat as last time. A post holds it up, Mat lies next to it, and everybody is watching.",
       "lines": [
         {
           "who": "封口",
@@ -134,11 +134,11 @@
         },
         {
           "who": "垫子",
-          "text": "It's not my job to hold it today, so I'll count from the side. Fight {dianzi_n}. Nights off: zero."
+          "text": "The post is holding up the plank tonight, so I have time to count. Fight {dianzi_n}. Nights off: zero."
         },
         {
           "who": "垫子",
-          "text": "It doesn't matter how many nails I called last time. I start from one."
+          "text": "I called the nails last time, too. But somebody put them all back. So tonight I start at one."
         }
       ]
     },
@@ -146,7 +146,7 @@
       "last": [
         1
       ],
-      "stage": "It's Night 8, and tonight you fight Jar. The plank sits at the same angle. The water mark by the post is longer than last time.",
+      "stage": "It's Night 8, and you fight Jar again. The plank still hasn't moved. The water mark by the post is longer than last time.",
       "lines": [
         {
           "who": "封口",
@@ -154,11 +154,11 @@
         },
         {
           "who": "垫子",
-          "text": "It's not my job to hold it today, so I'll count from the side. Fight {dianzi_n}. Nights off: zero."
+          "text": "The post has my spot, so I'll count from over here. Fight {dianzi_n}. Nights off: zero."
         },
         {
           "who": "垫子",
-          "text": "You stood by the post last time. The post doesn't remember you, but I do."
+          "text": "You stood next to the post last time. It doesn't remember you. It's a post. But I remember you."
         }
       ]
     }
@@ -166,7 +166,7 @@
   "repeat": {
     "short": {
       "after_seen": 2,
-      "stage": "It's Night 8. Nobody set up a shelf, and everybody came to watch.",
+      "stage": "It's Night 8 again. Nobody else is fighting tonight. Everybody came to watch you and Jar.",
       "lines": [
         {
           "who": "封口",

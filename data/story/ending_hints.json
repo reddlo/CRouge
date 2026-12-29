@@ -1,8 +1,8 @@
 {
  "_说明": "五个结局各一句线索：还没碰到的结局，在结局页和图鉴里各露一句，像居民说漏了嘴，不写条件。who 是说话那位的编号，显示时换成现在的叫法。",
- "先住下": {"who": "晒两天", "text": "I have one spare rope ready. Two days. We'll need it in two days."},
- "动了一下": {"who": "掂掂", "text": "Don't just hang your items and look at them. If you swallow one, I'll know when I weigh you."},
- "本户": {"who": "拿着呢", "text": "Hold somebody's thing long enough, and it stops feeling like theirs. Don't tell."},
- "今晚我来": {"who": "垫子", "text": "If somebody filled in for me one night... I didn't say that. I didn't count."},
- "平": {"who": "封口", "text": "The two marks on the lid are not footprints. Please do not stand on it."}
+ "先住下": {"who": "晒两天", "text": "I packed one more rope, just for you. We're leaving in two days. You and me. In two days."},
+ "动了一下": {"who": "掂掂", "text": "You only hang your items up. Did you ever try to swallow one? I would see it when I weigh you."},
+ "本户": {"who": "拿着呢", "text": "If you hold somebody's delivery long enough, it starts to feel like yours. Don't tell anybody I said that."},
+ "今晚我来": {"who": "垫子", "text": "If somebody took my place for one night... No. Forget it. I didn't say that. I didn't count it either."},
+ "平": {"who": "封口", "text": "The two marks on my lid are not footprints. Nobody ever stood up there. Please do not stand up there."}
 }

@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip runs up with a gift for you. Drip is a flat dish that leaks, and all that's left in it is a wet spot.",
+  "stage": "Drip, a flat dish with a leak, runs up to give you a gift. All that's left of the gift is a wet spot.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "I saved you something good! It was just here. Really! Look, the spot is still wet."
+      "text": "I saved you something really good! It was right here! Look, the spot is still wet! That was it!"
     },
     {
       "who": "浅浅",
-      "text": "I don't leak. Leaking is when a thing wants to go. I LET it go. Can't you see the difference?"
+      "text": "And I don't LEAK! I just let things go. Quickly. All the time. Even when I don't want to."
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "It's back! I told you it didn't go far! But it's only for tonight, okay?"
+        "text": "It came back! Nothing ever comes back to me! Take it! But it's only for tonight, okay?"
       },
       "later": [
         {
@@ -58,7 +58,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "This morning's item is gone, huh? See, I told you it was for one night only."
+            "text": "The gift I gave you yesterday is gone, right? But you had it all night! That's so long! I'm jealous!"
           }
         }
       ]
@@ -69,7 +69,7 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Keep it all night? ...I'll try. I only ever kept one thing all night, and I can't talk about it."
+        "text": "All night? I only did that once, and I can't talk about what it was. ...Okay! I'll try!"
       },
       "later": [
         {
@@ -77,7 +77,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "It's gone. But this time I let it go. ...You can say I made it up. Everybody does."
+            "text": "You asked me to keep your gift all night. I was so close! I had it until it got dark!"
           }
         }
       ]
@@ -104,7 +104,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "For me? Then watch it closely, because nothing stays with me. ...See? It's gone."
+        "text": "A coin! For me! I'll keep it fore... oh. It's gone. Did you see it go? So shiny!"
       },
       "later": [
         {
@@ -112,14 +112,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "I came early today! ...Oh, look. There's another wet spot on the ground."
+            "text": "I found that coin you gave me yesterday! It's right here on the ground! Look! ...No, wait. That's water."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Drip runs up to you, and there's a wet spot on the ground again.",
+    "stage": "Drip, the leaky dish, runs up to give you a gift again, but all you see is a wet spot.",
     "lines": [],
     "keep_choices": true
   },

@@ -39,7 +39,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Beans see no small items on your shelf. They vote that you look down on small things.",
+  "stage": "The Beans only sell small items. You have none on your shelf, and their feelings are hurt.",
   "bind": {
     "big": {
       "pick": "biggest",
@@ -49,20 +49,20 @@
   "lines": [
     {
       "who": null,
-      "text": "The Beans are 40 beans who vote on everything. Their shop only sells small 1-slot items."
+      "text": "The Beans are 40 beans who vote on everything, even on feelings."
     },
     {
       "who": "一堆",
-      "text": "The handle has no 1-slot items. It looks down on small things! Or maybe it doesn't know we have them? Let's vote."
+      "text": "Not one small item! You don't like small things! Or didn't you see our shop? It's a small shop! That's why!"
     },
     {
       "who": "一堆",
-      "text": "It's {vote:29}. It looks down on small things."
+      "text": "We voted on being angry, and it's {vote:29}. So we're angry! The other 11 are just sad."
     }
   ],
   "choices": [
     {
-      "text": "Buy a small item to calm them",
+      "text": "Pay 3 coins for a small item",
       "need": [
         {
           "money": 3
@@ -85,7 +85,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It bought one! So it doesn't look down on us. Or maybe it feels sorry for us. Let's vote."
+        "text": "You bought one! So you like us! Or you feel sorry for us! We'll take both!"
       },
       "later": [
         {
@@ -117,7 +117,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "One bean went in. Tonight that item drops its blocks in two halves. Hey, how is it in there?"
+        "text": "One bean moved in! Tonight that item drops its blocks in two halves! Go, Bean 14!"
       },
       "later": [
         {
@@ -125,7 +125,7 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "It's roomy in here. It's dark in here. Nobody argues with it in there. It's {vote:21}, and we're not jealous."
+            "text": "The bean that stayed in your big item says it was dark and quiet, and nobody argued. It's {vote:21}: we're not jealous."
           }
         }
       ]
@@ -136,7 +136,7 @@
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "It left. We didn't want it to stay anyway. Wait, did we vote on that?"
+        "text": "You're leaving? We didn't want you here anyway! Wait. Did we vote on that?"
       },
       "later": [
         {
@@ -157,7 +157,7 @@
     }
   ],
   "seen_again": {
-    "stage": "The Beans are stacked up again.",
+    "stage": "There are no small items on your shelf again, and the Beans want to know why.",
     "lines": [],
     "keep_choices": true
   },

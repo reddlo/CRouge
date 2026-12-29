@@ -31,20 +31,20 @@
     "history": null
   },
   "weight": 10,
-  "stage": "Mat is lying on its side, not counting. It wants you to hold up the plank tonight.",
+  "stage": "Mat holds up the seesaw plank every night. Tonight it wants you to do it, so it can rest.",
   "bind": {},
   "lines": [
     {
       "who": "垫子",
-      "text": "That's {dianzi_n} fights. I want one night off. I've only said that once before."
+      "text": "That's {dianzi_n} fights. I'd like one night off. I've only asked for that once before."
     },
     {
       "who": "垫子",
-      "text": "Hold up the plank for me tonight. You're empty, so nothing in you can break."
+      "text": "Just hold up the plank for me. You're empty, so nothing in you can break."
     },
     {
       "who": "垫子",
-      "text": "I looked at Bell's wood chip. That night... I didn't count it. But I do want a rest.",
+      "text": "Bell has a wood chip from the night I didn't count. ...I still want a rest.",
       "when": {
         "flags_all": [
           "垫子.想歇"
@@ -53,7 +53,7 @@
     },
     {
       "who": "垫子",
-      "text": "Doc looked at the Seat Cushion. Please don't read me what it wrote.",
+      "text": "Doc saw my Seat Cushion. Please don't read me the note.",
       "when": {
         "flags_all": [
           "掂掂.看过垫背"
@@ -63,7 +63,7 @@
   ],
   "choices": [
     {
-      "text": "Stand straight under the plank",
+      "text": "Hold the plank up straight",
       "need": [],
       "now": [
         {
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Good, that's straight. You count tonight, and I'll just listen."
+        "text": "Good. Nice and straight. You count tonight. I'll do nothing. I've never tried it."
       },
       "later": [
         {
@@ -94,13 +94,13 @@
           ],
           "say": {
             "who": "垫子",
-            "text": "You were slow on the second bucket, but not bad. Today is fight 1. I took a night off, so I start over."
+            "text": "You held the plank well. A bit slow on bucket two. I took a night off, so I have to start over. Today is fight 1."
           }
         }
       ]
     },
     {
-      "text": "Stand under it, lean their way",
+      "text": "Hold it, but lean a bit",
       "need": [],
       "now": [
         {
@@ -112,7 +112,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "You're leaning. ...Well, leaning still holds it up. I'll listen and I won't say a thing."
+        "text": "You're leaning. That's not fair. ...But I'm off tonight, so I didn't see it."
       },
       "later": [
         {
@@ -130,7 +130,7 @@
           ],
           "say": {
             "who": "垫子",
-            "text": "You leaned last night, and the second bucket came up short. Whose water was it? I have no number for that."
+            "text": "You leaned last night, and one side got a bucket less. Whose water was that? I have no number for that."
           }
         },
         {
@@ -138,13 +138,13 @@
           "until": "once",
           "say": {
             "who": "响得很",
-            "text": "YOU LEANED when you held up the plank, right? The losers moved to the Yard! ...Oh. Did nobody tell you?"
+            "text": "YOU leaned when you held the plank for Mat! The house that lost had to move to the Yard! ...Oh. You didn't know?"
           }
         }
       ]
     },
     {
-      "text": "Say no. Let Mat hold it",
+      "text": "Say no and let Mat hold it",
       "need": [],
       "now": [
         {
@@ -158,7 +158,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Okay. {dianzi_n} fights, then."
+        "text": "Okay. I only asked. {dianzi_n} fights, then."
       },
       "later": [
         {
@@ -166,7 +166,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "No night off for me. I counted a little slow last night, but slow for both sides."
+            "text": "You said no to my night off, so I worked. I was tired and I counted slowly. But slowly for both sides."
           }
         }
       ]
@@ -186,7 +186,7 @@
     "lines": [
       {
         "who": "垫子",
-        "text": "I rested last time. I mean, I don't have to rest."
+        "text": "I had a night off last time. I'm not asking for another one. ...Okay, I'm asking for another one."
       }
     ]
   },
@@ -197,15 +197,15 @@
         0,
         1
       ],
-      "stage": "Mat is on its side again and wants a night off. It rested last time, and the dent in its back isn't as deep now.",
+      "stage": "Mat wants another night off, and it wants you to fill in. After the last one, the dent in its back got smaller.",
       "lines": [
         {
           "who": "垫子",
-          "text": "That's {dianzi_n} fights. I had a night off last time, and I could take one more."
+          "text": "That's {dianzi_n} fights. Last time you gave me a night off. I did nothing at all. It was wonderful."
         },
         {
           "who": "垫子",
-          "text": "You stood under the plank last time, and you didn't break."
+          "text": "You held up the plank last time, and you didn't break. Could you not break again tonight?"
         }
       ]
     },
@@ -213,15 +213,15 @@
       "last": [
         2
       ],
-      "stage": "Mat is on its side again and wants a night off. When it stops counting, nobody dares to set up first.",
+      "stage": "Mat wants a night off again. Everybody is nervous about it. Without Mat, who counts the buckets?",
       "lines": [
         {
           "who": "垫子",
-          "text": "That's {dianzi_n} fights. I asked you last time, and you didn't go under."
+          "text": "That's {dianzi_n} fights. Last time I asked you for a night off, and you said no. I counted that, too."
         },
         {
           "who": "垫子",
-          "text": "So I'm asking again today. I won't ask a third time."
+          "text": "So I'm asking again today. I won't ask a third time. I'm not good at asking."
         }
       ]
     }

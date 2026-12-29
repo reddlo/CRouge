@@ -21,16 +21,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip stops you. It wants you to know it never saw that bag Jar gave you for the Waterside.",
+  "stage": "Drip, the leaky dish, stops you. It wants you to know that it never saw that pointy bag you got from Jar.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "That bag from Jar? I never saw it! If anybody asks, you tell them that for me."
+      "text": "That bag from Jar? I never saw it! Not the first time I walked by, and not the second time either!"
     },
     {
       "who": "浅浅",
-      "text": "I don't know how long they were. I don't know who kept them overnight. And it was not four of them."
+      "text": "I don't know how long they are! I don't know who kept them for a night! And there are NOT four of them!"
     }
   ],
   "choices": [
@@ -40,12 +40,12 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "Don't look under me! ...Marks? What marks? And there are not four of them."
+        "text": "Hey! Those aren't marks! They're... decoration! Four long, straight, very normal lines!"
       },
       "later": []
     },
     {
-      "text": "Nod and play along",
+      "text": "Nod like you believe Drip",
       "need": [],
       "now": [
         {
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "You believe me? ...Don't. But don't not believe me, either."
+        "text": "You believe me? Really? Just like that? ...Now I feel bad."
       },
       "later": [
         {
@@ -62,7 +62,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "Did you believe me yesterday? ...Don't answer. I really did keep one thing once. For one night."
+            "text": "You believed me yesterday when I said I never saw that bag. I did keep something once. For one whole night."
           }
         }
       ]
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "Four! ...I mean, it looks like four. I don't know them."
+        "text": "AAH! Four! I mean, who are they? Never met them! Oh look, there's a new item in my shop!"
       },
       "later": []
     }

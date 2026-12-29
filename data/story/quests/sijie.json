@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "倒倒",
-      "text": "Take this tight knot to Doc to weigh, and don't tell me what it says. It should write \"not empty\". Just that."
+      "text": "Doc has to weigh this knot. If there's something in it, the note should say \"not empty\". Only that! No details!"
     }
   ],
   "carry": [
     {
       "who": "倒倒",
-      "text": "You still have it? No rush. I'm not in a hurry to know."
+      "text": "Do you still have my knot? No rush! Take your time! Take the long way! Take it around twice!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Doc sets the knot in its pan, and the pan dips a little. Doc takes one look and starts writing."
+      "text": "Doc puts the knot in its pan. The pan goes down. Doc looks at the knot again, and starts to write."
     },
     {
       "who": "掂掂",
-      "text": "Weighed. I wrote \"not empty\". I wrote nothing more. Don't read the rest."
+      "text": "Very heavy for a knot. I wrote \"not empty\". My advice for Flip: say it out loud, and you'll sleep better."
     }
   ],
   "expire": [
     {
       "who": "倒倒",
-      "text": "It didn't get weighed. Then... it's what you say it is."
+      "text": "Doc never weighed my knot? Oh. Then I can keep on not knowing. I'm really good at that!"
     }
   ],
   "on_deliver": [

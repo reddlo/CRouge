@@ -1,6 +1,6 @@
 {
   "id": "daodao_flaw",
-  "title": "Where the Flaw Goes",
+  "title": "Who Wants a Flaw?",
   "kind": "once_ever",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "flaw_takers_here": 0
   },
   "weight": 3,
-  "stage": "Flip the fixer can take the flaw off {stone}. But a flaw doesn't go away. Somebody has to hold it.",
+  "stage": "Flip the fixer can take the flaw off {stone}. But a flaw doesn't just go away. Somebody has to take it.",
   "bind": {
     "stone": {
       "pick": "first",
@@ -45,16 +45,16 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "Once it's off, it can't go back on. Who holds it? You pick. I just take it off."
+      "text": "I can pull it off, easy! But then somebody has to hold it. Not me! I'm already holding a rope."
     },
     {
       "who": "浅浅",
-      "text": "Give it to me! Me! I can't keep anything. It'll leak away by morning, and nobody owes anybody!"
+      "text": "Me! Give it to me! I lose everything! It'll be gone by morning, and nobody has to feel bad!"
     }
   ],
   "choices": [
     {
-      "text": "Take it off, give it to Drip",
+      "text": "Give the flaw to Drip",
       "need": [],
       "now": [
         {
@@ -66,7 +66,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "It's with Drip now, like you said. It'll leak away by morning."
+        "text": "There! Drip has it now. I've never seen anybody so happy about a flaw."
       },
       "later": [
         {
@@ -74,13 +74,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "Look! It's still here! A whole night! It stayed with me a whole night!"
+            "text": "Remember that flaw you gave me? It's still here! It stayed all night! Nothing EVER stays with me all night!"
           }
         }
       ]
     },
     {
-      "text": "Take it off and keep it",
+      "text": "Take the flaw yourself",
       "need": [
         {
           "arch_free": true
@@ -96,7 +96,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "The flaw is on you now. You asked for it, and I wrote that down."
+        "text": "Now the flaw is on you. It looks good! From up here. If I don't look too long."
       },
       "later": []
     },
@@ -106,7 +106,7 @@
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "That's okay, that's okay. I didn't make room for it anyway."
+        "text": "Oh. That's okay! I only cleaned my whole dish for it."
       },
       "later": [
         {
@@ -114,7 +114,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "You kept that flaw yesterday. That's okay, I didn't make room. ...I made a little room."
+            "text": "I'm not sad that you kept that flaw yesterday! I just left a little space for it. In case you change your mind."
           }
         }
       ]

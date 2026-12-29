@@ -26,16 +26,16 @@
     }
   },
   "weight": 3,
-  "stage": "Flip's rope has one more tight knot. It wants you to take it to Doc for a look.",
+  "stage": "Flip the fixer has a new knot in its rope. It wants Doc, the street doctor, to weigh it.",
   "bind": {},
   "lines": [
     {
       "who": "倒倒",
-      "text": "There's one more knot. Don't count them! If you count them, it's like you tied them."
+      "text": "When I want to say something but I don't, I tie a knot. This one is new. No, I won't say what it is."
     },
     {
       "who": "倒倒",
-      "text": "You didn't ask where this knot came from, so I guess you don't care. ...You really won't ask?"
+      "text": "Don't count them! And don't ask me about them! ...You're really not asking? Not even once?"
     }
   ],
   "choices": [
@@ -45,12 +45,12 @@
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "It's {knots} knots. You counted them. I didn't. I don't dare."
+        "text": "You counted {knots}? But I talk all day! How can there still be things I didn't say?"
       },
       "later": []
     },
     {
-      "text": "Try to untie the knot",
+      "text": "Take the knot to Doc",
       "need": [
         {
           "belly_empty": 1
@@ -66,12 +66,12 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "It won't open. It's too tight. Take it to Doc to weigh, and don't tell me what it says."
+        "text": "Snip! Here it is. Let Doc weigh it. But don't tell me what Doc says! I'm not ready!"
       },
       "later": []
     },
     {
-      "text": "Look away, pay less",
+      "text": "Look away from the knots",
       "need": [],
       "now": [
         {
@@ -85,13 +85,13 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "If you don't look, there's no knot. So today you pay one coin less."
+        "text": "You're not looking! That's so kind! Everything here is one coin less for you today!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Flip's rope is a little shorter again.",
+    "stage": "Flip the fixer has another new knot in its rope, and it wants Doc to weigh this one, too.",
     "lines": [],
     "keep_choices": true
   },

@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Flip the fixer hangs on a rope and never touches a plank. It wants to swap your parts, but it won't be the one to ask.",
+  "stage": "Flip the fixer really wants to swap a part on one of your items. But it wants the swap to be your idea.",
   "bind": {
     "fl": {
       "pick": "first",
@@ -32,11 +32,11 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "It's three coins to swap a part. Take one step forward. Then it's your idea, and I'm not just itching to fix things."
+      "text": "A swap costs three coins. Want one? Just take one step forward. I won't push you. I'm only hoping very hard."
     },
     {
       "who": "倒倒",
-      "text": "I'm not coming down. Your plank is fine! It's just... You want to say I can't reach, right? Yes. That's it."
+      "text": "Can I come down to you? No. I don't touch planks anymore. Why? ...My rope is too short. Yes. Let's say that."
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You stepped up, so you want a swap! It's cheaper for two days. Your step did that, too."
+        "text": "You stepped! So YOU want a swap! What a great idea you had! It's cheaper for two days."
       },
       "later": []
     },
@@ -60,7 +60,7 @@
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "You stepped back. Then you were never here, and I never came down."
+        "text": "No swap? That's fine. I'll just hang here with my tools. All alone."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           "until": "once",
           "say": {
             "who": "倒倒",
-            "text": "You stepped back last time. If you stand still this time, I'll call that a step forward."
+            "text": "Last time you stepped back and didn't want a swap. Today, if you just stand still, I'll call that a yes!"
           }
         }
       ]
     },
     {
-      "text": "Hold up {fl} and its flaw",
+      "text": "Show Flip the flaw on {fl}",
       "need": [
         {
           "has": {
@@ -92,13 +92,13 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "I know that flaw on {fl}. It's \"{flaw_nick}\". Your rival tomorrow has the same one: {next_trick}"
+        "text": "Ooh, {fl}! I call that flaw \"{flaw_nick}\". Tomorrow's rival has it too: {next_trick}"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Flip hangs down again, just a little above the top of your shelf.",
+    "stage": "Flip the fixer still wants to swap one of your parts, and it still wants you to ask first.",
     "lines": [],
     "keep_choices": true
   },

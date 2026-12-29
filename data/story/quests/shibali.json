@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "一堆",
-      "text": "The 18 beans that lost the vote want to move out. We hear the Boxes have three empty steps."
+      "text": "Take these 18 to the Boxes! They have three empty steps over there! Careful, they're still angry!"
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "How are the 18? They don't talk to us. They're voting inside your item."
+      "text": "How are the 18 in that bag? Did they say sorry yet? No? Well, we didn't either! Did they ask?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The 18 beans leave the bag and climb right onto the three broken steps of the Boxes. Every spot is full."
+      "text": "The 18 beans jump out of the bag and sit down on the three empty steps at the Boxes' place. Every spot is full."
     },
     {
       "who": "隔代",
-      "text": "Three steps, all full. So lively!"
+      "text": "Our three empty steps are full again! And it's so loud in here! Oh, we missed loud!"
     },
     {
       "who": "小的",
-      "text": "Not my three."
+      "text": "They're nice. But they're not the three I miss."
     }
   ],
   "expire": [
     {
       "who": "一堆",
-      "text": "The 18 are back. No, they're not back, they just never left! It's {vote:22} that they never left."
+      "text": "The 18 never got to the Boxes, so they came back! We voted, and it's {vote:22}: they never left! Nobody ask them!"
     }
   ],
   "on_deliver": [

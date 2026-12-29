@@ -26,7 +26,7 @@
     }
   },
   "weight": 3,
-  "stage": "An empty box with a handle is on Main Street, watching you. Jar says it's not Jar's.",
+  "stage": "An empty box with a handle is on Main Street, watching you. Jar says it isn't Jar's.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -39,11 +39,11 @@
   "lines": [
     {
       "who": "封口",
-      "text": "That box on Main Street has nothing to do with me. Please do not ask where it came from."
+      "text": "That box has nothing to do with me. Please do not ask me where it came from. Nobody asked? Good."
     },
     {
       "who": "封口",
-      "text": "It is one size smaller than me. That also has nothing to do with me."
+      "text": "It is exactly one size smaller than me. I did not measure it. I just know."
     }
   ],
   "choices": [
@@ -54,7 +54,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "It doesn't move. Its handle is bent in a different way from you, but it is a handle."
+        "aside": "The box has a handle, like you, but bent another way. You stand together for a while. It's nice."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "It sinks a little, like after a big dinner. Then an old part slides out from under it."
+        "aside": "The box looks happy, like after a big dinner. An old part slides out from under it, just for you."
       },
       "later": []
     },
@@ -101,13 +101,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The plank doesn't move. Behind you, the box watches you stand there."
+        "aside": "The plank doesn't move, but you feel a bit heavier. Behind you, the box is still watching."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The box is still on Main Street, and it's still watching you.",
+    "stage": "The empty box with the handle is back to watch you, and Jar is watching the box.",
     "lines": [],
     "keep_choices": true
   },

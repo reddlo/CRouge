@@ -23,7 +23,7 @@
     ]
   },
   "weight": 3,
-  "stage": "Bell is a big empty iron ring, and everybody hears all it says. It won't let Mat walk past.",
+  "stage": "Bell can't keep a secret. It has a question for Mat, and it won't let Mat go past.",
   "bind": {
     "soft": {
       "pick": "choose",
@@ -36,15 +36,15 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "JUST ONE QUESTION! One night somebody was hitting something, again and again. You were right there. Did you count it?"
+      "text": "MAT! One night I heard HAMMERING! You were right there! How many hits did you count?"
     },
     {
       "who": "垫子",
-      "text": "I didn't count."
+      "text": "None. I didn't count that night."
     },
     {
       "who": "响得很",
-      "text": "You count EVERYTHING! Just not that night! ...I never said you fell asleep! You all heard me not say it!"
+      "text": "But you count EVERYTHING! Were you ASLEEP? ...I won't tell! HEY, EVERYONE, I'm not telling!"
     }
   ],
   "choices": [
@@ -75,8 +75,8 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "...31 hits. I counted them for you.",
-        "aside": "For once, Bell talks quietly. Mat doesn't answer."
+        "text": "31 hits. I counted them for you. ...Oh! I can whisper!",
+        "aside": "Mat doesn't say anything for a long time."
       },
       "later": []
     },
@@ -97,7 +97,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Step in or not, my nights off are still zero. Nobody asked, but I'm telling you."
+        "text": "Thank you. I wasn't asleep. Nights off: zero. ...Let's go, before it rings again."
       },
       "later": []
     },
@@ -111,7 +111,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "Come on! Here's a secret: tomorrow night it's {next_foe}! ...And now the whole Yard knows."
+        "text": "Want to hear a secret? Tomorrow it's {next_foe}! SHH! ...I think the whole street heard me."
       },
       "later": [
         {
@@ -119,14 +119,14 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "You went off with Bell. I don't count what Bell says."
+            "text": "You went off with Bell the other day. Bell says I fell asleep once. I was only lying down. I'm a mat."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Bell stops behind Mat's back and says nothing.",
+    "stage": "Bell wants to ask Mat about that one night again, and it tries very hard to be quiet.",
     "lines": [],
     "keep_choices": true
   },

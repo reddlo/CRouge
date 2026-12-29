@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Flip the fixer holds a bit of rope it cut off. It wants you to quietly take it away.",
+  "stage": "Flip the fixer cut a bit off its rope. It wants the bit gone, but can't throw it away.",
   "bind": {},
   "lines": [
     {
       "who": "倒倒",
-      "text": "I cut my rope shorter once and kept the cut-off bit. I want it gone, but I can't be the one who throws it out."
+      "text": "I made my rope shorter once, so I can't reach the planks anymore. This is the bit I cut off. I can't look at it!"
     },
     {
       "who": "倒倒",
-      "text": "Please take it down to Net, under the planks. Don't say it's mine."
+      "text": "Take it to Net, under the planks. Net keeps everything. But don't say it's mine! Say you found a snake!"
     }
   ],
   "choices": [
@@ -49,7 +49,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You took it. I wrote it down: you wanted to deliver it. I did not throw it out."
+        "text": "Thank you! I feel so much lighter! Well, I AM lighter. By one bit of rope."
       },
       "later": []
     },
@@ -59,7 +59,7 @@
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "You dropped it. I saw you. It was you. ...Nice drop."
+        "text": "You dropped it! Just like that! I've been trying to do that for so long!"
       },
       "later": [
         {
@@ -67,14 +67,14 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "Flip's bit of rope fell down here. Flip never came to ask for it, so it's mine."
+            "text": "Remember that bit of rope you dropped? It landed on me. Flip never asked for it back, so now it's mine."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The bit of rope still sticks out of Flip's bag.",
+    "stage": "Flip the fixer still has that cut-off bit of rope, and it still can't throw it away.",
     "lines": [],
     "keep_choices": true
   },

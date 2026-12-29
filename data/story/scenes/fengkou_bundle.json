@@ -1,6 +1,6 @@
 {
   "id": "fengkou_bundle",
-  "title": "A Bag of Things",
+  "title": "A Pointy Bag",
   "kind": "mainline",
   "group": "main",
   "tags": [
@@ -26,20 +26,20 @@
     "history": null
   },
   "weight": 10,
-  "stage": "Jar, the closed jar at the Bottom, pushes out a bag and wants it taken to the Waterside.",
+  "stage": "Jar, the closed jar at the Bottom, has a bag for Sack at the Waterside. You carry it.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "It's a cloth bag with something sharp poking out of both ends. Drip walks by for the second time."
+      "text": "Something sharp pokes out of both ends. Drip, the leaky dish, walks past. Then it walks past again."
     },
     {
       "who": "封口",
-      "text": "One bag. Take it to Sack at the Waterside in three days, and don't ask what's in it."
+      "text": "One bag for Sack. You have three days. It is a normal bag. Do not ask what is in it."
     },
     {
       "who": "浅浅",
-      "text": "I didn't see a thing! And I don't know those four. I've never seen them before!"
+      "text": "I've never seen those four things in my life! ...Four? Who said four?"
     }
   ],
   "choices": [
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Good. You have three days."
+        "text": "Good. You have three days. Please hold it by the soft side."
       },
       "later": [
         {
@@ -99,14 +99,14 @@
           ],
           "say": {
             "who": "撑着",
-            "text": "Jar's bag never came, and I waited three days. My wall is still loose. It's awful."
+            "text": "I waited three days for that bag from Jar, and it never came! My wall is so loose, I have to lean on it myself."
           }
         },
         {
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "You carried a bag for me, and I won't ask how it went. Today we need to talk."
+            "text": "You carried a bag for me. I will not ask how it went. Today we need to talk about something else."
           },
           "until": "once"
         }
@@ -128,7 +128,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Four long nails in a row. My back has four holes in a row too. Those are just worn spots."
+        "text": "Four long nails. And I have four holes in my back. ...No. Those are just worn spots. Right?"
       },
       "later": [
         {
@@ -152,7 +152,7 @@
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "Somebody opened a bag of mine. I won't talk about that. Today we need to talk."
+            "text": "Somebody opened my bag and showed it to Mat. I will not say who. It was you. Today we need to talk."
           },
           "until": "once"
         },
@@ -160,7 +160,7 @@
           "after": "night8",
           "say": {
             "who": "垫子",
-            "text": "You showed me those four nails. If four pop out tonight, that far apart, I'll know them."
+            "text": "You showed me four long nails. If four nails pop out of that plank tonight, I'll know what made my holes."
           },
           "until": "once"
         }
@@ -185,7 +185,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Nobody stops you. The bag waits under the door for a while, and then it slides back in."
+        "aside": "You walk around it. The bag waits at the door for a while. Then it slides back in, very slowly."
       },
       "later": [
         {
@@ -193,7 +193,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "What bag? I didn't see anybody take it. ...Okay, I saw somebody."
+            "text": "I heard you didn't take that pointy bag from Jar. Who told me? Nobody. I was watching."
           }
         },
         {
@@ -201,14 +201,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "You didn't take the bag? Me neither! I mean, I never even saw it."
+            "text": "You didn't take Jar's bag yesterday? Me neither! I didn't even see how sharp it was! ...Oh no."
           }
         },
         {
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "You have walked around my door for days. Please don't today. We need to talk."
+            "text": "You have walked around my door for days. Please do not do that today. We need to talk."
           },
           "until": "once"
         }
@@ -226,7 +226,7 @@
   ],
   "repeat": {
     "from_4th": {
-      "stage": "There's a bag at your door, and nobody is around.",
+      "stage": "A pointy bag stands at Jar's door. It has to go to the Waterside. Everybody acts like they can't see it.",
       "lines": []
     }
   },
@@ -236,15 +236,15 @@
       "last": [
         0
       ],
-      "stage": "Jar pushes out another bag, shorter than the last one, and wants it taken to the Waterside.",
+      "stage": "Jar has another bag for Sack at the Waterside. It's shorter than the last one, but it's still pointy.",
       "lines": [
         {
           "who": "封口",
-          "text": "One more bag for Sack at the Waterside. You have three days."
+          "text": "One more bag for Sack at the Waterside. You have three days. The last one was a normal bag. So is this one."
         },
         {
           "who": "浅浅",
-          "text": "You took the last one, right? I didn't ask, and I didn't see it either."
+          "text": "You took the last bag, right? I didn't see you do it! And you did it so well!"
         }
       ]
     },
@@ -253,15 +253,15 @@
         1,
         2
       ],
-      "stage": "Jar pushes out another bag, tied up three times, and wants it taken to the Waterside.",
+      "stage": "Jar has another bag for the Waterside. This time it tied the bag shut three times, so nobody can look inside.",
       "lines": [
         {
           "who": "封口",
-          "text": "One more bag for the Waterside. Three days. Please do not open it."
+          "text": "One more bag for the Waterside. Three days. Please do not open it. The three knots are a hint."
         },
         {
           "who": "浅浅",
-          "text": "Are you taking it this time? I mean, I didn't see anything."
+          "text": "Are you taking the bag this time? I'm only asking! I still know nothing about the four things in it!"
         }
       ]
     }

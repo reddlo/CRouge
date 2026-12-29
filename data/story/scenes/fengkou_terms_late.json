@@ -25,7 +25,7 @@
     "pick_lines": 2
   },
   "weight": 12,
-  "stage": "Jar wants the delivery you never made. In return, you skip tomorrow night's fight.",
+  "stage": "Jar wants to buy your late delivery. In return, you stay home tomorrow night.",
   "bind": {
     "dead": {
       "pick": "first",
@@ -39,11 +39,11 @@
   "lines": [
     {
       "who": "封口",
-      "text": "You fight me tomorrow night. I have an offer."
+      "text": "We fight tomorrow night. Or you take my offer."
     },
     {
       "who": "封口",
-      "text": "Give me the late delivery you never made, and the item holding it. I will pay you four coins."
+      "text": "Four coins for that late delivery and its item. I have room for it. I mean, I am full."
     }
   ],
   "choices": [
@@ -69,14 +69,14 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Good. Here are your four coins. I never did this."
+        "text": "Here are four coins. Do not ask how it fit inside."
       },
       "later": [
         {
           "after": "night8",
           "say": {
             "who": "封口",
-            "text": "You gave me the item, and you came anyway. The deal is off. Same as ever."
+            "text": "You sold me your late delivery, and then you came to fight anyway. You cannot have it back. Same as ever."
           },
           "until": "once"
         }
@@ -88,7 +88,7 @@
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "No deal, then. Tomorrow night, same as ever."
+        "text": "No? Nobody else wants it. ...Fine. Tomorrow night, then. Same as ever."
       },
       "later": [
         {
@@ -96,7 +96,7 @@
           "until": "once",
           "say": {
             "who": "封口",
-            "text": "You gave me nothing yesterday. I am full all the same."
+            "text": "You did not sell me your late delivery yesterday. That is fine. I did not need it. I am full."
           }
         }
       ]
@@ -111,8 +111,8 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Please do not measure.",
-        "aside": "A note under the lid says what Jar will do tomorrow: \"{next_trick}\""
+        "text": "Please do not measure. The sign says full.",
+        "aside": "Jar's plan is under the lid: \"{next_trick}\""
       },
       "later": []
     }
@@ -130,23 +130,23 @@
   "pleas": [
     {
       "who": "撑着",
-      "text": "Just passing by. If that plank moves, the water stops coming to my place."
+      "text": "Just passing by! If that plank moves, my water stops!"
     },
     {
       "who": "沾光",
-      "text": "Just passing by! Jar's paint is on me. If Jar goes, whose paint is it?"
+      "text": "Just passing by! Jar is my best friend! I have its paint!"
     },
     {
       "who": "掂掂",
-      "text": "Passing by. I made its \"FULL\" sign, so please don't weigh Jar in the street."
+      "text": "Just passing by. My note says that Jar is full. Please don't check."
     },
     {
       "who": "隔代",
-      "text": "Just passing by. Our three kids are in there, and a moving plank would squeeze them."
+      "text": "Just passing by! Three of our kids live in there. No bumping!"
     },
     {
       "who": "一堆",
-      "text": "Passing by. We voted, and it's {vote:22} for don't move it. The rest won't say why."
+      "text": "Just passing by! We voted {vote:22} for leaving Jar alone. Don't ask!"
     }
   ],
   "again": [
@@ -154,15 +154,15 @@
       "last": [
         0
       ],
-      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants your late delivery again. A corner of the last one sticks out under its door.",
+      "stage": "Tomorrow you fight Jar again. It wants to buy your late delivery again. A corner of the last one sticks out of its door.",
       "lines": [
         {
           "who": "封口",
-          "text": "You fight me tomorrow night. I have an offer."
+          "text": "We fight tomorrow night. I have an offer. You have heard it before."
         },
         {
           "who": "封口",
-          "text": "Give me the late delivery and its item. We will not talk about the last one."
+          "text": "Four coins for your late delivery and the item it is in. The last one is doing very well in here."
         }
       ]
     },
@@ -171,15 +171,15 @@
         1,
         2
       ],
-      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants your late delivery again so you stay home.",
+      "stage": "Tomorrow you fight Jar again. It still wants to buy your late delivery, and it still wants you to stay home.",
       "lines": [
         {
           "who": "封口",
-          "text": "You fight me tomorrow night. I have an offer."
+          "text": "We fight tomorrow night. I have an offer. Last time you said no. It is the same offer."
         },
         {
           "who": "封口",
-          "text": "Give me the late delivery and its item. I don't really need one more."
+          "text": "Four coins for your late delivery and the item it is in. I do not need it. I only want it very much."
         }
       ]
     }

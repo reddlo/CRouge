@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "浅浅",
-      "text": "I have it all! Go fast, before it's gone from me!"
+      "text": "It's all here! I counted it twice! Take it to Hoop, quick, before I have to count it a third time!"
     }
   ],
   "carry": [
     {
       "who": "浅浅",
-      "text": "Are you there yet? Are you? It's almost gone here again."
+      "text": "Are you at Hoop's yet? Are you? Don't lose my coins! Losing coins is MY job!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Hoop takes down the big front tag, shaves off a layer, and hangs it back."
+      "text": "Hoop takes down its biggest tag, scratches off one line, and hangs the tag back up."
     },
     {
       "who": "挨个儿",
-      "text": "From Drip? ...It paid a little. The biggest tag is one layer thinner."
+      "text": "Coins from Drip. They're wet, but they count. Drip still owes me a lot. Now it's a little less."
     }
   ],
   "expire": [
     {
       "who": "挨个儿",
-      "text": "Drip says it will pay. It said so yesterday, too, and the day before."
+      "text": "Drip said the coins were on the way. It said that yesterday, too. And the day before. I have all the tags."
     }
   ],
   "on_deliver": [],

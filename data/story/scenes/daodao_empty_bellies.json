@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Flip hangs down by your shelf. Some of your items are empty inside. For two coins it will make one trigger faster.",
+  "stage": "Flip the fixer hangs over your shelf. Some of your items have nothing inside. For two coins, it can make one faster.",
   "bind": {
     "empty": {
       "pick": "choose",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "These items are all empty inside. Empty is good! They're easier to work on."
+      "text": "Nothing inside! I love that! Empty things are so easy to fix. They're light, and they never complain."
     },
     {
       "who": "倒倒",
-      "text": "I'm not saying empty means no weight. ...Let's say I never said that."
+      "text": "Empty things weigh nothing, you know. ...I'm not talking about anybody on this street! Forget I said that!"
     }
   ],
   "choices": [
     {
-      "text": "Let Flip fix an empty item",
+      "text": "Pay 2 coins, make one faster",
       "need": [
         {
           "money": 2
@@ -75,7 +75,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You asked for it! It's a bit faster now. How much? You look. I don't brag."
+        "text": "Done! It's a bit faster now. If anybody asks, you told me to do it."
       },
       "later": []
     },
@@ -99,12 +99,12 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "Why are you looking at my bag? ...Oh, a part fell. Catch! And stop looking up."
+        "text": "What lump? There's no lump in my bag! Here, catch this part and stop looking!"
       },
       "later": []
     },
     {
-      "text": "Put coins in an empty item",
+      "text": "Put 1 coin in an empty item",
       "need": [
         {
           "money": 1
@@ -125,13 +125,13 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "You put them in. I only watched. Watching doesn't count as fixing."
+        "text": "A coin inside! Now it's heavier for tonight, and I did nothing. My favorite kind of work!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The lump in Flip's bag pokes down a little more.",
+    "stage": "Flip the fixer is back to look at your empty items, and the lump in its bag pokes out even more.",
     "lines": [],
     "keep_choices": true
   },

@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Beans are sure the round items on your shelf are big beans, and they want one.",
+  "stage": "The Beans saw the round items on your shelf. They think those are huge beans.",
   "bind": {
     "round": {
       "pick": "choose",
@@ -43,20 +43,20 @@
   "lines": [
     {
       "who": null,
-      "text": "The Beans are 40 beans who vote on everything."
+      "text": "The Beans are 40 beans who vote on everything. They used to be 41."
     },
     {
       "who": "一堆",
-      "text": "Those items on the handle's shelf are round. It's {vote:23} that they're big beans. So are they ours?"
+      "text": "Look at that one! It's round! It's quiet! It's a BEAN! We voted, and it's {vote:23}! The other 17 say it's a ball. They're no fun!"
     },
     {
       "who": "一堆",
-      "text": "Let's get one and ask it. Ask it what? If it wants to be a bean. It can't talk. Then that's a yes."
+      "text": "Let's ask it! Hey, big one, are you a bean? ...It didn't say no! It didn't say NO!"
     }
   ],
   "choices": [
     {
-      "text": "Lend them one for the top",
+      "text": "Lend them a round item",
       "need": [],
       "now": [
         {
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It's standing on top! But it's not holding anybody up. Nobody on top has to."
+        "text": "Look, it's on top of our pile! It's so big! It's so calm! It's our best bean already!"
       },
       "later": [
         {
@@ -84,13 +84,13 @@
           ],
           "say": {
             "who": "一堆",
-            "text": "It stood on top all night. It's {vote:24} that it's doing fine. It didn't vote. It doesn't know how."
+            "text": "Your round item stayed with us all night! It never argued! We voted, and it's {vote:24}: best bean ever!"
           }
         }
       ]
     },
     {
-      "text": "Sell them a round item",
+      "text": "Sell a round item for 5 coins",
       "need": [
         {
           "has": {
@@ -108,23 +108,23 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "We bought a big one! It won't talk to us. It's voting all by itself in there."
+        "text": "Welcome to the family, big bean! It's not talking yet. It's just shy!"
       },
       "later": []
     },
     {
-      "text": "Hang the round items inside",
+      "text": "Hide the round items",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "The handle hid the round ones. It's {vote:21} that it looks down on beans."
+        "text": "Hey, where did they go? We voted {vote:21} that hiding beans is rude!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The Beans crowd around your round items again.",
+    "stage": "The Beans are calling to your round items again, because they still think those are huge beans.",
     "lines": [],
     "keep_choices": true
   },

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "一堆",
-      "text": "It's a notice. Take it to Pipe so it tells everybody. It says \"not counted yet\"!"
+      "text": "Take this notice to Pipe, so everybody hears it! It says \"not counted yet\"! If you see the word \"lost\", you read it wrong!"
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "Is the notice up yet? No, the handle still has it. That counts as up, too."
+      "text": "Is our notice up yet? No? You're still carrying it? Then hold it up high when you walk!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Pipe pushes the notice in one end and out the other. Not one word is lost. Then it walks off reading it out loud."
+      "text": "Pipe reads the notice out loud, all the way down the street. For once, it doesn't lose one word."
     },
     {
       "who": "过堂",
-      "text": "The Beans told me to say: \"Not counted yet.\" I said it all the way. Nobody answered."
+      "text": "I said it at every door: \"Not counted yet.\" Nobody answered. So I went back and said it again. For free."
     }
   ],
   "expire": [
     {
       "who": "过堂",
-      "text": "The notice never came. What do the Beans want me to say? ...If nobody tells me, I say nothing."
+      "text": "The Beans had some news for me, but it never came. So today's news is: there is no news."
     }
   ],
   "on_deliver": [],

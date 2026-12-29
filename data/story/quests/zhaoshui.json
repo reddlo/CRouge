@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "浅浅",
-      "text": "This puddle is flat. Carry it up to Flip and let it look down. There is something in its bag. There always was."
+      "text": "Carry this puddle up to Flip and make it look! There's something in that bag! I see it every day!"
     }
   ],
   "carry": [
     {
       "who": "浅浅",
-      "text": "Keep it level! If it tips, there's nothing to see."
+      "text": "Is the puddle still flat? Don't run! Don't stop! Don't think about it too much! Water can tell!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Flip's bag comes down and stops above the puddle for a moment. The water shows a short, hard thing."
+      "text": "Flip looks into the puddle for a long time. The water shows its own bag, with a short, hard thing inside."
     },
     {
       "who": "倒倒",
-      "text": "You asked me to look. ...I saw it. I won't say what it is, so don't you say it either."
+      "text": "Oh. So it's still in there. I told everybody I threw it away. ...Please don't tell Drip it was right."
     }
   ],
   "expire": [
     {
       "who": "浅浅",
-      "text": "It didn't get carried up. That's okay. I'm down here catching its drips, and I can see in them."
+      "text": "That puddle never got up to Flip? That's okay! I'll make another one! I make puddles all the time!"
     }
   ],
   "on_deliver": [

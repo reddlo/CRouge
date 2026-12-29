@@ -26,16 +26,16 @@
     }
   },
   "weight": 3,
-  "stage": "Last run you held up the plank for Mat, and it took three nights off. This morning it's back and wants its spot.",
+  "stage": "Last run you held up the plank while Mat took three nights off. Now it's back, and it wants its spot.",
   "bind": {},
   "lines": [
     {
       "who": "垫子",
-      "text": "I rested three nights but couldn't sleep, so I counted rain. Then I thought of the plank, with nobody counting."
+      "text": "I had three nights off, and I couldn't sleep. So I counted raindrops. Then I missed the plank. Don't tell the plank."
     },
     {
       "who": "垫子",
-      "text": "Other handles held it up those three nights. How well? I have no number for that. Today is fight 1, and it's mine."
+      "text": "Other handles held it up. Were they good? Nobody counted! So I start over. Today is fight 1."
     }
   ],
   "choices": [
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "I'm back. It's the same shape down here. ...It feels right. Tonight will go right for you too."
+        "text": "Ahh. My spot still has my shape. I'm so happy that you'll be a bit faster tonight, too."
       },
       "later": []
     },
     {
-      "text": "Ask it to rest one more night",
+      "text": "Let Mat rest one more night",
       "need": [],
       "now": [
         {
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "One more night? ...Then you hold it tonight. I'll go finish counting the rain."
+        "text": "One more night? Okay. Then you hold the plank. I'll go finish the rain. I was at 8212 drops."
       },
       "later": []
     },
@@ -81,13 +81,13 @@
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "It's 4106 steps to the Yard. I walk slowly because I have to count."
+        "text": "4106 steps. It's faster if you don't count them. But then how do you know it's 4106?"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Mat is back from the Yard, with no dust on its back.",
+    "stage": "Mat is back from its nights off in the Yard, and it wants its old spot under the plank.",
     "lines": [],
     "keep_choices": true
   },

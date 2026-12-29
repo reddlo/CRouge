@@ -20,16 +20,16 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "It's almost night. There's a new notice on the door of Jar, the closed jar at the Bottom.",
+  "stage": "It's getting dark. Jar, the closed jar at the Bottom, put a notice on its door. It wants you to sign it.",
   "bind": {},
   "lines": [
     {
       "who": "封口",
-      "text": "Somebody says there was a sound at night. There was no sound. If you heard it, please sign here."
+      "text": "Somebody says there was a sound at night. There was no sound. If you did not hear it, please sign here."
     },
     {
       "who": "封口",
-      "text": "If you sign, it means you heard nothing."
+      "text": "It did not go \"knock, knock\". And it did not come from inside me. Please sign that, too."
     }
   ],
   "choices": [
@@ -39,7 +39,7 @@
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "You are signed. There was no sound. You are the first to sign, and also the last."
+        "text": "Thank you. You did not hear it, and I did not hear it. That is almost everybody."
       },
       "later": []
     },
@@ -59,7 +59,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "There's no sound in there at all. It's so quiet that your rival won't sleep well tonight."
+        "aside": "You don't hear water. You don't hear anything. It spooks your rival, who will be slow tonight."
       },
       "later": []
     },
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "Thank you for going around. This coin is from me."
+        "text": "Thank you for going the other way. Here is one coin. You did not hear the coin, either."
       },
       "later": []
     }

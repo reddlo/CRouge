@@ -10,7 +10,7 @@
   "accept": [
     {
       "who": "封口",
-      "text": "One \"same as ever\". Take it to Pipe. Today."
+      "text": "One \"same as ever\". Take it to Pipe. Please keep the words in the right order."
     }
   ],
   "carry": [
@@ -22,17 +22,17 @@
   "deliver": [
     {
       "who": null,
-      "text": "Pipe pushes the words in its high end. The bend goes clunk, and half an old message drops out the low end."
+      "text": "Pipe pushes the words in at the top. Clunk! Half of an old message falls out at the bottom."
     },
     {
       "who": "过堂",
-      "text": "Jar told me to say: \"Same as ever.\" ...My bend stopped ringing."
+      "text": "Jar told me to say: \"Same as ever.\" And that old message in my bend is finally out! I feel ten nights younger!"
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "The \"same as ever\" did not get there. Same as ever."
+      "text": "The \"same as ever\" did not get there. Now nobody knows that everything is the same as ever."
     }
   ],
   "on_deliver": [

@@ -30,7 +30,7 @@
     "free_cells_max": 0
   },
   "weight": 3,
-  "stage": "Your shelf is full. Mat sticks halfway out from under the plank and looks over every slot.",
+  "stage": "Every slot on your shelf is full now. Mat slides halfway out from under the seesaw to take a good look.",
   "bind": {
     "heavy": {
       "pick": "heaviest",
@@ -40,11 +40,11 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "It's full. On your first day I felt nothing on my back. Now I do. I'll tell you how much in the morning."
+      "text": "On your first day, I felt nothing on my back. Nothing at all. Now I feel you, and it hurts. Good job."
     },
     {
       "who": "垫子",
-      "text": "You earned all this carrying things for others. You are still zero. I'm not being mean."
+      "text": "You got all of this by carrying things for others. You still weigh zero. But your shelf sure doesn't."
     }
   ],
   "choices": [
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "It's on. ...Right on the row of holes. It doesn't hurt. Now I have a number."
+        "text": "Ooh. Right on the four sore spots. That feels good. Don't take it back before morning."
       },
       "later": [
         {
@@ -81,7 +81,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "Last night, {report}. I counted your full side too."
+            "text": "Last night, {report}. And my back feels better. Thank you for leaving that item on it."
           }
         }
       ]
@@ -108,7 +108,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "One coin? ...Fine. I'll count your side extra carefully tonight. Don't tell."
+        "text": "A coin? For me? Then I'll count you a little heavier tonight. Don't tell the others."
       },
       "later": [
         {
@@ -116,7 +116,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "Last night, {report}. I counted your full side too."
+            "text": "Last night, {report}. I still have the coin you gave me. I counted it this morning. One."
           }
         }
       ]
@@ -127,7 +127,7 @@
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "Okay. Fight tonight, and I'll tell you in the morning."
+        "text": "Okay. Go and be heavy. I'll be right under you."
       },
       "later": [
         {
@@ -135,14 +135,14 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "Your full side pressed down on me last night. That's a first, and I counted it."
+            "text": "Last night your full shelf sat on me, and I felt every single item. I'm flatter than ever. I'm so proud."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Mat slides halfway out again, takes a look, and says nothing.",
+    "stage": "Your shelf is full again, so Mat slides halfway out from under the seesaw to take a look.",
     "lines": [],
     "keep_choices": true
   },

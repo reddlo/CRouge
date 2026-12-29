@@ -21,7 +21,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "One night Mat counted three buckets as four. It wants you to take the extra one away.",
+  "stage": "Mat counts every fight. Once it counted one bucket too many. It wants that one gone.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -34,11 +34,11 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "I count buckets for both sides, and three full ones win. That night I counted one too many. Whose it was, I can't say."
+      "text": "Three full buckets win a fight. One night I was tired, and I counted four. Now I have a bucket that isn't real."
     },
     {
       "who": "垫子",
-      "text": "Carry it with you. Then your rival has to fill four buckets to win."
+      "text": "Please carry it for me. While you have it, your rival has to fill four buckets to win. I'm sorry for your rival."
     }
   ],
   "choices": [
@@ -59,22 +59,22 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Take it. Four buckets. ...I only ever counted wrong that one time."
+        "text": "Thank you. That was the only mistake I ever made. I know, because I count my mistakes."
       },
       "later": []
     },
     {
-      "text": "Tell Mat to keep it",
+      "text": "Leave it with Mat",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "If I keep it, the two sides aren't the same. Then I can't call it even."
+        "text": "Okay. I'll hide it under my corner. If somebody trips over it, you know nothing."
       },
       "later": []
     },
     {
-      "text": "Cross the extra bucket out",
+      "text": "Trade a 1-slot item for a part",
       "need": [
         {
           "has": {
@@ -95,13 +95,13 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Crossed out. It's three buckets again. Let's say I never counted that night."
+        "text": "Deal. I'll put your item on that bucket, so it stays down. Here's a part I was lying on."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The new scratch on Mat's back is still there.",
+    "stage": "Mat still has that extra bucket it counted by mistake, and it wants you to take it away.",
     "lines": [],
     "keep_choices": true
   },

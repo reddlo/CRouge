@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "倒倒",
-      "text": "If you say throw this bit of rope out, I will. You didn't say so, so take it to Net."
+      "text": "Take this bit of rope to Net, please! It's not mine! It's from another fixer! Who also hangs from a rope!"
     }
   ],
   "carry": [
     {
       "who": "倒倒",
-      "text": "You still have it? As long as you carry it, I didn't throw it out."
+      "text": "Do you still have that bit of rope? Good! I mean, bad! I don't know! Just don't bring it back up here!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Net hangs the bit of rope on one of its holes. It slips off twice. The third time, Net ties a knot."
+      "text": "Net hangs the bit of rope over a hole. It falls off. It falls off again. Net ties a knot and takes a nap."
     },
     {
       "who": "漏网",
-      "text": "Flip's bit of rope. It fell to me, so I found it. If Flip asks, say you never saw it."
+      "text": "That's from Flip's rope, right? Relax, I won't tell. I'm full of holes, and now I have one less. Nice."
     }
   ],
   "expire": [
     {
       "who": "漏网",
-      "text": "Where's that bit of rope? ...It didn't get to me, so it's still up there. Things up there fall down sooner or later."
+      "text": "Where's that bit of rope? Still up there? No rush. Everything falls down to me sooner or later."
     }
   ],
   "on_deliver": [],

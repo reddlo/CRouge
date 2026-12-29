@@ -23,20 +23,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Beans tied again. They want you to pick one bean to stay at Drip's for a while.",
+  "stage": "The Beans keep voting, and it's always a tie. One bean has to go live with Drip.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "The Beans are 40 beans who vote on everything. Right now they stand in two rows."
+      "text": "The 40 beans stand in two rows, 20 on each side. Nobody is talking."
     },
     {
       "who": "一堆",
-      "text": "Who stays at Drip's? We voted, and it's {vote:20}. If one bean leaves, no more ties!"
+      "text": "It's {vote:20} again! If one of us goes to live with Drip, there are no more ties! Easy!"
     },
     {
       "who": "一堆",
-      "text": "So who goes? It's {vote:20} on that too. Let the handle pick! Then we can all be mad at the handle."
+      "text": "But who goes? We voted, and it's {vote:20}! So you pick, handle! Then we can all be mad at you!"
     }
   ],
   "choices": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "One bean is gone, so no more ties! But then what do we fight about?"
+        "text": "That one? Phew! I mean, oh no! Bye! We'll miss you! ...And now, no more ties!"
       },
       "later": [
         {
@@ -96,7 +96,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "That bean was holding everybody up. Now there are beans all over the floor."
+        "aside": "That bean was holding up all the others. CRASH! Small items are half price today."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
           ],
           "say": {
             "who": "一堆",
-            "text": "We got a new middle bean. It's new here, but it says it holds us all up. Every bean says that."
+            "text": "Remember the middle bean you pulled out? We have a new one now. It says it's the most important bean. We ALL say that!"
           }
         }
       ]
@@ -128,7 +128,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "Does the handle get a vote? It weighs nothing, so no. It's still a tie."
+        "text": "Do you get a vote? No! You're not a bean! So it's still a tie! The shop is closed until we fix this!"
       },
       "later": [
         {
@@ -141,14 +141,14 @@
           ],
           "say": {
             "who": "一堆",
-            "text": "A tie again! Go get the handle to stand here. Oh, it's here! Give it a coin. One coin every time."
+            "text": "It's the handle that stood between our rows! We have a tie again! Come stand here! We'll pay you one coin!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The Beans are in two rows again, with a path for you down the middle.",
+    "stage": "The Beans have another tie, so one of them has to go live with Drip, and you have to pick.",
     "lines": [],
     "keep_choices": true
   },

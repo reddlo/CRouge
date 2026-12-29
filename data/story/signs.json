@@ -5,26 +5,26 @@
   "first_line_after_flat": "Night {fengkou_n} at the Bottom. Last night does not count.",
   "days": {
     "1": [{"text": "We are full. Please do not lift."}],
-    "2": [{"text": "Same as ever. Please cross on the other plank."}],
-    "3": [{"text": "Last night's noise has nothing to do with us."},
-          {"text": "The little rocks at our door have nothing to do with us.", "when": {"flags_all": ["封口.拆过"]}}],
-    "4": [{"text": "We are full. Knock and we are still full. Please do not knock."}],
-    "5": [{"text": "Somebody asked about nails. There are no nails. Please ask about other things."}],
-    "6": [{"text": "We do not talk about weight. We are full. That, we can say."}],
-    "7": [{"text": "On Night 8 you may pick another house to fight. Come talk it over. Please do not bring Mat."}],
+    "2": [{"text": "Same as ever. Please use the other plank."}],
+    "3": [{"text": "There was a noise last night. It was not us."},
+          {"text": "The little rocks at our door are not ours. Please stop asking.", "when": {"flags_all": ["封口.拆过"]}}],
+    "4": [{"text": "We are full. If you knock, we are still full. Please do not knock."}],
+    "5": [{"text": "Somebody asked about nails. There are no nails. Please ask about something else."}],
+    "6": [{"text": "We do not talk about our weight. We are full. That is all you need to know."}],
+    "7": [{"text": "On Night 8, please fight somebody else. Come in and we will talk about it. Do not bring Mat."}],
     "8": [{"text": "Same as ever."}]
   },
   "after_flat": [
     {"text": "Same as ever."},
-    {"text": "The box at our door has nothing to do with us."},
-    {"text": "We are full. Fuller than last time."}
+    {"text": "The box at our door is not our box. It just likes it here."},
+    {"text": "We are full. We are even fuller than last time."}
   ],
   "spare": [
-    {"text": "Just deliver it. No questions."},
-    {"text": "Somebody says there was a sound at night. There was no sound. If you heard it, please sign here."},
-    {"text": "The Bottom has always been ours. It was before, so it will be after."},
-    {"text": "Please do not lift. Please do not measure. Please do not count at our door."},
-    {"text": "We do not take empty gifts. We do not take full ones either."},
-    {"text": "If you pass by, please walk faster. If you walk slowly, please say why."}
+    {"text": "Deliveries: just put them down. No questions."},
+    {"text": "There was no sound last night. If you did not hear it, please sign here."},
+    {"text": "The Bottom has always been our place. It is still our place. Thank you."},
+    {"text": "Please do not lift us, measure us or count us. Thank you for looking the other way."},
+    {"text": "We do not take empty gifts. We do not take full gifts. We have no room. We are full."},
+    {"text": "Please walk past our door quickly. If you walk slowly, please tell us why."}
   ]
 }
