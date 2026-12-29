@@ -110,7 +110,7 @@ func t_buy() -> void:
 	var g: Dictionary = s["now"]["goods"][0]
 	s["money"] = int(g["price"]) - 1
 	var r := RunFlow.act(s, {"do": "buy", "i": 0})
-	ok(not r["ok"] and r["error"] == "金币不够", "钱不够买不了，说金币不够")
+	ok(not r["ok"] and r["error"] == "Not enough coins.", "钱不够买不了，说金币不够")
 	ok(r["state"] == s, "失败时状态不变")
 	s["money"] = 100
 	var r2 := RunFlow.act(s, {"do": "buy", "i": 0})
@@ -253,7 +253,7 @@ func t_quest() -> void:
 	s["day"] = 3
 	ok(RunVerbs.quest_in(s, 1, 1) == "", "托付塞进空肚")
 	ok(str(RunShelf.get_item(s, 1)["quest"]) != "" and s["quests"].size() == 1, "记下托付")
-	ok(RunVerbs.quest_in(s, 1, 2).contains("装着"), "肚里有了就塞不进")
+	ok(RunVerbs.quest_in(s, 1, 2).contains("already has something inside"), "肚里有了就塞不进")
 	var side := RunFoes.my_side(s)
 	ok(bool(side["items"][0].get("nailed", false)), "一包长钉在肚里：块钉住")
 	var m := int(s["money"])
