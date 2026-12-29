@@ -194,7 +194,7 @@ func fire(key: String, side: int = -1, pitch: float = 1.0, gain: float = 1.0, re
 func _level(v: Voice) -> float:
 	if v.group == "count":
 		return float(volume.sfx) * v.level
-	var duck: float = _count_gain * (_focus_gain if v.group in ["detail", "action", "hit"] else 1.0)
+	var duck: float = minf(_count_gain, _focus_gain if v.group in ["detail", "action", "hit"] else 1.0)
 	return float(volume.sfx) * v.level * duck
 
 

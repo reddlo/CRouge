@@ -476,8 +476,17 @@ func _report(case: String) -> void:
 	# 2. 声音层顺延：排队的斗响、数声从收到到交给混音器
 	var defer: Array = []
 	var defer_top: Array = []
+	var defer_bucket: Array = []
+	var bucket_top: Array = []
 	for d: Array in audio.defer:
 		defer.append(d[2])
+		if Bank.CUES[d[0]][2] == "bucket":
+			defer_bucket.append(d[2])
+			bucket_top.append(d)
+	bucket_top.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
+	var bucket_names: Array = []
+	for d: Array in bucket_top.slice(0, 6):
+		bucket_names.append("%s#%d %.0f" % [d[0], d[1], d[2]])
 	var sorted_defer: Array = audio.defer.duplicate()
 	sorted_defer.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
 	for d: Array in sorted_defer.slice(0, 5):
@@ -547,7 +556,7 @@ func _report(case: String) -> void:
 		"mix_rate": AudioServer.get_mix_rate(), "output_latency_ms": snappedf(lat_out * 1000.0, 0.1),
 		"block_ms": snappedf(block_ms, 0.1),
 		"starts": starts,
-		"game_lag_ms": _stats(game_lag), "defer_ms": _stats(defer), "defer_top": defer_top, "skipped_in_count": audio.skipped.size(),
+		"game_lag_ms": _stats(game_lag), "defer_ms": _stats(defer), "defer_top": defer_top, "defer_bucket_ms": _stats(defer_bucket), "defer_bucket_top": bucket_names, "skipped_in_count": audio.skipped.size(),
 		"first_frame_sounds": first_burst.size(), "heard": audio.heard.size(),
 		"fire_cold_ms": _stats(cost_cold), "fire_warm_ms": _stats(cost_warm),
 		"cold_top": cold_sorted.slice(0, 6), "cold_total_ms": snappedf(_sum(m.cold_loads) / 1000.0, 0.1),

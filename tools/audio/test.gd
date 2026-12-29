@@ -151,7 +151,7 @@ func _count() -> void:
 		"数数时雨压低不收到零")
 	for voice: Mixer.Voice in audio._mix.voices:
 		if voice.live() and voice.group != "count":
-			check(is_equal_approx(voice.player.volume_linear, voice.level * 0.25 * Mixer.FOCUS_DUCK) \
+			check(is_equal_approx(voice.player.volume_linear, voice.level * minf(0.25, Mixer.FOCUS_DUCK)) \
 				or is_equal_approx(voice.player.volume_linear, voice.level * 0.25), "数数时其他音效跟着压低 %s" % voice.key)
 	audio.battle_event({"k": "完", "n": 0})
 	check(audio._pending.size() == 1, "胜利等第三声")
@@ -179,7 +179,6 @@ func _release() -> void:
 			hit = v
 	var hit_full: float = hit.player.volume_linear if hit != null else 0.0
 	audio.battle_event({"k": "声", "n": 1, "o": "0"})
-	audio.battle_event({"k": "断", "n": 10, "o": "0"})
 	var sample: float = float(Bank.CUES.one[3]) * .001
 	var t: float = 0.0
 	var low: float = 1.0
@@ -188,7 +187,6 @@ func _release() -> void:
 	var step_up: float = 0.0
 	var last: float = audio._beds[0].volume_linear
 	var kept: bool = true
-	var early: bool = false
 	var during: bool = false
 	while t < sample + 0.3:
 		audio._process(dt)
@@ -209,14 +207,26 @@ func _release() -> void:
 		if is_equal_approx(t, 5 * dt):
 			audio.battle_event({"k": "落", "n": 30, "o": "1/1/方", "d": 0})
 			during = _live_key("square")
-		early = early or (audio._hold > 0.0 and audio._pending.is_empty())
 	check(low >= 0.25, "木敲时雨压低不收掉（最低 %.0f%%）" % (low * 100.0))
 	check(ducked_at > 0.0 and ducked_at <= 0.05, "木敲 50 毫秒内压下（%.3f 秒）" % ducked_at)
 	check(back_at > 0.0 and back_at < sample - 0.02, "木敲尾巴里雨已开始回来（%.3f 秒，样本 %.2f 秒）" % [back_at, sample])
 	check(step_up <= 0.4, "雨渐回，一帧最多回 %.0f%%" % (step_up * 100.0))
 	check(kept, "正在响的落块跟着压低，不掐断")
 	check(during, "木敲期间新来的落块照常响")
-	check(not early and audio._pending.is_empty(), "排着的断声仍等木敲")
+	audio.end_battle()
+	audio.begin_battle({"line": 180})
+	audio._process(.3)
+	audio.battle_event({"k": "声", "n": 1, "o": "0"})
+	audio.battle_event({"k": "断", "n": 10, "o": "0"})
+	var cut_at: float = -1.0
+	t = 0.0
+	while t < 0.5 and cut_at < 0.0:
+		audio._process(dt)
+		t += dt
+		if audio._pending.is_empty():
+			cut_at = t
+	# 斗响等最后一下敲击落定（一下木敲 15 毫秒起头 + 30 毫秒），不等舀水尾巴；比画面晚不超过 120 毫秒。
+	check(cut_at >= 0.045 - 0.001 and cut_at <= 0.12, "排着的断声等木敲敲完就放（%.3f 秒）" % cut_at)
 	audio._process(.5)
 	if audio._mix.has_method("_process"):
 		audio._mix._process(.5)
