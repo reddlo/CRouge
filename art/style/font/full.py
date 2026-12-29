@@ -1,4 +1,4 @@
-"""全字库：GB2312 全部汉字加项目里实际用到的字符，写到 art/style/font/CRougeCut.ttf。
+"""全字库：GB2312 全部汉字加项目里实际用到的字符，写到 art/style/font/CRougeCut-full.ttf。
 
 用法：python full.py    （需要 fontTools、shapely；约一分钟，8 个进程）
 """
