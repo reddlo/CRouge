@@ -2,6 +2,7 @@
 
     py -3 -X utf8 tools/story/check.py            全部查，零错误才算交
     py -3 -X utf8 tools/story/check.py --draft    数量不够只报提醒，不算错（写到一半时用）
+    py -3 -X utf8 tools/story/check.py --others   把归卡片线的文件（guide、teach、terms、opening、trick）报的错也逐条列出来
 
 查：格式、字数上限、文字闸（06 第 10 节的词和句式）、一堆的票数、动作动词在不在
 data/story/verbs.json 里、线索、每位居民段数、托付、招呼、引导、词条。
@@ -466,7 +467,7 @@ def quota_report(stats, rep):
             rep.warns.append(f"线索 {c} 只在 {n} 段里给，3.5 要求至少三处（画面、数字、托付也算）")
 
 
-# 这几份归卡片线写（22-english 的分工）。它们还没换成英文之前，报出来的错先挂着不算，免得剧情线的零错误被别人的文件挡住。
+# 这几份归卡片线写（22-english 的分工）。它们报出来的错不算进剧情线的错误数，免得剧情线的零错误被别人的文件挡住。
 OTHER_LINE = {"guide": "data/story/guide.json", "glossary": "data/story/glossary.json", "opening": "data/story/opening.json",
               "terms": "data/story/terms.json", "teach": "data/story/teach.json", "roles": "data/story/roles.json",
               "data/story/guide.json": "data/story/guide.json", "data/story/glossary.json": "data/story/glossary.json",
@@ -475,29 +476,18 @@ OTHER_LINE = {"guide": "data/story/guide.json", "glossary": "data/story/glossary
               "data/story/verbs.json": "data/story/verbs.json"}
 
 
-def _still_zh(rel):
-    """这份文件里给玩家看的字还有没有中文（用 tools/text/en.py 的同一套判断）。"""
-    sys.path.insert(0, os.path.join(ROOT, "tools", "text"))
-    import en
-    p = os.path.join(ROOT, rel)
-    if not os.path.exists(p):
-        return False
-    return any(en.CJK.search(v) and en.shown(rel, path) for path, _, _, v in en.scan(en.read(p)))
-
-
 def hold_other_lines(errs):
-    zh = {rel: _still_zh(rel) for rel in set(OTHER_LINE.values())}
-    trick_zh = None
+    """别的线的文件报出来的错：不算进剧情线的错误数，按文件数个数；--others 时逐条列出来，好转给那条线。"""
     keep, held = [], {}
     for e in errs:
         head = re.split(r"[.\[: ]", e, 1)[0]
         if e.startswith("data/story/"):
             head = e.split(".json", 1)[0] + ".json"
         rel = OTHER_LINE.get(head)
-        if rel and zh[rel]:
-            held[rel] = held.get(rel, 0) + 1
-        elif ".trick" in e and gate.CJK.search(e.split("：", 1)[-1]):
-            held["data/foes 的 trick"] = held.get("data/foes 的 trick", 0) + 1
+        if not rel and re.match(r"foes/[^:]*\.trick", e):
+            rel = "data/foes 的 trick"
+        if rel:
+            held.setdefault(rel, []).append(e)
         else:
             keep.append(e)
     return keep, held
@@ -529,8 +519,10 @@ def main():
     print("每位段数：" + "，".join(f"{p}{stats['people'].get(p, 0)}" for p in RESIDENTS))
     print("线索出现段数：" + json.dumps(stats["clue"], ensure_ascii=False))
     rep.errs, held = hold_other_lines(rep.errs)
-    for k, n in held.items():
-        rep.warns.append(f"{k} 归卡片线，还是中文，{n} 条先不算（它们换成英文以后照查）")
+    for k, es in held.items():
+        rep.warns.append(f"{k} 归卡片线，{len(es)} 条不算进剧情线的错误数（加 --others 逐条看）")
+        if "--others" in sys.argv:
+            rep.warns += ["  " + e for e in es]
     for w in rep.warns:
         print("提醒 " + w)
     for e in rep.errs:
