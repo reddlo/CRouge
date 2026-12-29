@@ -120,8 +120,14 @@ def live_groups(project):
     """四组，各组用时大致相当；截图目录、用户目录各组自己的。"""
     proof = OUT / "check-main"
     proof.mkdir(exist_ok=True)
-    main_flow = ("main-flow", ["--max-fps", "120", "--quit-after", "8000", "-s", "res://tests/view/screens/main_flow.gd", "--",
-                               "--windowed", "--proof", proof.as_posix(), "--data", (proof / "saves").as_posix()])
+    main_flow = []
+    for suffix in ("", "-large"):
+        # main_flow.gd 按证明目录的 -large 后缀开大字号，两档各用自己的存档。
+        folder = proof.with_name(proof.name + suffix)
+        folder.mkdir(exist_ok=True)
+        main_flow.append(("main-flow" + suffix, ["--max-fps", "120", "--quit-after", "8000", "-s",
+                          "res://tests/view/screens/main_flow.gd", "--", "--windowed", "--proof",
+                          folder.as_posix(), "--data", (folder / "saves").as_posix()]))
     real = [("real" + ("-large" if extra else ""), ["--fixed-fps", "60", "--quit-after", "2000",
              "-s", "res://tests/view/screens/smoke.gd", "--", "--real", *extra, "--data", (proof/("saves-large" if extra else "saves-normal")).as_posix()]) for extra in ([], ["--large"])]
     s = screen_test
@@ -129,7 +135,7 @@ def live_groups(project):
         # 量过的单项用时（四组同跑时）：arrange_real 108、choice_marks_check 78、four_lines 63、live 47，其余都在 25 秒以内
         "甲": [s("arrange_real", []), s("sight", []), s("news_real", []), s("playtest4", [])],
         "乙": [s("choice_marks_check", []), s("smoke", []), s("smoke", ["--large"]), s("inputs", [])],
-        "丙": [s("four_lines", []), main_flow, *real, s("live", ["1", "4"])],
+        "丙": [s("four_lines", []), *main_flow, *real, s("live", ["1", "4"])],
         "丁": [s("side_card_check", []), s("outcome_say_check", []), s("stories", []), s("materials", []), s("news", []),
               s("wordbook_check", []), s("round3", []), s("day3", []), s("day3_fixes", []), s("playtest5", []), s("playtest7", [])],
     }
@@ -156,6 +162,8 @@ def main():
     project = prepare() if "--live" in sys.argv else ROOT
     print(project, f"（准备好 {time.monotonic() - started:.0f} 秒）", flush=True)
     if "--live" in sys.argv:
+        # 缓存命中时副本可能先准备好，等资源校验退出再开四组，避免同时起第五个 Godot。
+        derived.join()
         groups = live_groups(project)
         with ThreadPoolExecutor(max_workers=len(groups)) as pool:
             done = list(pool.map(lambda g: run_group(project, g, groups[g]), groups))
@@ -167,7 +175,7 @@ def main():
         for test, args in tests:
             name, engine_args = screen_test(test, args)
             run(project, name, *engine_args)
-    derived.join()
+        derived.join()
     print(f"界面检查共 {time.monotonic() - started:.0f} 秒", flush=True)
     if FAILED:
         print(f"没过 {len(FAILED)} 项：{'、'.join(FAILED)}", flush=True)
