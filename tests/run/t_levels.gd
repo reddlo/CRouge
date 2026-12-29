@@ -104,8 +104,8 @@ func p_matches_json() -> void:
 	var words := {"简单": 0, "一般": 1, "复杂": 2}
 	var bad: Array = []
 	for id in table:
-		if RunData.item(str(id)).is_empty():
-			continue
+		if not RunData.items().has(str(id)):
+			continue  # 白板占位（data/blanks.json）不在物品表里
 		if RunLevels.level(str(id)) != int(words[str(table[id])]):
 			bad.append("%s：名单%s 游戏当%d" % [id, table[id], RunLevels.level(str(id))])
 	ok(table.size() > 100 and bad.is_empty(), "档位和 items_level.json 一致（%d 件，%d 处不一致）：%s" % [table.size(), bad.size(), "；".join(bad.slice(0, 4))])

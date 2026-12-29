@@ -18,6 +18,65 @@ func all() -> void:
 	old_build_run_rejected()
 	meta_past_migrated()
 	renamed_items_show_new_names()
+	new_save_reads_back_same()
+	old_text_only_touches_old_saves()
+
+
+## 新版存、新版读：逐字段一样。走到的每一页（清早那屏、路口、店、事件、战斗、小结……）都真存真读一次。
+## who、fam、kind 这些编号本来就是中文，读档的旧档改写不许碰新版存的档。
+func new_save_reads_back_same() -> void:
+	var Store: Script = load("res://src/shell/store.gd")
+	var bad: Array = []
+	var pages := {}
+	var mornings := 0
+	for seed in [1, 3]:
+		var s := RunFlow.new_run(seed, "plain", 0, {})
+		var st: Object = Store.new(t.temp_dir("same%d" % seed))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed
+		for step in 400:
+			var want := _disk_text(s)
+			st.save_run(s)
+			var got: Dictionary = st.load_run()
+			pages[str(s["phase"])] = true
+			if s.get("morning") is Dictionary:
+				mornings += 1
+			if JSON.stringify(got) != want:
+				bad.append("种子 %d 第 %d 天 %s" % [seed, int(s["day"]), s["phase"]])
+				break
+			if str(s["phase"]) == "end":
+				break
+			var v := RunFlow.view(s)
+			var r := RunFlow.act(s, BotBrain.decide("greedy", v, rng))
+			if not r["ok"]:
+				r = RunFlow.act(s, BotBrain.fallback(v))
+			if not r["ok"]:
+				break
+			s = r["state"]
+	t.ok(bad.is_empty(), "新版存新版读逐字段一样：%s" % str(bad))
+	t.ok(mornings > 0 and pages.has("battle") and pages.has("night") and pages.has("shop"), "清早、战斗、小结、店都走到了 %s" % str(pages.keys()))
+
+
+## 和真存盘一样：写成字再读回来。
+static func _disk_text(s: Dictionary) -> String:
+	var j := JSON.new()
+	j.parse(JSON.stringify(s, " ", false))
+	return JSON.stringify(RunData._ints(j.data))
+
+
+## 旧版（content 没有语言标记）才改写显示字段；编号字段留着中文。
+func old_text_only_touches_old_saves() -> void:
+	var s := RunFlow.new_run(9, "plain", 0, {})
+	s["morning"] = {"title": "Morning of day 4", "items": [{"what": "plank", "who": "一堆", "fam": "捞", "line": "Pick a plank."}]}
+	s["news"] = [{"who": "浅浅", "text": "这一步去不成", "kind": "later"}]
+	var kept := s.duplicate(true)
+	RunOldText.run(s)
+	t.ok(JSON.stringify(s) == JSON.stringify(kept), "新版的档一个字不动")
+	s["content"] = "0.2.0+324"
+	RunOldText.run(s)
+	t.ok(s["news"].is_empty(), "旧版的整句中文去掉")
+	t.ok(JSON.stringify(s["morning"]) == JSON.stringify(kept["morning"]), "编号字段里的中文不算句子：%s" % str(s["morning"]))
+	t.ok(str(s["content"]).ends_with(RunFlow.LANG_MARK), "改过的记上标记")
 
 
 func _write(path: String, text: String) -> void:

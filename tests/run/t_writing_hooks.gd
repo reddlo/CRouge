@@ -264,13 +264,13 @@ func _no_shop_barks() -> void:
 	var s := RunFlow.new_run(61, "plain", 0, {})
 	s["day"] = 3
 	s["history"].append({"winner": 0})
-	s["report"] = {"text": "对方装满第三桶水的时候，你这边重了 2", "item": "木蛋"}
+	s["report"] = {"text": "when they filled bucket 3, you were 2 heavier", "item": "Wooden Egg"}
 	var sc: Dictionary = RunData.get_all()["scenes"].filter(func(x): return (x.get("cast", []) as Array).size() > 0 and str(x["cast"][0]) == "垫子" and str(x.get("kind", "")) != "ending")[0]
 	s["phase"] = "event"
 	RunEvents.start_scene(s, sc)
 	var body := RunEvents.body(s)
 	var last: Dictionary = body["lines"][-1]
-	t.ok(str(last["who"]) == "垫子" and str(last["text"]).begins_with("你赢了。昨晚"), "垫子的场面最后接一句它带条件的招呼（昨晚赢了）：%s" % str(last))
+	t.ok(str(last["who"]) == "垫子" and str(last["text"]).contains("when they filled bucket 3, you were 2 heavier"), "垫子的场面最后接一句它带条件的招呼（昨晚赢了）：%s" % str(last))
 	t.ok(str(RunEvents.body(s)["lines"][-1]["text"]) == str(last["text"]), "重画画面不换句")
 	var s2 := s.duplicate(true)
 	RunEvents.start_scene(s2, sc)
