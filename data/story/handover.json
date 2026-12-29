@@ -4,83 +4,83 @@
   "people": {
     "垫子": {
       "who": "垫子",
-      "text": "收到了。一件。比的那场，另数。"
+      "text": "Got it. One item. The fight gets its own count."
     },
     "一堆": {
       "who": "一堆",
-      "text": "收下了。——先收，后比。——表决过了。"
+      "text": "Got it! First we take it, then we fight. We voted."
     },
     "倒倒": {
       "who": "倒倒",
-      "text": "您先给的，那我先收。比，是您说的。"
+      "text": "You gave first, so I take first. The fight was your idea."
     },
     "浅浅": {
       "who": "浅浅",
-      "text": "给我的？快，趁我还留得住。……好，开始比吧。"
+      "text": "For me? Quick, while I can still hold it. ...Okay, fight!"
     },
     "封口": {
       "who": "封口",
-      "text": "收讫。比，照旧。"
+      "text": "Received. The fight is same as ever."
     },
     "晒两天": {
       "who": "晒两天",
-      "text": "送到了？收下，再比。我这是临时的。"
+      "text": "It's here? I'll take it, then we fight. I'm not staying."
     },
     "一肚子": {
       "who": "一肚子",
-      "text": "给我的！……收了！收了也照样跟你比！"
+      "text": "For me! ...Taken! And I'll still fight you!"
     },
     "响得很": {
       "who": "响得很",
-      "text": "收到了！全晒场都看见我收了！现在开始比！"
+      "text": "GOT IT! The whole Yard saw me take it! Now we fight!"
     },
     "隔代": {
       "who": "隔代",
-      "text": "收下了，替家里收的。比，别客气。"
+      "text": "Got it, for the family. Now fight, and don't be shy."
     },
     "撑着": {
       "who": "撑着",
-      "text": "又多一样，愁死了。收下，坐稳了再比。"
+      "text": "One more thing. It's awful. Got it. Let me sit, then fight."
     },
     "拿着呢": {
       "who": "拿着呢",
-      "text": "我先拿着。不是我的，你别往外说。开始比吧。"
+      "text": "I'll hold it. It's not mine, so don't tell. Let's fight."
     },
     "沾光": {
       "who": "沾光",
-      "text": "你送给我的？那就熟了。熟归熟，照样比。"
+      "text": "A gift for me? Then we're close! We still fight, though."
     },
     "漏网": {
       "who": "漏网",
-      "text": "到我这儿就是我收的。收了，再跟你比。"
+      "text": "It came to me, so it's mine. Got it. Now we fight."
     },
     "别晃": {
       "who": "别晃",
-      "text": "收了。我清着收的。开始比吧，别晃。"
+      "text": "Got it, and I stayed clear. Let's fight. Don't shake me."
     },
     "两片": {
       "who": "薄的",
-      "text": "你跟它说，东西我收了，比归比。"
+      "text": "Tell it I got the thing. We still fight."
     },
     "挨个儿": {
       "who": "挨个儿",
-      "text": "一个一个来：先收，后比。"
+      "text": "One at a time: first I take it, then we fight."
     },
     "先押着": {
       "who": "先押着",
-      "text": "在，你看，收在这儿呢。开始比吧。"
+      "text": "It's here. Look, right here. Now let's fight."
     },
     "过堂": {
       "who": "过堂",
-      "text": "收到。「谢了。」这句是我的。开始比吧。"
+      "text": "Got it. \"Thanks.\" That one is mine. Let's fight."
     },
     "没拆": {
       "who": "没拆",
-      "text": "给我的？挺好的。收下了，开始比吧。"
+      "text": "For me? All good. I'll take it. Let's fight."
     },
     "掂掂": {
       "who": "掂掂",
-      "text": "收了。收完可别手软。开始吧。"
+      "text": "Got it. Don't go easy on me now. Let's start."
     }
   }
 }
