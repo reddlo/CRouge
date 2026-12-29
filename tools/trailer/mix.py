@@ -56,7 +56,11 @@ def limit(x, cap):
     # louder, but it must not suddenly change the gain of the whole mix.
     for t, end in COUNTS:
         a, b = round(t*200)-2, round((t+end)*200)
-        gain[a:b] = np.minimum(gain[a:b], gain[a:b].min()*1.39)  # within 3 dB
+        # At the second Rush count a block hits at the same time. Keep the
+        # limiter within 1 dB across both taps so its release cannot bring
+        # the block back up between them. This only adds attenuation.
+        link = 1.1 if t==GROUPS[1][1] else 1.39
+        gain[a:b] = np.minimum(gain[a:b], gain[a:b].min()*link)
         gain[a-5:a] = np.minimum(gain[a-5:a],np.linspace(1.,gain[a],5))
     for i in range(1,len(gain)):
         gain[i] = min(gain[i], 1-(1-gain[i-1])*.94)

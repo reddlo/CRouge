@@ -4,7 +4,7 @@ import argparse
 import json
 import subprocess
 from PIL import Image, ImageDraw, ImageFont
-from mix import mix
+from mix import mix, GROUPS
 from music import meter
 import soundfile as sf
 import numpy as np
@@ -37,7 +37,7 @@ def overview(movie, fps=60):
     frames_at = [round((i+offsets.get(i,.26))*fps) for i in range(60)]
     select = "+".join(f"eq(n,{frame})" for frame in frames_at)
     shots = json.loads((HERE/"shots.json").read_text(encoding="utf8"))
-    png = movie.with_suffix(".jpg")
+    sheet_file = movie.with_suffix(".jpg")
     w,h = 448,252
     frames = subprocess.check_output([*FF, "-i", movie, "-vf",
         f"select='{select}',scale={w}:{h}:flags=lanczos", "-fps_mode","passthrough","-pix_fmt","rgb24","-f","rawvideo","-"])
@@ -57,7 +57,7 @@ def overview(movie, fps=60):
             label = label[:k]+"\n"+label[k+1:]
         draw.text((x+8,y+h+8),f"{i:02}s",font=big,fill="#ff722e")
         draw.text((x+65,y+h+5),label,font=font,fill="#fffcf3")
-    sheet.save(png, quality=94,subsampling=0)
+    sheet.save(sheet_file, quality=94,subsampling=0)
 
 def rough(folder, reuse):
     movie = folder/"reel.avi" if reuse else record(folder,"reel",0,1800)
@@ -171,14 +171,46 @@ def check_counts(folder, sound):
     ff("-i",sound,"-ac","1","-c:a","pcm_f32le",folder/"mono.wav")
     x, rate = sf.read(folder/"mono.wav",dtype="float32")
     levels = []
-    for t, key in zip((10,11,12),("one","two","three")):
-        mid, half, window = round(t*rate), round(.6*rate), round(.03*rate)
-        frames = x[mid-half:mid+half].reshape(-1,window)
-        rms = 10*np.log10(1e-12+np.mean(frames**2,axis=1))
-        dip = rms[20:].min()-np.median(rms[:19])
-        levels.append(dict(time=t, dip_db=round(float(dip),2), **knock_head(x,rate,key,mid)))
+    for group in GROUPS:
+        for t,key in zip(group,("one","two","three")):
+            mid, half, window = round(t*rate), round(.6*rate), round(.03*rate)
+            # The last Rush count runs into an intentional cut to silence.
+            # Use only complete 30 ms windows of uninterrupted playback.
+            end = min(mid+half, round(37.5*rate)) if t==GROUPS[1][-1] else mid+half
+            end -= (end-mid)%window
+            frames = x[mid-half:end].reshape(-1,window)
+            rms = 10*np.log10(1e-12+np.mean(frames**2,axis=1))
+            dip = rms[20:].min()-np.median(rms[:19])
+            levels.append(dict(time=t, dip_db=round(float(dip),2), **knock_head(x,rate,key,mid)))
     print("AAC wooden counts",levels)
     return levels
+
+
+def orange_hold(movie):
+    # Verify the *encoded* third cell rather than inferring color from cue time.
+    raw = subprocess.check_output([*FF,"-ss","54","-i",movie,"-an","-frames:v","45",
+        "-vf","crop=300:260:1160:380","-pix_fmt","rgb24","-f","rawvideo","-"])
+    cells = np.frombuffer(raw, np.uint8).reshape(45,260,300,3)
+    r,g,b = cells.transpose(3,0,1,2)
+    orange = ((r>195)&(g>65)&(g<165)&(b<100)).sum(axis=(1,2))
+    start = int(np.argmax(orange>4000))
+    count = 0
+    for pixels in orange[start:]:
+        if pixels<=4000:
+            break
+        count += 1
+    assert abs(start-15)<=2 and count>=18, orange
+    return dict(first_frame=54*60+start,frames=count,seconds=round(count/60,3))
+
+
+def cover(movie, output):
+    # The first marble is clear of the hook here. Take the original MJPEG
+    # frame before the resize and AVC compression of the release.
+    ff("-ss","57.833333","-i",movie,"-an","-frames:v","1",
+       "-vf","scale=1920:1080:flags=lanczos:in_range=full:in_color_matrix=bt601:"
+       "out_range=full,format=rgb24","-threads","2",output)
+    with Image.open(output) as image:
+        assert image.size==(1920,1080)
 
 
 def deliver(folder, name, movie):
@@ -198,10 +230,11 @@ def deliver(folder, name, movie):
     assert level == -14. and peak<=-1
     counts = check_counts(folder,folder/"check.m4a")
     assert all(c["dip_db"]>=-12 and c["margin_db"]>=8 and abs(c["offset_ms"])<=2000/60 for c in counts)
-    report = dict(video=v,audio=a,lufs=level,dbtp=peak,counts=counts)
+    report = dict(video=v,audio=a,lufs=level,dbtp=peak,counts=counts,orange=orange_hold(output))
     output.with_suffix(".json").write_text(json.dumps(report,indent=2))
     print(output,report,flush=True)
     overview(output)
+    cover(movie,folder/"Heavy-End-cover.png")
 
 
 if __name__ == "__main__":
