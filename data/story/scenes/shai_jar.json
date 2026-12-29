@@ -1,6 +1,6 @@
 {
   "id": "shai_jar",
-  "title": "不肯收的罐子",
+  "title": "The Pot Nobody Takes",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,25 +23,25 @@
     ]
   },
   "weight": 3,
-  "stage": "晒场口上搁着一只罐子，是大口袋送给晾衣杆的。晾衣杆不肯收。",
+  "stage": "A pot sits at the edge of the Yard. Sack sent it to Pole, and Pole won't take it.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "又是大口袋送的？拿远点。我过两天就走，带不了。"
+      "text": "From Sack again? Take it away. I'm leaving in two days, and I can't carry it."
     },
     {
       "who": "撑着",
-      "text": "它不收我就搁这儿。搁久了就是它的。罐上我写了：不用还。"
+      "text": "If Pole won't take it, it stays here until it's Pole's. I wrote on it: no need to pay back."
     },
     {
       "who": "晒两天",
-      "text": "……它写不用还。它那晚坐到另一头去的时候，也没说要还。"
+      "text": "...No need to pay back? It never paid me back for that night it sat on the other side."
     }
   ],
   "choices": [
     {
-      "text": "收下罐子，送给晾衣杆",
+      "text": "Carry the pot to Pole",
       "need": [
         {
           "belly_empty": 1
@@ -60,12 +60,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "替我送进去。别说是我送的。一说是我，它又退。"
+        "text": "Take it in for me, and don't say who it's from. If Pole hears my name, it sends it back."
       },
       "later": []
     },
     {
-      "text": "把罐子挪回水口",
+      "text": "Take it back to the Waterside",
       "need": [],
       "now": [
         {
@@ -77,12 +77,12 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "挪得好。……那罐是什么味的？我不要，我就问问。"
+        "text": "Good. ...What does it taste like? I don't want it. I'm just asking."
       },
       "later": []
     },
     {
-      "text": "当着两位把它喝了",
+      "text": "Drink it in front of both",
       "need": [],
       "now": [
         {
@@ -104,7 +104,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "罐子空了，你里头多了一点东西。两边都看着你，都没说话。"
+        "aside": "The pot is empty, and there's a little something in you now. They both stare and say nothing."
       },
       "later": [
         {
@@ -112,14 +112,14 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "罐子还我。空罐子也是我的。……它真一口没尝？"
+            "text": "Give me the pot back. An empty pot is still mine. ...Did Pole really not try even one sip?"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "那只罐子还在晒场口上，挪了半块板远。",
+    "stage": "The pot is still at the edge of the Yard, half a plank from where it was.",
     "lines": [],
     "keep_choices": true
   },

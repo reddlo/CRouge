@@ -1,6 +1,6 @@
 {
   "id": "diandian_weigh",
-  "title": "掂一件",
+  "title": "Weigh One",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂挑着小药盘凑到你架子跟前。称一件两个金币，称完开方子。",
+  "stage": "Doc holds its little pan up to your shelf. It costs two coins to weigh an item and get a note.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "掂掂",
-      "text": "来，挑一件放上来。难听的我不写。难听的话，我都有好听的写法。"
+      "text": "Come on, pick one and put it on. I never write ugly things. I have a nice way to write every ugly thing."
     },
     {
       "who": "掂掂",
-      "text": "称完我给它贴张方子。贴了方子的物品，放的块重一成。"
+      "text": "When I'm done, I stick a note on it. An item with a note drops blocks that are 10% heavier."
     }
   ],
   "choices": [
     {
-      "text": "花两个金币，挑一件给它称",
+      "text": "Pay 2 coins to weigh an item",
       "need": [
         {
           "money": 2
@@ -69,12 +69,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "称完了，方子贴上了。别揭。揭了，它又不知道自己多重了。"
+        "text": "All weighed, and the note is on. Don't peel it off, or it won't know how heavy it is."
       },
       "later": []
     },
     {
-      "text": "站上药盘让它掂你",
+      "text": "Step on the pan yourself",
       "need": [],
       "now": [
         {
@@ -83,23 +83,23 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "零。正好拿你校一校药盘。这个金币是校秤的钱，拿着。"
+        "text": "Zero. Just what I need to check my pan. Here's a coin for helping me check it."
       },
       "later": []
     },
     {
-      "text": "问它掂过封口坛没有",
+      "text": "Ask if Doc ever weighed Jar",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "给它刻过一块「满了」的木牌。可我没称过它，我的药盘够不着。"
+        "text": "I made it a sign that says \"FULL\". But I never weighed it. My pan can't reach."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "掂掂的药盘又空着，一见你就往下沉了沉。",
+    "stage": "Doc's pan is empty again, and it dips a little when it sees you.",
     "lines": [],
     "keep_choices": true
   },

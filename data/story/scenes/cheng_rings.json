@@ -1,6 +1,6 @@
 {
   "id": "cheng_rings",
-  "title": "揽下来了",
+  "title": "I Took Them All",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大口袋把街坊欠的账都揽到了自己身上，想托你把五片木牌送给记账的。",
+  "stage": "Sack took on what the neighbors owe. It wants you to bring five tags to Hoop.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "街坊欠的，我都揽了。揽得越多，我坐得越低。愁死了。"
+      "text": "I took on all that the neighbors owe. The more I take, the lower I sit. It's awful."
     },
     {
       "who": "撑着",
-      "text": "别跟谁说是我揽的。……说也行。就说是大口袋，水口那个。"
+      "text": "Don't tell anybody it was me. ...Or do. Just say it was Sack, the one at the Waterside."
     }
   ],
   "choices": [
     {
-      "text": "收下五片木牌，送给记账的",
+      "text": "Take the 5 tags to Hoop",
       "need": [
         {
           "belly_empty": 1
@@ -49,12 +49,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "替我跟它说，不着急还。我是说，我不着急。"
+        "text": "Tell Hoop there's no rush to pay. I mean, I'm in no rush."
       },
       "later": []
     },
     {
-      "text": "把一片木牌退给街坊",
+      "text": "Give 1 tag back",
       "need": [],
       "now": [
         {
@@ -63,12 +63,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "你退了一片？那家谢你一个金币。……我高了一点。愁死了。"
+        "text": "You gave one back? That house thanks you with a coin. ...And I'm a bit higher now. It's awful."
       },
       "later": []
     },
     {
-      "text": "往它身上靠一靠",
+      "text": "Lean on Sack",
       "need": [],
       "now": [
         {
@@ -82,7 +82,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "你靠着跟没靠一样。……靠着吧。这两天买东西算你便宜。"
+        "text": "You lean on me and I can't even feel it. ...Keep leaning. Things cost you less here for two days."
       },
       "later": []
     }

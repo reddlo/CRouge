@@ -1,6 +1,6 @@
 {
   "id": "daodao_shortest",
-  "title": "收到最短",
+  "title": "Rope All the Way Up",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -26,12 +26,12 @@
     "short_ok": true
   },
   "weight": 10,
-  "stage": "修理匠倒倒吊在绳上干活，今天把绳收到最短，兜底露出一截钉帽。",
+  "stage": "Flip is working with its rope pulled up as short as it goes. A nail head shows at the bottom of its bag.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "很久以前有一晚，有谁敲了三十一下钉子。这事你刚听说。",
+      "text": "Long ago, one night, somebody hit some nails 31 times. You just heard about it.",
       "when": {
         "flags_any": [
           "响得很.数过",
@@ -42,16 +42,16 @@
     },
     {
       "who": "倒倒",
-      "text": "今天改东西贵一个金币。为什么贵，您没问，我就当您不想知道。"
+      "text": "Fixing costs one coin more today. You didn't ask why, so I guess you don't care."
     },
     {
       "who": "倒倒",
-      "text": "您往上看什么？……您是想说够不着吧。对，够不着。"
+      "text": "What are you looking up at? ...You want to say I can't reach, right? Yes. I can't reach."
     }
   ],
   "choices": [
     {
-      "text": "多付一个金币给它",
+      "text": "Pay the extra coin",
       "need": [
         {
           "money": 1
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "您付的。我记的是：您什么也没问。"
+        "text": "You paid. And I wrote down that you didn't ask a thing."
       },
       "later": []
     },
     {
-      "text": "站到它正底下",
+      "text": "Stand right under Flip",
       "need": [],
       "now": [
         {
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "您站那儿，我就当您是等着接东西。……接着，掉了一截。"
+        "text": "You're standing there, so you must be waiting to catch something. ...Catch!"
       },
       "later": [
         {
@@ -92,13 +92,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "你站它底下干什么？那是我的地方。我又没说不让你站。"
+            "text": "Why are you under Flip? That's my spot. Well, I never said you can't."
           }
         }
       ]
     },
     {
-      "text": "在它底下跺三十一下脚",
+      "text": "Stomp 31 times under Flip",
       "need": [
         {
           "flag_any": [
@@ -119,8 +119,8 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "三十一。……是您跺的，不是我。我没碰过那块板。",
-        "aside": "它的绳又往上收了一截。"
+        "text": "31. ...You did the stomping, not me. I never touched that plank.",
+        "aside": "Its rope pulls up a little more."
       },
       "later": [],
       "when": {

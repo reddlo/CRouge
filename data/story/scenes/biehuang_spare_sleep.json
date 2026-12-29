@@ -1,6 +1,6 @@
 {
   "id": "biehuang_spare_sleep",
-  "title": "多出来一夜",
+  "title": "One Extra Night",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "清水瓶攒下一夜没用掉的觉，想托你送给数场次的垫子。",
+  "stage": "Bottle saved up one night of sleep it didn't use. It wants you to take it to Mat.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "我一晃就睡，觉多。垫子在板底下数了两千多晚，说自己一场没歇过。匀它一夜。"
+      "text": "I sleep a lot, so I have extra. Mat counted over 2000 nights and says it never rested. Give it one."
     },
     {
       "who": "别晃",
-      "text": "……它是这么说的。你看，我一提它，水就浑了。"
+      "text": "...That's what Mat says. See, I only said its name and my water got cloudy."
     }
   ],
   "choices": [
     {
-      "text": "收下，送给垫子",
+      "text": "Take the sleep to Mat",
       "need": [
         {
           "belly_empty": 1
@@ -49,12 +49,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "别说是我给的。它什么都要数，会数这是谁的觉。"
+        "text": "Don't say it's from me. Mat counts everything, and it would count whose sleep this is."
       },
       "later": []
     },
     {
-      "text": "问它垫子睡过没有",
+      "text": "Ask if Mat ever slept",
       "need": [],
       "now": [
         {
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "歇过一晚。……我什么也没说。我浑了，明天再来。"
+        "text": "It rested one night. ...I didn't say a thing. I'm cloudy now. Come back tomorrow."
       },
       "later": []
     },
     {
-      "text": "站着等它的水变清",
+      "text": "Wait for the water to clear",
       "need": [],
       "now": [
         {
@@ -85,7 +85,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "水清了，照见明晚是{next_foe}。它一清，就不认得你了。"
+        "aside": "The water clears: tomorrow night it's {next_foe}. Now that it's clear, Bottle doesn't know you."
       },
       "later": [
         {
@@ -93,7 +93,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "你是昨天那个？……我清了，不认得。站那儿的样子倒有点像。"
+            "text": "Are you the one from yesterday? ...I'm clear, so I can't tell. You do stand the same way."
           }
         }
       ]

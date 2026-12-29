@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_three_feet",
-  "title": "底下谁接一把",
+  "title": "Catch Me Down There",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,7 +21,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场上那只气球飘得太高，下不来了。它不好意思喊，想让你在底下接一把。",
+  "stage": "The balloon in the Yard floated too high and can't get down. It won't yell for help, but it wants you to catch it.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -34,16 +34,16 @@
   "lines": [
     {
       "who": "一肚子",
-      "text": "我要下去！不是我没气了！是我自己想下去！"
+      "text": "I want to go down! I'm not out of air! I just WANT to go down!"
     },
     {
       "who": "一肚子",
-      "text": "……底下有谁接我一把。……不是求你！我是通知你！"
+      "text": "...Somebody down there should catch me. I'm not asking! I'm telling you!"
     }
   ],
   "choices": [
     {
-      "text": "在底下接住它",
+      "text": "Catch it from below",
       "need": [],
       "now": [
         {
@@ -52,18 +52,18 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "谁让你接的！……接得还挺稳。……别撒手。"
+        "text": "Who told you to catch me! ...That was a pretty good catch. Don't let go."
       },
       "later": []
     },
     {
-      "text": "让它飘着",
+      "text": "Let it float",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "它飘过两块板，挂在了修理匠倒倒的绳上。"
+        "aside": "It floats past two planks and gets caught on Flip's rope."
       },
       "later": [
         {
@@ -71,13 +71,13 @@
           "until": "once",
           "say": {
             "who": "倒倒",
-            "text": "气球在我绳上挂了一夜。是您让它飘的，我记在您账上了。"
+            "text": "Balloon hung on my rope all night. You let it float, so I put that under your name."
           }
         }
       ]
     },
     {
-      "text": "朝它扔一件一格的",
+      "text": "Throw a 1-slot item at it",
       "need": [
         {
           "has": {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "你拿东西砸我！好！……压住了。能落地了。算你一回。"
+        "text": "You threw a thing at me! Good! ...It's holding me down. I can land now. I owe you one."
       },
       "later": [
         {
@@ -111,7 +111,7 @@
     }
   ],
   "seen_again": {
-    "stage": "气球又飘起来了，绳头在你够得着的地方晃。",
+    "stage": "Balloon is floating up again, and the end of its rope swings where you can reach it.",
     "lines": [],
     "keep_choices": true
   },

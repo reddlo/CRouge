@@ -1,6 +1,6 @@
 {
   "id": "dianzi_count_yidui",
-  "title": "你再数",
+  "title": "Count Again",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -22,29 +22,29 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子说自己四十一颗，垫子说四十。它们摞成小尖塔，塔尖空着一个位置，请你来数。",
+  "stage": "The Beans say they're 41, and Mat says 40. The top spot of their pile is empty. They want you to count.",
   "bind": {},
   "lines": [
     {
       "who": "一堆",
-      "text": "我们四十一颗。——垫子非说四十。——少的那颗是提手踩着了。——它没踩。——那就是刚才踩着。"
+      "text": "We're 41! Mat keeps saying 40. The handle is standing on one of us. It isn't? Well, it was."
     },
     {
       "who": "垫子",
-      "text": "四十。"
+      "text": "40."
     },
     {
       "who": "一堆",
-      "text": "你再数。——让提手也数一遍！"
+      "text": "Count again! And let the handle count too!"
     },
     {
       "who": "垫子",
-      "text": "四十。再数也是四十。塔尖上空着的那个，我不数。"
+      "text": "40. Count again and it's still 40. I don't count the empty spot on top."
     }
   ],
   "choices": [
     {
-      "text": "替它们再数一遍",
+      "text": "Count them one more time",
       "need": [],
       "now": [
         {
@@ -54,12 +54,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你数到四十。垫子没说话，往你脚边推了一件小东西。"
+        "aside": "You count 40. Mat says nothing, and it pushes a small item over to your feet."
       },
       "later": []
     },
     {
-      "text": "站到塔尖空着的位置上",
+      "text": "Stand in the empty top spot",
       "need": [],
       "now": [
         {
@@ -72,18 +72,18 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "提手坐上来了！——四十一了！——它没重量。——那就是没坐。"
+        "text": "The handle is on top! Now we're 41! But it weighs nothing. Then nobody is on top."
       },
       "later": []
     },
     {
-      "text": "走开，让它们自己数",
+      "text": "Walk off and let them count",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你走开了。身后豆子还在让垫子再数，垫子没吭声。"
+        "aside": "You walk off. Behind you the Beans tell Mat to count again, and Mat stays quiet."
       },
       "later": [
         {
@@ -91,14 +91,14 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "表决过了，四十一个。——垫子那一票不算。——它根本没投。"
+            "text": "We voted, and we're 41. Mat's vote doesn't count. Mat didn't even vote."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "垫子又数了一遍，豆子又让它再数。",
+    "stage": "Mat counted again, and the Beans told it to count again.",
     "lines": [],
     "keep_choices": true
   },

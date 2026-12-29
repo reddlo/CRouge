@@ -1,6 +1,6 @@
 {
   "id": "yidui_no_small",
-  "title": "看不起小的",
+  "title": "No Small Items",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -39,7 +39,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子见你架上一件小物品都没有，表决认定你看不起小的，要你买一件。",
+  "stage": "The Beans see no small items on your shelf. They vote that you look down on small things.",
   "bind": {
     "big": {
       "pick": "biggest",
@@ -49,20 +49,20 @@
   "lines": [
     {
       "who": null,
-      "text": "豆子是四十颗凡事都要表决的豆子，店里卖的全是一格的小物品。"
+      "text": "The Beans are 40 beans who vote on everything. Their shop only sells small 1-slot items."
     },
     {
       "who": "一堆",
-      "text": "提手架上没有一格的。——它看不起小的。——它是不是不知道有小的？——表决。"
+      "text": "The handle has no 1-slot items. It looks down on small things! Or maybe it doesn't know we have them? Let's vote."
     },
     {
       "who": "一堆",
-      "text": "{vote:29}：它看不起小的。"
+      "text": "It's {vote:29}. It looks down on small things."
     }
   ],
   "choices": [
     {
-      "text": "买件小的，它们就消气",
+      "text": "Buy a small item to calm them",
       "need": [
         {
           "money": 3
@@ -85,7 +85,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它买了！——那就不算看不起。——可能是可怜我们。——表决。"
+        "text": "It bought one! So it doesn't look down on us. Or maybe it feels sorry for us. Let's vote."
       },
       "later": [
         {
@@ -103,7 +103,7 @@
       ]
     },
     {
-      "text": "让一颗住进{big}里",
+      "text": "Let a bean move into {big}",
       "need": [],
       "now": [
         {
@@ -117,7 +117,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "进去一颗。今晚那件放的块，都分成两份放。——里头怎么样？"
+        "text": "One bean went in. Tonight that item drops its blocks in two halves. Hey, how is it in there?"
       },
       "later": [
         {
@@ -125,18 +125,18 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "里头宽敞。——里头黑。——里头没谁跟它吵。——{vote:21}，不羡慕。"
+            "text": "It's roomy in here. It's dark in here. Nobody argues with it in there. It's {vote:21}, and we're not jealous."
           }
         }
       ]
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "它走了。——我们也没想留它。——这句表决过吗？"
+        "text": "It left. We didn't want it to stay anyway. Wait, did we vote on that?"
       },
       "later": [
         {
@@ -157,7 +157,7 @@
     }
   ],
   "seen_again": {
-    "stage": "豆子又摞起来了。",
+    "stage": "The Beans are stacked up again.",
     "lines": [],
     "keep_choices": true
   },

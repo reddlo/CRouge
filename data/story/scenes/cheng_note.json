@@ -1,6 +1,6 @@
 {
   "id": "cheng_note",
-  "title": "哪儿空了一块",
+  "title": "An Empty Spot",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大口袋坐的地方旁边有个空坑。它写了张催条，想托你送给石桩。",
+  "stage": "There's an empty hole next to Sack's seat. It wrote a note for Stump.",
   "bind": {
     "e": {
       "pick": "choose",
@@ -29,16 +29,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "我家什么都有，就这儿空着一块。不是缺东西，就是空。"
+      "text": "I have everything at home, but this one spot is empty. I'm not missing a thing. It's just empty."
     },
     {
       "who": "撑着",
-      "text": "条上催的什么，我也说不上。写的时候就想到石桩了。你替我送去。"
+      "text": "I can't even say what the note asks for. I just thought of Stump when I wrote it. Please take it over."
     }
   ],
   "choices": [
     {
-      "text": "收下催条，送给石桩",
+      "text": "Take the note to Stump",
       "need": [
         {
           "belly_empty": 1
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "两天内送到。它要是不回话，就当是我想多了。"
+        "text": "Get it there in two days. If Stump doesn't answer, then it was all in my head."
       },
       "later": []
     },
     {
-      "text": "往那个空坑里放一件物品",
+      "text": "Put an item in the hole",
       "need": [],
       "now": [
         {
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "放上了？……不对，不是这个样子。不过它坐过这儿，往后更稳。"
+        "text": "Is it in? ...No, that's not the right shape. But it sat here, so it'll sit better from now on."
       },
       "later": [
         {
@@ -86,12 +86,12 @@
       ]
     },
     {
-      "text": "站进那个坑里",
+      "text": "Stand in the hole",
       "need": [],
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "你站进去？你太轻了。……这坑原先搁的是块石头。我想起一半了。"
+        "text": "You? You're too light. ...A rock used to sit in this hole. I remember half of it now."
       },
       "later": []
     }

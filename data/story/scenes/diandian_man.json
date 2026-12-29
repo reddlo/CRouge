@@ -1,6 +1,6 @@
 {
   "id": "diandian_man",
-  "title": "满了",
+  "title": "Full",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂刻了块「满了」的小木牌，想托你挂到封口坛家门口。",
+  "stage": "Doc made a little wood sign that says \"FULL\". It wants you to hang it on Jar's door.",
   "bind": {},
   "lines": [
     {
       "who": "掂掂",
-      "text": "它门口那块旧了，我新刻一块。刻得快，刻完不看。"
+      "text": "The one on its door is old, so I made a new one. I make them fast, and I don't look when I'm done."
     },
     {
       "who": "掂掂",
-      "text": "别翻过来。翻过来也一样，就两个字。……我说了别翻。"
+      "text": "Don't turn it over. It's the same on the back, just that one word. ...I said don't turn it over."
     }
   ],
   "choices": [
     {
-      "text": "收下，送给封口坛",
+      "text": "Take the sign to Jar",
       "need": [
         {
           "belly_empty": 1
@@ -51,23 +51,23 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "送去吧。过一阵又得换新的。我回回刻这两个字。"
+        "text": "Go ahead. It'll need a new one after a while. I write the same word every time."
       },
       "later": []
     },
     {
-      "text": "把木牌翻过来看",
+      "text": "Turn the sign over",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "背面是空的。掂掂一把将木牌翻了回去。"
+        "aside": "The back is blank. Doc quickly flips the sign back over."
       },
       "later": []
     },
     {
-      "text": "问它垫子的背",
+      "text": "Ask about Mat's back",
       "need": [],
       "now": [
         {
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "垫子的背我看过。老病根。……问这个的少，你算一个。"
+        "text": "I looked at Mat's back. It's an old problem. ...Not many ask about that. You're one of the few."
       },
       "later": []
     }

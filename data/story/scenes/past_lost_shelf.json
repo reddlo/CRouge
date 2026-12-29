@@ -1,6 +1,6 @@
 {
   "id": "past_lost_shelf",
-  "title": "拴两天就还",
+  "title": "Just for Two Days",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -26,21 +26,21 @@
     }
   },
   "weight": 3,
-  "stage": "晒场的晾衣杆上，拴着几件你上一局输掉的家当。你要的话，它肯卖回一件。",
+  "stage": "A few items you lost last run are tied to Pole in the Yard. Pole will sell one back if you want it.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "这几件是上回那只提手的。它输光了，东西分到晒场，说拴两天就来拿。它再没来。"
+      "text": "These were the last handle's. It lost it all, and it said it would be back in two days. It never came."
     },
     {
       "who": "晒两天",
-      "text": "风大，不拴就飘了。四个金币一件。……它跟你弯得有点像。"
+      "text": "It's windy, so I tie them down. Four coins each. ...You know, it was bent a bit like you."
     }
   ],
   "choices": [
     {
-      "text": "买回其中一件",
+      "text": "Buy one of them back",
       "need": [
         {
           "money": 4
@@ -62,12 +62,12 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "拿走吧。杆子一轻，我又要飘了。飘两天就下去。"
+        "text": "Take it. Now the pole is lighter and I'll float again. Two days of floating, then I go home."
       },
       "later": []
     },
     {
-      "text": "把绳头系得更紧",
+      "text": "Tie the ropes tighter",
       "need": [],
       "now": [
         {
@@ -76,17 +76,17 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "紧点好。它们是临时拴在这儿的。我也是。"
+        "text": "Tighter is good. They're only tied here for now. So am I."
       },
       "later": []
     },
     {
-      "text": "看一眼就走",
+      "text": "Look and walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "认得吧？认得就行。……拴两天就还它。还给谁呢。"
+        "text": "You know them, right? Good. ...I'll give them back in two days. But to who?"
       },
       "later": [
         {
@@ -94,14 +94,14 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "你昨天看了一下。认得就好。绳子我又紧了紧，再拴两天。"
+            "text": "You looked yesterday, and you knew them. I tied the ropes tighter. Two more days."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "杆子上又拴着几件你认得的物品。",
+    "stage": "A few items you know are tied to the pole again.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "daodao_dropped",
-  "title": "掉了一截",
+  "title": "A Part Fell",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,21 +25,21 @@
     ]
   },
   "weight": 3,
-  "stage": "修理匠倒倒吊在绳上干活，掉下来一截配件，正落在你脚边。要不要，它让你定。",
+  "stage": "Flip the fixer is working up on its rope, and a part drops right by your feet. Flip says it's your call.",
   "bind": {},
   "lines": [
     {
       "who": "倒倒",
-      "text": "那截在您脚边。在您脚边，就是您的。我没扔，是它自己掉的。"
+      "text": "It's right by your feet, so it's yours. I didn't throw it. It fell all by itself."
     },
     {
       "who": "倒倒",
-      "text": "您要是不要，那也是您说的不要。我记上。"
+      "text": "And if you don't want it, then you said no, not me. I'll write that down."
     }
   ],
   "choices": [
     {
-      "text": "捡起来收着",
+      "text": "Pick it up and keep it",
       "need": [],
       "now": [
         {
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "您捡的。那就是您要的。我只是没接住。"
+        "text": "You picked it up, so you wanted it. I just didn't catch it."
       },
       "later": []
     },
     {
-      "text": "把配件踢进板缝底下",
+      "text": "Kick it down the gap",
       "need": [],
       "now": [
         {
@@ -65,17 +65,17 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "倒倒的配件？掉到我这儿，就是我捡的。给你一个金币。"
+        "text": "A part from Flip? It fell to me, so I found it. Here's one coin for you."
       },
       "later": []
     },
     {
-      "text": "站着不动",
+      "text": "Stand still",
       "need": [],
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "您不捡也不踢。那它就在那儿。这个我不知道怎么记。"
+        "text": "You won't pick it up or kick it. So it just stays there. I don't know how to write that down."
       },
       "later": [
         {
@@ -83,14 +83,14 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "地上那截没人捡？那就往下走。到我这儿，是我捡的。"
+            "text": "Nobody picked up that part? Then it keeps going down. Once it gets to me, I found it."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "倒倒头顶上又掉下来一截，这回没落在你脚边。",
+    "stage": "Another part falls from above Flip, but not by your feet this time.",
     "lines": [],
     "keep_choices": true
   },

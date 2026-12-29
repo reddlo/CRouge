@@ -1,6 +1,6 @@
 {
   "id": "shai_luggage",
-  "title": "行李没打开",
+  "title": "Never Unpacked",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,25 +19,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场上横着一根晾衣的竹竿，行李一直捆着没打开。它想托你去低处看一眼。",
+  "stage": "A clothes pole in the Yard never unpacked its bags. It wants you to go look at the low side.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "我这是临时的，晒两天就下去。我老家在低处，那边东西都重，风吹不动。"
+      "text": "I'm not staying. Two more days, tops. Back home everything is heavy."
     },
     {
       "who": "晒两天",
-      "text": "行李不打开，就不算住下。捆了两千多个晚上了，绳子都勒进去了。"
+      "text": "If I don't unpack, I don't live here. These bags have been tied for over 2000 nights."
     },
     {
       "who": "晒两天",
-      "text": "我走不开。你要是顺路，替我看一眼：低处的水还往不往我老房子那头流。"
+      "text": "I can't get away. Can you look for me? See if the water still runs to my old house."
     }
   ],
   "choices": [
     {
-      "text": "替它去低处看一眼",
+      "text": "Go look at the low side",
       "need": [],
       "now": [
         {
@@ -50,7 +50,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "低处的水停在一块平平的板上，不往它老房子那头流了。它半天没说话。"
+        "aside": "Down low, the water sits on a flat plank. It doesn't reach Pole's old house."
       },
       "later": [
         {
@@ -58,13 +58,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "那边是平的？……平的好。平的，我就不用急着回去。"
+            "text": "It's flat over there? ...Flat is good. If it's flat, I don't have to rush home."
           }
         }
       ]
     },
     {
-      "text": "帮它把行李拆开晒晒",
+      "text": "Help unpack and dry its things",
       "need": [],
       "now": [
         {
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "拆就拆吧。我是说，拿出来晒晒，晒完还捆上。"
+        "text": "Fine, unpack. I mean, just to dry them. Then we tie them back up."
       },
       "later": [
         {
@@ -86,13 +86,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "包又捆上了。不是要走，是风大，怕吹散。"
+            "text": "The bags are tied up again. I'm not leaving. It's just windy, and things could blow away."
           }
         }
       ]
     },
     {
-      "text": "坐包上替它看行李",
+      "text": "Sit on the bags and guard them",
       "need": [],
       "now": [
         {
@@ -101,7 +101,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "坐着好，像在等谁来接。……看行李的钱，一个金币，拿着。"
+        "text": "Sitting is good. It looks like we're waiting for a ride. ...Here's one coin for guarding."
       },
       "later": []
     }

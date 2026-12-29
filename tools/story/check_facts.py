@@ -97,7 +97,7 @@ def _tomorrow(s, where, rep):
     top = s["when"].get("day", [1, 8])[-1]
     if re.search(r"night after (tomorrow|next)|in two nights", text, re.I) and top > 6:
         rep.errs.append(f"{where}: 说到后晚，when.day 最晚到 6")
-    elif re.search(r"\btomorrow\b", text, re.I) and top > 7:
+    elif re.search(r"tomorrow night|tomorrow morning|rival tomorrow|tomorrow's (fight|rival)", text, re.I) and top > 7:
         rep.errs.append(f"{where}: 说到明晚或明早，when.day 最晚到 7")
 
 

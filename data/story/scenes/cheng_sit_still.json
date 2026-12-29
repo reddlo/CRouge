@@ -1,6 +1,6 @@
 {
   "id": "cheng_sit_still",
-  "title": "坐得住",
+  "title": "Good at Sitting",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口住着一只大口袋，口撑得合不上，东西多得直往外冒。它想让你拿一件走。",
+  "stage": "A big sack lives at the Waterside. Its mouth won't close, and things keep spilling out. It wants you to take one.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "愁死了，东西又多了半屋，没处搁。你挑一件拿走。别拿那个。那个也别。"
+      "text": "It's awful, I have half a house more stuff and no room. Pick one and take it. Not that one. Not that one either."
     },
     {
       "who": "撑着",
-      "text": "我也没干什么，就是坐得住。有一晚我坐了一会儿，第二天起，水就自己往我家流。"
+      "text": "I didn't do a thing. I just sat for a while one night, and then the water started coming to my house."
     }
   ],
   "choices": [
     {
-      "text": "偏挑它最舍不得的那件",
+      "text": "Pick the one it loves most",
       "need": [
         {
           "free_cell": 1
@@ -50,23 +50,23 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "就那件？……拿去拿去。愁死了，明天还得再漫进来一件。"
+        "text": "That one? ...Take it, take it. It's awful. One more will float in tomorrow anyway."
       },
       "later": []
     },
     {
-      "text": "绕到它坐的那面看",
+      "text": "Look at the side it sits on",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "它坐着的那块板面平得出奇，一点水纹都没有。"
+        "aside": "The plank where it sits is strangely flat, with no water marks at all."
       },
       "later": []
     },
     {
-      "text": "帮它把口往里推",
+      "text": "Help push its mouth shut",
       "need": [],
       "now": [
         {
@@ -75,7 +75,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "推不动的，两千多晚没合上过了。……谢你肯推，两个金币拿着。"
+        "text": "It won't move. It's been open for over 2000 nights. ...Thanks for trying. Take two coins."
       },
       "later": []
     }

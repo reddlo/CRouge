@@ -1,6 +1,6 @@
 {
   "id": "daodao_rope_end",
-  "title": "一截绳头",
+  "title": "Bit of Rope",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "修理匠倒倒吊在绳上，捏着一截剪下来的绳头，想托你悄悄送走。",
+  "stage": "Flip the fixer holds a bit of rope it cut off. It wants you to quietly take it away.",
   "bind": {},
   "lines": [
     {
       "who": "倒倒",
-      "text": "我这根绳剪短过一截，剪下来的一直带着。想扔，又不想是我扔的。"
+      "text": "I cut my rope shorter once and kept the cut-off bit. I want it gone, but not thrown away by me."
     },
     {
       "who": "倒倒",
-      "text": "劳您替我送去板缝，给渔网。别说是我的。"
+      "text": "Please take it down to Net, under the planks. Don't say it's mine."
     }
   ],
   "choices": [
     {
-      "text": "接下绳头，送给渔网",
+      "text": "Take the Bit of Rope to Net",
       "need": [
         {
           "belly_empty": 1
@@ -49,17 +49,17 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "您接的。我记下了：是您要送，不是我要扔。"
+        "text": "You took it. I wrote it down: you wanted to deliver it. I did not throw it out."
       },
       "later": []
     },
     {
-      "text": "把绳头往板缝里丢",
+      "text": "Drop it down the gap",
       "need": [],
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "您丢的。我看见了，是您丢的。……丢得好。"
+        "text": "You dropped it. I saw you. It was you. ...Nice drop."
       },
       "later": [
         {
@@ -67,14 +67,14 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "倒倒的绳头。它没来问，那就是我的。"
+            "text": "Flip's bit of rope. It never came to ask, so it's mine."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "倒倒的鼓包里还露着那截绳头。",
+    "stage": "The bit of rope still sticks out of Flip's bag.",
     "lines": [],
     "keep_choices": true
   },

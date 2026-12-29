@@ -1,6 +1,6 @@
 {
   "id": "cheng_leftovers",
-  "title": "我多做了",
+  "title": "I Made Too Much",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大口袋做多了饭，一盆搁在口沿上快掉了，想找你帮它吃。",
+  "stage": "Sack cooked too much. A full pot is about to fall off its edge, so it wants help.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "帮我吃点。别说是剩的，就说我多做了。"
+      "text": "Help me eat this. Don't call it leftovers. Just say I made too much."
     },
     {
       "who": "撑着",
-      "text": "我天天多做一盆，万一有谁来吃晚饭呢。……没谁来。愁死了，你坐。"
+      "text": "I make an extra pot every day, in case somebody comes for dinner. ...Nobody comes. It's awful. Sit down."
     }
   ],
   "choices": [
     {
-      "text": "坐下帮它吃完",
+      "text": "Sit down and eat it all",
       "need": [],
       "now": [
         {
@@ -44,12 +44,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "吃完了，没谁看见。两个金币收着，出去就说我饭做得正好。"
+        "text": "All gone, and nobody saw. Take two coins, and tell everybody I cook just the right amount."
       },
       "later": []
     },
     {
-      "text": "端去送给浅盘浅浅",
+      "text": "Carry it to Drip",
       "need": [
         {
           "belly_empty": 1
@@ -65,12 +65,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "两天内送到，就说是我多做的。浅浅那盘子漏，你端快点。"
+        "text": "Get it there in two days and say I made too much. Drip's dish leaks, so carry it fast."
       },
       "later": []
     },
     {
-      "text": "倒进板缝里",
+      "text": "Pour it down the gap",
       "need": [],
       "now": [
         {
@@ -80,7 +80,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "板缝底下的渔网接住了盆，顺口告诉你：明晚是{next_foe}。"
+        "aside": "Net catches the pot under the planks. It also tells you that tomorrow night it's {next_foe}."
       },
       "later": [
         {
@@ -88,14 +88,14 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "大口袋家的剩饭，到我这儿是我捡的。三天的伙食。"
+            "text": "Sack's leftovers. They fell to me, so I found them. That's three days of food."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "大口袋口沿上又搁着一盆，往外歪着。",
+    "stage": "There's another pot on Sack's edge, tipping out.",
     "lines": [],
     "keep_choices": true
   },

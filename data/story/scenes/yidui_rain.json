@@ -1,6 +1,6 @@
 {
   "id": "yidui_rain",
-  "title": "往哪边滚",
+  "title": "Which Way to Roll",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -22,7 +22,7 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "下雨了。豆子该往低处滚，可哪边低，它们表决不出来，想请你帮着定。",
+  "stage": "It's raining. The Beans should roll to the low side, but they can't agree which side that is.",
   "bind": {
     "block": {
       "pick": "choose",
@@ -35,20 +35,20 @@
   "lines": [
     {
       "who": null,
-      "text": "豆子是四十颗凡事都要表决的豆子。"
+      "text": "The Beans are 40 beans who vote on everything."
     },
     {
       "who": "一堆",
-      "text": "往低处滚。——哪边低？——{vote:20}。——又打平了。——那就不滚。"
+      "text": "Roll to the low side! Which side is low? It's {vote:20}. A tie again. Then we don't roll."
     },
     {
       "who": "一堆",
-      "text": "哪边低，板子说了算。——板子不投票。——那让提手站过去试试。"
+      "text": "The plank decides which side is low. But the plank doesn't vote. Then let the handle go stand on it."
     }
   ],
   "choices": [
     {
-      "text": "往低的那头站一站",
+      "text": "Stand on the low end",
       "need": [],
       "now": [
         {
@@ -62,12 +62,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "提手站过去了。——板子没动。——它没重量。——白站了。"
+        "text": "The handle stood there, and the plank didn't move. It weighs nothing. No help at all."
       },
       "later": []
     },
     {
-      "text": "拿件会放方块的物品垫着",
+      "text": "Prop it up with a block item",
       "need": [
         {
           "has": {
@@ -85,18 +85,18 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "不歪了，是它垫的。——{vote:21}，谢它。——那十九颗谢不谢？"
+        "text": "It's level now, thanks to the handle. It's {vote:21} to say thanks. And the other side?"
       },
       "later": []
     },
     {
-      "text": "走开，等雨下大",
+      "text": "Leave and let it rain",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "雨下大了。它们一颗都没动，全让雨压在原地了。"
+        "aside": "The rain gets heavy, and it holds every bean down right where it is."
       },
       "later": [
         {
@@ -104,14 +104,14 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "昨晚雨把我们压住了。——一颗没滚。——{vote:21}，是我们自己不想滚。"
+            "text": "The rain held us down last night, and nobody rolled. It's {vote:21} that we just didn't want to roll."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "雨刚落下来，豆子又全停住了。",
+    "stage": "The rain just started, and all the Beans have stopped again.",
     "lines": [],
     "keep_choices": true
   },

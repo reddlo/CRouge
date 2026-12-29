@@ -1,6 +1,6 @@
 {
   "id": "meichai_label",
-  "title": "糊了的标签",
+  "title": "Smudged Label",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆过的包，标签被水糊了一团。它想托你拿标签去问问渔网。",
+  "stage": "Parcel's label got wet and smudged. It wants you to take the label and ask Net about it.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "看不清是给谁家的了。你替我问问板缝底下的渔网：有没有掉下去过一位收件人。"
+      "text": "I can't read who I'm for. Ask Net, under the planks, if a neighbor waiting for a parcel ever fell down there."
     },
     {
       "who": "没拆",
-      "text": "标签糊了不要紧。急着送的才怕耽搁，我肯定是放得住的那种。"
+      "text": "A smudged label is no big deal. Only rush parcels can't wait. I'm sure I'm the kind that keeps."
     }
   ],
   "choices": [
     {
-      "text": "把标签送去问渔网",
+      "text": "Take the label to Net",
       "need": [
         {
           "belly_empty": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "替我问它：见没见过一位等东西等了很久的。"
+        "text": "Ask Net this for me: did it ever see somebody who waited a very long time for something?"
       },
       "later": []
     },
     {
-      "text": "拿件东西蹭一蹭标签",
+      "text": "Rub the label with something",
       "need": [],
       "now": [
         {
@@ -66,18 +66,18 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "又糊了一点？……好。糊得厉害，更像急件。"
+        "text": "It's more smudged? ...Good. The worse the smudge, the more I look like a rush parcel."
       },
       "later": []
     },
     {
-      "text": "念标签上剩下的字",
+      "text": "Read what's left on the label",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "只剩一个「收」字。包裹把标签转了回去。"
+        "aside": "Only one word is left: \"To\". Parcel turns the label back around."
       },
       "later": []
     }

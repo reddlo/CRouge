@@ -1,6 +1,6 @@
 {
   "id": "dianzi_full_shelf",
-  "title": "挂满了",
+  "title": "Shelf Full",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,7 +30,7 @@
     "free_cells_max": 0
   },
   "weight": 3,
-  "stage": "你的架子挂满了。垫子从板底下探出半截，把架子从里到外看了一遍。",
+  "stage": "Your shelf is full. Mat sticks halfway out from under the plank and looks over every slot.",
   "bind": {
     "heavy": {
       "pick": "heaviest",
@@ -40,16 +40,16 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "挂满了。头一天你站上来，我背上没多东西。现在多了。多多少，我明早报。"
+      "text": "It's full. On your first day I felt nothing on my back. Now I do. I'll tell you how much in the morning."
     },
     {
       "who": "垫子",
-      "text": "这些都是替别家送东西挣的。你自己，还是零。这句不是嫌你。"
+      "text": "You earned all this carrying things for others. You are still zero. I'm not being mean."
     }
   ],
   "choices": [
     {
-      "text": "把{heavy}放它背上压一夜",
+      "text": "Leave {heavy} on Mat's back",
       "need": [],
       "now": [
         {
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "压着了。……正压在那排孔上。不疼，有数了。"
+        "text": "It's on. ...Right on the row of holes. It doesn't hurt. Now I have a number."
       },
       "later": [
         {
@@ -81,13 +81,13 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "昨晚{report}。挂满的那头，我数着了。"
+            "text": "Last night, {report}. I counted your full side too."
           }
         }
       ]
     },
     {
-      "text": "给它一个金币",
+      "text": "Give Mat 1 coin",
       "need": [
         {
           "money": 1
@@ -108,7 +108,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "一个金币？……行。今晚你那头，我数仔细点。别说出去。"
+        "text": "One coin? ...Fine. I'll count your side extra carefully tonight. Don't tell."
       },
       "later": [
         {
@@ -116,18 +116,18 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "昨晚{report}。挂满的那头，我数着了。"
+            "text": "Last night, {report}. I counted your full side too."
           }
         }
       ]
     },
     {
-      "text": "照常去比",
+      "text": "Just go fight",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "好。今晚比，明早报。"
+        "text": "Okay. Fight tonight, and I'll tell you in the morning."
       },
       "later": [
         {
@@ -135,14 +135,14 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "昨晚你挂满的那头，压着我了。头一回。我记下了。"
+            "text": "Your full side pressed down on me last night. That's a first, and I counted it."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "垫子又挪过来半截，看了看，没说话。",
+    "stage": "Mat slides halfway out again, takes a look, and says nothing.",
     "lines": [],
     "keep_choices": true
   },

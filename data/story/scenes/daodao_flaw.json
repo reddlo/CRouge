@@ -1,6 +1,6 @@
 {
   "id": "daodao_flaw",
-  "title": "卸下的缺陷放哪",
+  "title": "Where the Flaw Goes",
   "kind": "once_ever",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "flaw_takers_here": 0
   },
   "weight": 3,
-  "stage": "修理匠倒倒能卸掉{stone}的缺陷。可卸下来的缺陷不会没，得有谁接着。",
+  "stage": "Flip the fixer can take the flaw off {stone}. But a flaw doesn't go away. Somebody has to hold it.",
   "bind": {
     "stone": {
       "pick": "first",
@@ -45,16 +45,16 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "卸了就装不回去。卸下来放谁那儿，您定。我只管卸。"
+      "text": "Once it's off, it can't go back on. Who holds it? You pick. I just take it off."
     },
     {
       "who": "浅浅",
-      "text": "放我这儿！放我这儿！我什么都留不住，明早它自己就漏没了，谁也不欠谁！"
+      "text": "Give it to me! Me! I can't keep anything. It'll leak away by morning, and nobody owes anybody!"
     }
   ],
   "choices": [
     {
-      "text": "卸下来放浅浅那儿",
+      "text": "Take it off, give it to Drip",
       "need": [],
       "now": [
         {
@@ -66,7 +66,7 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "放浅浅那儿了。您说的。明早它自己就漏没了。"
+        "text": "It's with Drip now, like you said. It'll leak away by morning."
       },
       "later": [
         {
@@ -74,13 +74,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "你看！它还在！过了一夜了！在我这儿过了一夜！"
+            "text": "Look! It's still here! A whole night! It stayed with me a whole night!"
           }
         }
       ]
     },
     {
-      "text": "卸下来我自己留着",
+      "text": "Take it off and keep it",
       "need": [
         {
           "arch_free": true
@@ -96,17 +96,17 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "缺陷挂您身上了。这是您自己要的，我记下了。"
+        "text": "The flaw is on you now. You asked for it, and I wrote that down."
       },
       "later": []
     },
     {
-      "text": "不卸了",
+      "text": "Leave the flaw on",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "没事没事，我这儿本来也没腾地方。"
+        "text": "That's okay, that's okay. I didn't make room for it anyway."
       },
       "later": [
         {
@@ -114,7 +114,7 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "昨天那个缺陷你没卸。没事，我又没专门腾地方。……腾了一点。"
+            "text": "You kept that flaw yesterday. That's okay, I didn't make room. ...I made a little room."
           }
         }
       ]

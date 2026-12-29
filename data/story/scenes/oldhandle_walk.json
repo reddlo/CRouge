@@ -1,6 +1,6 @@
 {
   "id": "oldhandle_walk",
-  "title": "从前的你",
+  "title": "The Old You",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -26,7 +26,7 @@
     }
   },
   "weight": 3,
-  "stage": "板缝底下坐着一只旧提手，是你第{old.run}局的样子。",
+  "stage": "An old handle sits Under the Planks. It's you, from run {old.run}.",
   "bind": {
     "old": {
       "pick": "first",
@@ -40,16 +40,16 @@
   "lines": [
     {
       "who": "旧提手",
-      "text": "你还空着啊，走路一点声都没有，真好听。我吞了{old.ate}，塞满了，走不动了。"
+      "text": "You're still empty! Your steps make no sound. That's so nice. I swallowed {old.ate}, and now I'm too full to walk."
     },
     {
       "who": "旧提手",
-      "text": "我第{old.lost_night}晚输给过{old.lost_to}，还记着呢。你最外头那件，换了没有？"
+      "text": "I lost to {old.lost_to} on night {old.lost_night}, and I still think about it. Did you ever change your outer item?"
     }
   ],
   "choices": [
     {
-      "text": "帮它把吞下的物品吐出来",
+      "text": "Help it spit the item out",
       "need": [
         {
           "free_cell": 1
@@ -65,13 +65,13 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "……轻了。",
-        "aside": "它站起来走了两步，没声了，跟你一样。它说：坏了。"
+        "text": "...Lighter.",
+        "aside": "It stands up and takes two steps with no sound, just like you. It says, \"Oh no.\""
       },
       "later": []
     },
     {
-      "text": "今晚跟它比一场",
+      "text": "Fight it tonight",
       "need": [],
       "now": [
         {
@@ -80,12 +80,12 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "比就比。你那时候可没这么会挂。"
+        "text": "Sure, let's fight. You weren't this good at hanging items back then."
       },
       "later": []
     },
     {
-      "text": "再塞给它一件物品",
+      "text": "Feed it 1 more item",
       "need": [],
       "now": [
         {
@@ -100,13 +100,13 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "……又重了点。行。我就坐这儿，哪儿也不去了。"
+        "text": "...A bit heavier again. Good. I'll just sit here. I'm not going anywhere."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "板缝底下又坐着那只旧提手，身上那件又重了一点。",
+    "stage": "The old handle sits Under the Planks again, a little heavier than before.",
     "lines": [],
     "keep_choices": true
   },

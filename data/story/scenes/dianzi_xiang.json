@@ -1,6 +1,6 @@
 {
   "id": "dianzi_xiang",
-  "title": "你那晚",
+  "title": "That Night",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,7 +23,7 @@
     ]
   },
   "weight": 3,
-  "stage": "铃铛是只空心的大铁圈，说什么全场都听得见。它把垫子堵住了。",
+  "stage": "Bell is a big empty iron ring, and everybody hears all it says. It won't let Mat walk past.",
   "bind": {
     "soft": {
       "pick": "choose",
@@ -36,20 +36,20 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "我就问你一句！有一晚有谁在敲东西，一下一下的。你在板底下，你数了没有——"
+      "text": "JUST ONE QUESTION! One night somebody was hitting something, again and again. You were right there. Did you count it?"
     },
     {
       "who": "垫子",
-      "text": "没数。"
+      "text": "I didn't count."
     },
     {
       "who": "响得很",
-      "text": "你什么都数！就那晚没数！……我可没说你睡着了！全场作证，我没说！"
+      "text": "You count EVERYTHING! Just not that night! ...I never said you fell asleep! You all heard me not say it!"
     }
   ],
   "choices": [
     {
-      "text": "拿件会放泥巴的物品塞住它",
+      "text": "Plug Bell with a mud item",
       "need": [
         {
           "has": {
@@ -75,13 +75,13 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "……三十一下。我替你数的。",
-        "aside": "它头一回小声说话。垫子没应。"
+        "text": "...31 hits. I counted them for you.",
+        "aside": "For once, Bell talks quietly. Mat doesn't answer."
       },
       "later": []
     },
     {
-      "text": "挡在它们中间",
+      "text": "Step between them",
       "need": [],
       "now": [
         {
@@ -97,12 +97,12 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "挡不挡，我都一场没歇过。没人问，我先说。"
+        "text": "Step in or not, my nights off are still zero. Nobody asked, but I'm telling you."
       },
       "later": []
     },
     {
-      "text": "跟着铃铛走",
+      "text": "Follow Bell",
       "need": [],
       "now": [
         {
@@ -111,7 +111,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "走！我告诉你，明晚是{next_foe}！……全晒场都听见了。"
+        "text": "Come on! Here's a secret: tomorrow night it's {next_foe}! ...And now the whole Yard knows."
       },
       "later": [
         {
@@ -119,14 +119,14 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "你跟铃铛走了。它说了什么，没数。"
+            "text": "You went off with Bell. What it told you, I didn't count."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "铃铛停在垫子背后，没开口。",
+    "stage": "Bell stops behind Mat's back and says nothing.",
     "lines": [],
     "keep_choices": true
   },

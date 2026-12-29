@@ -1,6 +1,6 @@
 {
   "id": "yidui_eighteen",
-  "title": "十八个要分家",
+  "title": "18 Want to Leave",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -21,25 +21,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "豆子表决输了的十八颗要分家，想托你送它们去木盒家。",
+  "stage": "The 18 beans that lost the vote want to move out. They want a ride to the Boxes' place.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "豆子是四十颗凡事都要表决的豆子。矮的那摞正往一只口袋里钻。"
+      "text": "The Beans vote on everything. Now the short pile is climbing into a bag."
     },
     {
       "who": "一堆",
-      "text": "表决分不分家。——{vote:22}，分。——输的十八颗走。——我们不是输，是不想当零头。"
+      "text": "We voted on splitting up, and it's {vote:22}. The 18 that lost are leaving. We didn't lose!"
     },
     {
       "who": "一堆",
-      "text": "木盒家空着三级台阶，一级住六颗，正好。——住得惯吗？——表决过了，住得惯。"
+      "text": "The Boxes have three empty steps, six beans on each. Will we like it? We voted. We will."
     }
   ],
   "choices": [
     {
-      "text": "接下这袋豆子，送去木盒家",
+      "text": "Carry the bag to the Boxes",
       "need": [
         {
           "belly_empty": 1
@@ -55,12 +55,12 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "它接了。——它不是哪一头的。——那它就是对的。"
+        "text": "It took the bag. It's not on any side. Then it must be right."
       },
       "later": []
     },
     {
-      "text": "把矮的那摞推回高的上头",
+      "text": "Push the short pile back",
       "need": [],
       "now": [
         {
@@ -76,23 +76,23 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "推回来了。——{vote:22}，票数没变。——那明天再走。"
+        "text": "We're back on the pile. It's still {vote:22}, so nothing changed. We'll leave tomorrow."
       },
       "later": []
     },
     {
-      "text": "站在两摞中间不走",
+      "text": "Stay between the 2 piles",
       "need": [],
       "now": [],
       "reply": {
         "who": "一堆",
-        "text": "它不走。——它也想分家？——它就一个，没得分。"
+        "text": "It won't go. Does it want to split up too? It's only one. It can't split."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "豆子又分成一高一矮两摞。",
+    "stage": "The Beans are in a tall pile and a short pile again.",
     "lines": [],
     "keep_choices": true
   },
@@ -104,15 +104,15 @@
       "last": [
         0
       ],
-      "stage": "豆子又分成两摞。矮的那摞又装进一只口袋，扎得比上回还紧。",
+      "stage": "The Beans are in two piles again. The short pile is back in a bag, tied tighter than last time.",
       "lines": [
         {
           "who": "一堆",
-          "text": "上回那十八颗送过去，又回来了。木盒家的台阶太窄。"
+          "text": "Those 18 went over there and came back. The steps at the Boxes' place were too small."
         },
         {
           "who": "一堆",
-          "text": "这回还是十八颗。是不是同一批，得表决。"
+          "text": "It's 18 again this time. Are they the same 18? We have to vote on that."
         }
       ]
     },
@@ -121,15 +121,15 @@
         1,
         2
       ],
-      "stage": "豆子分成两摞，一高一矮。矮的那摞上回没走成，口袋还扎着。",
+      "stage": "The Beans are in a tall pile and a short pile. The short pile didn't get to leave last time, and its bag is still tied.",
       "lines": [
         {
           "who": "一堆",
-          "text": "输了的十八颗还要分家。上回没走成。"
+          "text": "The 18 that lost still want to move out. They didn't make it last time."
         },
         {
           "who": "一堆",
-          "text": "木盒家的台阶还空着。{vote:22}，这回走。"
+          "text": "The Boxes still have empty steps. It's {vote:22}, so this time we go."
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "id": "biehuang_layers",
-  "title": "问哪层",
+  "title": "Which Layer?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,25 +19,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "清水瓶斜插在板缝里，水澄成三层。水清的时候，它能告诉你明晚的事。",
+  "stage": "Bottle's water sits in three layers. When it's clear, it can tell you about tomorrow night.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "你走过来，我没浑。整条缝里就你这样。坐，别坐我身上。"
+      "text": "You walked up and I stayed clear. Nobody else in this gap does that. Sit. But not on me."
     },
     {
       "who": "别晃",
-      "text": "水清的时候，我照得见明晚。上头那层随便问，中间那层一个金币。"
+      "text": "When I'm clear, I see tomorrow night. The top layer is free. The middle costs one coin."
     },
     {
       "who": "别晃",
-      "text": "底下那层别问。我从前什么都记得，那时候天天是浑的。"
+      "text": "Don't ask the bottom layer. Back when I remembered everything, I was cloudy every day."
     }
   ],
   "choices": [
     {
-      "text": "问上层：明晚对谁",
+      "text": "Ask the top: who's next",
       "need": [],
       "now": [
         {
@@ -46,12 +46,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "明晚是{next_foe}。说完了。你看，一点没浑。"
+        "text": "Tomorrow night it's {next_foe}. That's all. See? Still clear."
       },
       "later": []
     },
     {
-      "text": "问中层：明晚的招",
+      "text": "Ask the middle: its plan",
       "need": [
         {
           "money": 1
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "{next_foe}的招：「{next_trick}」……有点浑了，别再问。"
+        "text": "{next_foe} will do this: \"{next_trick}\" ...I'm getting cloudy now."
       },
       "later": []
     },
     {
-      "text": "问底层：那一晚",
+      "text": "Ask the bottom: that night",
       "need": [],
       "now": [
         {
@@ -88,13 +88,13 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "那晚板子晃得厉害，一下，一下。后来再也不晃了。……明天再来。"
+        "text": "That night the plank shook hard, again and again. Then it never shook. ...Come back tomorrow."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "清水瓶上头那层又清了，等你来问。",
+    "stage": "Bottle's top layer is clear again, and it's waiting for your question.",
     "lines": [],
     "keep_choices": true
   },

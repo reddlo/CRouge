@@ -1,6 +1,6 @@
 {
   "id": "biehuang_scoop",
-  "title": "盛哪层",
+  "title": "Which Layer to Take",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "清水瓶的水澄成三层。它想托你带走一层：上头的清水，或底下的泥。",
+  "stage": "Bottle's water is in three layers. It wants you to take one: the clean top or the mud.",
   "bind": {},
   "lines": [
     {
       "who": "别晃",
-      "text": "清水送给浅盘浅浅，它那儿留不住，正好。泥送给板缝底下的渔网，它什么都接。"
+      "text": "The clean water is for Drip. Drip can't keep it, so that's just right. The mud is for Net, who takes anything."
     },
     {
       "who": "别晃",
-      "text": "两层只能拿一层。拿走泥，那一晚我就不记得了。……我还没想好。你替我挑。"
+      "text": "You can only take one. If the mud goes, I forget that night. ...I can't decide. You pick for me."
     }
   ],
   "choices": [
     {
-      "text": "取上层，送给浅浅",
+      "text": "Take the top layer to Drip",
       "need": [
         {
           "belly_empty": 1
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "轻点。……好，没浑。泥还在，我还记得。"
+        "text": "Slowly. ...Good, I'm not cloudy. The mud is still here, so I still remember."
       },
       "later": []
     },
     {
-      "text": "倒出底泥，送去板缝给渔网",
+      "text": "Take the mud to Net",
       "need": [
         {
           "belly_empty": 1
@@ -72,17 +72,17 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "倒吧。倒干净了，我就不认得你了。你别怪我。"
+        "text": "Pour it out. When it's all gone, I won't know you. Don't be mad at me."
       },
       "later": []
     },
     {
-      "text": "什么也不取",
+      "text": "Take nothing",
       "need": [],
       "now": [],
       "reply": {
         "who": "别晃",
-        "text": "不拿也好。那你坐会儿。别坐我身上。"
+        "text": "That's fine too. Then sit a while. But not on me."
       },
       "later": [
         {
@@ -90,7 +90,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "昨天你坐那儿，没坐我身上。今天还坐那儿吧。"
+            "text": "You sat there yesterday, and not on me. Sit there again today."
           }
         }
       ]

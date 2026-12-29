@@ -1,6 +1,6 @@
 {
   "id": "dianzi_report",
-  "title": "昨晚输在哪",
+  "title": "Last Night's Count",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -21,7 +21,7 @@
     "step": 1
   },
   "weight": 3,
-  "stage": "天刚亮。垫子是垫在跷跷板底下、替两家数数的旧垫子，它在中街等你，来报昨晚的数。",
+  "stage": "Early in the morning, Mat waits on Main Street. It's the old mat under the plank, and it has last night's numbers.",
   "bind": {
     "outer": {
       "pick": "outermost",
@@ -31,16 +31,16 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "昨晚{report}。"
+      "text": "Last night, {report}."
     },
     {
       "who": "垫子",
-      "text": "两头天天问我哪头重，没谁问过差多少。有一件慢了，你问，我就说。"
+      "text": "Both sides ask me which is heavier, but never by how much. One item was slow. Ask and I'll tell you."
     }
   ],
   "choices": [
     {
-      "text": "问它是哪一件",
+      "text": "Ask which item it was",
       "need": [],
       "now": [
         {
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "是{report_item}。它那一下慢了半拍。"
+        "text": "It was {report_item}. It was half a beat late that time."
       },
       "later": []
     },
     {
-      "text": "今晚把最外头的{outer}撤下来",
+      "text": "Take down {outer} tonight",
       "need": [],
       "now": [
         {
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "拿下它，数就变了。变多变少，明早报。"
+        "text": "Take it down and the numbers change. Up or down, I'll tell you in the morning."
       },
       "later": [
         {
@@ -84,13 +84,13 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "昨晚{report}。撤下的那件，不在数里。"
+            "text": "Last night, {report}. The item you took down isn't in the count."
           }
         }
       ]
     },
     {
-      "text": "让它数一数你",
+      "text": "Ask Mat to count you",
       "need": [],
       "now": [
         {
@@ -99,7 +99,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "一个。一场没歇过。……后半句是说我自己。"
+        "text": "One. Nights off: zero. ...That last part was about me."
       },
       "later": [
         {
@@ -107,14 +107,14 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "昨天数过你，一个。今天还是一个。你这数好记。"
+            "text": "I counted you yesterday, and you were one. Today you're still one. You're easy to remember."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "垫子报了一个数，比上回小。",
+    "stage": "Mat calls out a number, and it's smaller than last time.",
     "lines": [],
     "keep_choices": true
   },

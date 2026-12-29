@@ -1,6 +1,6 @@
 {
   "id": "louwang_your_ball",
-  "title": "那颗是你的",
+  "title": "That Ball Is Yours",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "板缝底下的渔网，上头掉什么它收什么。它兜住了你掉下来的一颗圆球，想卖还给你。",
+  "stage": "Net keeps all that falls under the planks. It caught a ball of yours and wants to sell it back.",
   "bind": {
     "round": {
       "pick": "first",
@@ -44,20 +44,20 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "你那颗球说它没滚，是板歪了。掉下来的都这么说。"
+      "text": "Your ball says it didn't roll, the plank tipped. Everything that falls says that."
     },
     {
       "who": "漏网",
-      "text": "在上头是你的，掉到我这儿就是我捡的。两个金币，还你。"
+      "text": "Up there it's yours. Down here, I found it. Two coins and you get it back."
     },
     {
       "who": "漏网",
-      "text": "大的我接得住。小的从网眼漏下去了，再底下是谁在接，我没敢问。"
+      "text": "I catch the big ones. The small ones slip through. Who catches them below? I never asked."
     }
   ],
   "choices": [
     {
-      "text": "花两个金币赎回它",
+      "text": "Pay 2 coins to get it back",
       "need": [
         {
           "money": 2
@@ -78,12 +78,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "拿回去吧。在我这儿它也不安分，老说是板歪。"
+        "text": "Take it. It won't sit still here. It keeps saying the plank tipped."
       },
       "later": []
     },
     {
-      "text": "让它留在兜里",
+      "text": "Let it stay in the net",
       "need": [],
       "now": [
         {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "它愿意待着？……到我这儿的都是路过。它是头一个留下的。"
+        "text": "It wants to stay? ...All who come to me just pass through. It's the first to stay."
       },
       "later": [
         {
@@ -100,48 +100,48 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "那颗还在。我夜里数了两遍，它没往下钻。"
+            "text": "That ball is still here. I counted twice in the night, and it didn't slip down."
           }
         }
       ]
     },
     {
-      "text": "往网眼窟窿底下看",
+      "text": "Look down through a hole",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "底下黑漆漆的。有东西往更深处掉，听不见落地。"
+        "aside": "It's pitch black down there. Things keep falling deeper, and you never hear them land."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "渔网兜里又躺着一颗你那边的圆球，它没抬头。",
+    "stage": "Another ball from your side lies in Net, and Net doesn't look up.",
     "lines": [],
     "keep_choices": true
   },
   "cooldown_runs": 4,
   "clue": [],
   "not_items": [
-    "网兜",
-    "兜底"
+    "Net",
+    "net"
   ],
   "again": [
     {
       "last": [
         0
       ],
-      "stage": "渔网又兜住了一颗你那边掉下来的圆球，想卖还给你。",
+      "stage": "Net caught another ball from your side and wants to sell it back.",
       "lines": [
         {
           "who": "漏网",
-          "text": "又一颗。上回你赎过一颗，这颗也想让你赎。"
+          "text": "Another one. You paid for one last time, and this one wants that too."
         },
         {
           "who": "漏网",
-          "text": "价照旧。"
+          "text": "Same price as ever."
         }
       ]
     },
@@ -150,15 +150,15 @@
         1,
         2
       ],
-      "stage": "渔网又兜住了一颗你那边掉下来的圆球，上回那颗还在兜里。",
+      "stage": "Net caught another ball from your side. The one from last time is still in the net.",
       "lines": [
         {
           "who": "漏网",
-          "text": "这颗是新来的，也是你那边的。"
+          "text": "This one is new, and it's from your side too."
         },
         {
           "who": "漏网",
-          "text": "两颗了。半空中那一下算谁的，我还在算。"
+          "text": "That's two. Whose are they while they're in the air? I'm still working that out."
         }
       ]
     }

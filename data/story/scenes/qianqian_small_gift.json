@@ -1,6 +1,6 @@
 {
   "id": "qianqian_small_gift",
-  "title": "别告诉它",
+  "title": "Don't Tell Parcel",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,21 +23,21 @@
     ]
   },
   "weight": 3,
-  "stage": "浅盘浅浅攒了一小颗东西，想托你悄悄塞进包裹里。",
+  "stage": "Drip saved up one tiny thing. It wants you to quietly put it inside Parcel.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "包裹里头是空的，它自己不知道。你替我塞进去，别告诉它原来没有。"
+      "text": "Parcel is empty inside and doesn't know it. Put this in for me. Don't tell Parcel it was empty before."
     },
     {
       "who": "浅浅",
-      "text": "里头没东西是什么滋味，我知道。……我是说，我听说过。快，趁这颗还在。"
+      "text": "I know how it feels to have nothing inside. ...I mean, so I've heard. Quick, while I still have it!"
     }
   ],
   "choices": [
     {
-      "text": "接下这一小颗，塞进包裹里",
+      "text": "Take it and put it in Parcel",
       "need": [
         {
           "belly_empty": 1
@@ -56,22 +56,22 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "快走快走，在我这儿它待不住。……别说是我给的。说也行。"
+        "text": "Go, go! It won't stay with me. ...Don't say it's from me. Or do. That's fine too."
       },
       "later": []
     },
     {
-      "text": "把这颗放回浅浅盘里",
+      "text": "Put it back in Drip's dish",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "放回我这儿？……你看，滚走了。它也知道我这儿留不住。"
+        "text": "Back with me? ...See, it rolled away. Even it knows I can't keep things."
       },
       "later": []
     },
     {
-      "text": "领浅浅去包裹跟前",
+      "text": "Bring Drip to see Parcel",
       "need": [],
       "now": [
         {
@@ -88,13 +88,13 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "浅浅来看我？……你也停了一下。你停得比它们都短，你急着走吧。"
+        "text": "Drip came to see me? ...You stopped for a bit too. Less than the others, though."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "浅浅又凑过来，压低声音，可压得不太低。",
+    "stage": "Drip leans in again and tries to talk quietly, but it's not very quiet.",
     "lines": [],
     "keep_choices": true
   },
@@ -106,15 +106,15 @@
       "last": [
         0
       ],
-      "stage": "浅盘浅浅又攒了一小颗，想托你塞进包裹里。",
+      "stage": "Drip saved up one more tiny thing, and it wants you to put it inside Parcel.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "上回那颗你送没送到？别说，说了我就想要回来。"
+          "text": "Did you deliver the last one? Don't tell me. If you tell me, I'll want it back."
         },
         {
           "who": "浅浅",
-          "text": "这颗也塞进包裹里面。别告诉它，它里面原来是空的。"
+          "text": "Put this one in Parcel too. Don't tell it that it was empty before."
         }
       ]
     },
@@ -123,15 +123,15 @@
         1,
         2
       ],
-      "stage": "浅盘浅浅又攒了一小颗，想托你悄悄塞进包裹里。上回那颗没塞进去。",
+      "stage": "Drip saved up one more tiny thing to put inside Parcel. The last one never got in.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "上回那颗没塞进去。我又攒了一小颗，攒到现在还在，快。"
+          "text": "The last one never got in. I saved up one more, and I still have it, so hurry!"
         },
         {
           "who": "浅浅",
-          "text": "你塞进包裹里面。里面没东西是什么滋味，我听说过。"
+          "text": "Put it in Parcel. I've heard how it feels to have nothing inside."
         }
       ]
     }

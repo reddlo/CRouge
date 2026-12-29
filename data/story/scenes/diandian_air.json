@@ -1,6 +1,6 @@
 {
   "id": "diandian_air",
-  "title": "掂空气",
+  "title": "Weighing Air",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂用长柄挑着一只小药盘，称东西开方子。今天没病人，它在称空气。",
+  "stage": "Doc weighs things in a small pan on a long stick. Nobody came today, so it's weighing the air.",
   "bind": {},
   "lines": [
     {
       "who": "掂掂",
-      "text": "这口气比昨天轻了二两。轻了不是好事，得开方子。"
+      "text": "The air is a little lighter than yesterday. Lighter is not good. It needs a note."
     },
     {
       "who": "掂掂",
-      "text": "忌一次装太多，忌听人夸，忌夜里自己称自己。……我在跟空气说。"
+      "text": "Don't eat too much at once. Don't listen to praise. Don't weigh yourself at night. ...I'm talking to the air."
     }
   ],
   "choices": [
     {
-      "text": "往药盘里放一个金币",
+      "text": "Put 1 coin in the pan",
       "need": [
         {
           "money": 1
@@ -51,22 +51,22 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "一个金币，正好压秤。别夸它，夸了就不准了。"
+        "text": "One coin is just right to hold the pan down. Don't praise it, or it'll weigh wrong."
       },
       "later": []
     },
     {
-      "text": "站上药盘让它称称",
+      "text": "Step on the pan to be weighed",
       "need": [],
       "now": [],
       "reply": {
         "who": "掂掂",
-        "text": "零。……写「空」不好听，我给你写「有余地」。"
+        "text": "Zero. ...\"Empty\" sounds bad, so I'll write \"room left\" for you."
       },
       "later": []
     },
     {
-      "text": "问它自己多沉",
+      "text": "Ask how heavy Doc is",
       "need": [],
       "now": [
         {
@@ -79,7 +79,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "大夫不称自己。……盘底磨穿过一回，换了底。别问了。"
+        "text": "A doctor doesn't weigh itself. ...My pan wore through once and got a new bottom. Enough."
       },
       "later": []
     }
@@ -96,15 +96,15 @@
       "last": [
         0
       ],
-      "stage": "大夫掂掂今天又没人来，药盘底还躺着你上回放的那个金币。",
+      "stage": "Nobody came to Doc again today. The coin you left last time is still in the pan.",
       "lines": [
         {
           "who": "掂掂",
-          "text": "那个金币还在。它压着药盘，我称空气准一点。"
+          "text": "That coin is still here. It holds the pan down, so I can weigh the air better."
         },
         {
           "who": "掂掂",
-          "text": "今天这口气又轻了一点。"
+          "text": "The air is a little lighter again today."
         }
       ]
     },
@@ -113,15 +113,15 @@
         1,
         2
       ],
-      "stage": "大夫掂掂今天又没人来，拿药盘称空气。",
+      "stage": "Nobody came to Doc again today, so it's weighing the air.",
       "lines": [
         {
           "who": "掂掂",
-          "text": "又是你。上回你没往药盘里放东西。"
+          "text": "You again. You put nothing in the pan last time."
         },
         {
           "who": "掂掂",
-          "text": "那就接着称空气。今天这口气轻了一点。"
+          "text": "Then I'll keep weighing the air. It's a little lighter today."
         }
       ]
     }

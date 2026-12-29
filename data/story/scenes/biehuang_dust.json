@@ -1,6 +1,6 @@
 {
   "id": "biehuang_dust",
-  "title": "掉灰",
+  "title": "Falling Dust",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,7 +25,7 @@
     ]
   },
   "weight": 3,
-  "stage": "清水瓶斜插在板缝里，头顶的夹板一较劲，灰就落进它瓶里，它想请你上去说一声。",
+  "stage": "Bottle leans in the gap. When Thin & Thick push at each other above it, dust falls in. It wants you to tell them.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -38,20 +38,20 @@
   "lines": [
     {
       "who": null,
-      "text": "夹板是捆在一起的一厚一薄两块板。"
+      "text": "Thin & Thick are two boards tied together, one thick and one thin."
     },
     {
       "who": "别晃",
-      "text": "上头那两片又较劲呢，我这儿掉灰。你上去说一声：底下有住户。"
+      "text": "Those two are pushing again up there, and dust falls on me. Go tell them somebody lives here."
     },
     {
       "who": "别晃",
-      "text": "要分早分，要合就别动。我一浑，什么都想起来。"
+      "text": "Split up now or hold still. When I get cloudy, I remember everything."
     }
   ],
   "choices": [
     {
-      "text": "上去替它说一声",
+      "text": "Go up and tell them",
       "need": [],
       "now": [
         {
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "你跟厚的说，是它先动的。底下那位，我俩不知道有。"
+        "text": "Tell Thick it moved first. And we didn't know anybody lived down there."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "昨晚它们俩没动。我静了一晚上，透亮。"
+            "text": "Those two didn't move last night. I was still all night, and so clear."
           }
         }
       ]
     },
     {
-      "text": "拿件 1 格物品垫在中间",
+      "text": "Put a 1-slot item between them",
       "need": [
         {
           "has": {
@@ -92,12 +92,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "灰不落了，水清了：明晚是{next_foe}。"
+        "text": "The dust stopped, and my water is clear: tomorrow night it's {next_foe}."
       },
       "later": []
     },
     {
-      "text": "坐旁边等灰落完",
+      "text": "Sit and wait out the dust",
       "need": [],
       "now": [
         {
@@ -109,7 +109,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "灰落完了。水清了一小会儿：明晚是{next_foe}。别坐我身上。"
+        "text": "The dust is done, and I'm clear for a bit: tomorrow night it's {next_foe}. Don't sit on me."
       },
       "later": []
     }

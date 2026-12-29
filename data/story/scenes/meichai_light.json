@@ -1,6 +1,6 @@
 {
   "id": "meichai_light",
-  "title": "轻便",
+  "title": "Easy to Carry",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆过的包。它看中你架上 1 级的物品，想换一件。",
+  "stage": "Parcel likes the level 1 items on your shelf and wants to trade for one.",
   "bind": {
     "t": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "没拆",
-      "text": "昨天有谁夸我「轻便」。我想了一夜，这是在夸我哪儿？"
+      "text": "Yesterday somebody said I'm \"easy to carry\". I thought about it all night. Which part of me is that praising?"
     },
     {
       "who": "没拆",
-      "text": "你这几件也轻便。轻便的都体面，你看我。……换一件？"
+      "text": "Your items are easy to carry too. Easy-to-carry things look nice. Look at me. ...Want to trade?"
     }
   ],
   "choices": [
     {
-      "text": "比比重量，输的请客",
+      "text": "Weigh off, loser pays",
       "need": [],
       "now": [
         {
@@ -60,12 +60,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "差不多重。……差不多就算我输。这两天我店里请你。"
+        "text": "We weigh about the same. ...About the same means I lose. My shop treats you for two days."
       },
       "later": []
     },
     {
-      "text": "拿{t}换包着的货",
+      "text": "Trade {t} for a wrapped item",
       "need": [
         {
           "money": 2
@@ -88,17 +88,17 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "换走的那件我包上了，包上就看不出轻重。这件包好的归你。"
+        "text": "I wrapped up the one you gave me. Wrapped, nobody can tell its weight. This wrapped one is yours."
       },
       "later": []
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "轻便的走路没声音。你也没声音。"
+        "text": "Easy-to-carry things walk with no sound. You make no sound, too."
       },
       "later": [
         {
@@ -106,7 +106,7 @@
           "until": "once",
           "say": {
             "who": "没拆",
-            "text": "昨天我说你走路没声音。想了一夜，那是在夸你吧。"
+            "text": "I said yesterday that your steps make no sound. I thought about it all night. That was praise, right?"
           }
         }
       ]

@@ -1,6 +1,6 @@
 {
   "id": "gedai_size",
-  "title": "三个结",
+  "title": "Three Knots",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "木盒在一截绳上打了三个结，记着三个孩子的尺寸，想托你送给大夫掂掂。",
+  "stage": "The Boxes tied three knots in a string, one for each kid's size. It's for Doc.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "让掂掂算算，它们现在该多重了。在低处那家，肯定长了。"
+      "text": "Ask Doc how much they should weigh by now. In that low house, I'm sure they grew."
     },
     {
       "who": "小的",
-      "text": "那天它们是空着走的。",
+      "text": "They left empty.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "空着走才装得下出息。"
+      "text": "You have to leave empty. Then there's room to do well."
     },
     {
       "who": null,
-      "text": "木盒说完，停了一停，像在等谁接话。里头没有声音。",
+      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -52,7 +52,7 @@
   ],
   "choices": [
     {
-      "text": "收下这截量尺绳，送给掂掂",
+      "text": "Take the string to Doc",
       "need": [
         {
           "belly_empty": 1
@@ -68,12 +68,12 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "掂掂算出来，你别先看。先拿给我。……好的坏的都先给我。"
+        "text": "When Doc works it out, don't look first. Bring it to me. ...Good or bad, bring it to me first."
       },
       "later": []
     },
     {
-      "text": "拿自己的提手比一比",
+      "text": "Hold your handle up to it",
       "need": [],
       "now": [
         {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "一样宽。"
+        "text": "Same size."
       },
       "later": [],
       "when": {
@@ -96,12 +96,12 @@
       }
     },
     {
-      "text": "把三个结解开一个",
+      "text": "Untie 1 of the 3 knots",
       "need": [],
       "now": [],
       "reply": {
         "who": "隔代",
-        "text": "解了一个？那就是两个。两个也是我家的。"
+        "text": "You untied one? Then it's two. Two are still mine."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "老的夜里又把那个结打上了。"
+            "text": "Big one tied it back. At night."
           }
         }
       ]

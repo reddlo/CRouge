@@ -1,6 +1,6 @@
 {
   "id": "liangpian_pair_sale",
-  "title": "两件一个价",
+  "title": "Two for One Price",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "夹板是捆在一起的一厚一薄两块板，互不说话。它俩想卖你一对拴在一起的货。",
+  "stage": "Thin & Thick are two boards tied together that don't talk. They want to sell you two items tied as a pair.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "两件一个价，不拆。你问厚的为什么不拆。"
+      "text": "Two for one price, and we don't split them. Ask Thick why not."
     },
     {
       "who": "厚的",
-      "text": "你跟薄的说，拆了就不成对了。成了对的，谁也不许先走。"
+      "text": "Tell Thin they wouldn't be a pair then. In a pair, nobody gets to leave first."
     }
   ],
   "choices": [
     {
-      "text": "买下这一对",
+      "text": "Buy the pair",
       "need": [
         {
           "money": 5
@@ -66,12 +66,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "挨着挂。别分开。真分开了，也别告诉我们。"
+        "text": "Hang them side by side. Don't split them up. And if you do, don't tell us."
       },
       "later": []
     },
     {
-      "text": "花三个金币只买一件",
+      "text": "Pay 3 coins for just one",
       "need": [
         {
           "money": 3
@@ -102,24 +102,24 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "你跟厚的说，这位要拆。……卖是卖了，下回贵点。"
+        "text": "Tell Thick this one wants to split them. ...Fine, sold. But it costs more next time."
       },
       "later": []
     },
     {
-      "text": "不买，走开",
+      "text": "Say no and walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "两件货晃了晃，挨得更紧了。夹板也是。"
+        "aside": "The two items shake a little and move closer together. So do Thin & Thick."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "夹板面前又摆着两件拴在一块儿的货。",
+    "stage": "Two items tied together sit in front of Thin & Thick again.",
     "lines": [],
     "keep_choices": true
   },
@@ -130,15 +130,15 @@
       "last": [
         0
       ],
-      "stage": "夹板又想卖你两件拴在一起的货，绳结跟上回一样。",
+      "stage": "Thin & Thick want to sell you two tied items again. The knot is the same as last time.",
       "lines": [
         {
           "who": "薄的",
-          "text": "上回那一对，挨着挂了没有？你问厚的。"
+          "text": "Did you hang the last pair side by side? Ask Thick."
         },
         {
           "who": "厚的",
-          "text": "你跟薄的说，挨着挂的才算一对。"
+          "text": "Tell Thin it's only a pair if they hang side by side."
         }
       ]
     },
@@ -147,15 +147,15 @@
         1,
         2
       ],
-      "stage": "夹板又想卖你两件拴在一起的货，这回两头各打了一个死结。",
+      "stage": "Thin & Thick want to sell you two tied items again. This time there's a tight knot at each end.",
       "lines": [
         {
           "who": "薄的",
-          "text": "两件一个价，不拆。上回有人要拆。你问厚的是谁。"
+          "text": "Two for one price, and we don't split them. Somebody wanted to last time. Ask Thick who."
         },
         {
           "who": "厚的",
-          "text": "你跟薄的说，我没看见。……我看见了。"
+          "text": "Tell Thin I didn't see. ...I saw."
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "id": "meichai_fine",
-  "title": "挺好的",
+  "title": "All Good, They Say",
   "kind": "once_ever",
   "group": "person",
   "tags": [
@@ -23,7 +23,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆过的包，想让你看看它。谁都看得出它里头是空的。",
+  "stage": "Parcel, a parcel nobody ever opened, wants a look from you. It's clearly empty.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -36,26 +36,26 @@
   "lines": [
     {
       "who": "没拆",
-      "text": "你看看我，别说话。"
+      "text": "Look at me. Don't say a word."
     },
     {
       "who": "没拆",
-      "text": "……你停了一下。前头那几位也停了一下，停完都说「挺好的」。"
+      "text": "...You stopped for a moment. The others stopped for a moment too. Then they all said, \"All good.\""
     },
     {
       "who": "没拆",
-      "text": "是不是我太贵重了，你们不敢说？"
+      "text": "Am I so fine that none of you dare to say it?"
     }
   ],
   "choices": [
     {
-      "text": "提起来，摇给它听",
+      "text": "Lift it and shake it",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "……再摇一下。……行了。",
-        "aside": "没有响。旁边三位都转过身去。"
+        "text": "Shake it once more. ...Okay, stop.",
+        "aside": "There's no sound. The three neighbors nearby all turn away."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           ],
           "say": {
             "who": "没拆",
-            "text": "我把自己拆开了，裁成包袱皮卖。包袱皮是一种木板，铺在哪儿你自己挑。"
+            "text": "I opened myself up and cut myself into wrapping cloths to sell. Each cloth is a plank, and you pick where it goes."
           }
         }
       ]
     },
     {
-      "text": "围着它看一圈",
+      "text": "Walk all around it",
       "need": [],
       "now": [
         {
@@ -83,8 +83,8 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "我就说嘛。",
-        "aside": "它把一个角挺得更直了。"
+        "text": "See? I told you.",
+        "aside": "It holds one corner up even straighter."
       },
       "later": [
         {
@@ -103,13 +103,13 @@
           ],
           "say": {
             "who": "封口",
-            "text": "贺礼一件，已收。标签糊了，照收。"
+            "text": "One gift, taken in. The label is smudged. It was taken in all the same."
           }
         }
       ]
     },
     {
-      "text": "塞一件 1 格物品进包裹里",
+      "text": "Put a 1-slot item in Parcel",
       "need": [
         {
           "has": {
@@ -127,7 +127,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "响了！听见没有？听见没有？我一直是有东西的！"
+        "text": "It rattled! Did you hear that? Did you? I had something in me all along!"
       },
       "later": [
         {
