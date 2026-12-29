@@ -43,7 +43,7 @@ func main_number() -> void:
 	s["bag"].append(b)
 	s["bag"].append(c)
 	var card: Dictionary = RunLive.cards(s)[0]
-	var want := RegEx.create_from_string("重 ([0-9]+) 的").search(str(card["says"][0]["text"])).get_string(1).to_int()
+	var want := RegEx.create_from_string("a ([0-9]+) ").search(str(card["says"][0]["text"])).get_string(1).to_int()
 	ok(int(card["n"]) == want, "架上那张的主数 %d，卡上写的是 %d" % [int(card["n"]), want])
 	var bagged: Dictionary = RunLive.static_card(b)
 	ok(int(bagged["n"]) == want, "背包那张的主数 %d，卡上写的是 %d" % [int(bagged["n"]), want])
@@ -54,8 +54,8 @@ func main_number() -> void:
 			if row[k] is Dictionary:
 				ok(int(row[k]["n"]) != 0, "预览卡（%s，%s）主数不是 0" % [row.get("where", ""), k])
 	# 没有数的卡（纯改规则的）给 -1，界面不画
-	ok(PhraseLive.main_number([{"on": "战斗开始时：封住对面的物品。", "do": ""}]) == -1, "没有数的句子主数是 -1")
-	ok(PhraseLive.main_number([{"on": "每 3 秒：放一个重 30 的圆球。", "do": ""}]) == 30, "主数取冒号后面的头一个数，不取秒数")
+	ok(PhraseLive.main_number([{"on": "At the start: freeze the item across from it.", "do": ""}]) == -1, "没有数的句子主数是 -1")
+	ok(PhraseLive.main_number([{"on": "Every 3s: drop a 30 ball.", "do": ""}]) == 30, "主数取冒号后面的头一个数，不取秒数")
 
 
 ## 傍晚「当面交」再选「先不交」，能来回点。每点一回都算「又见了这位一面」的话，
@@ -155,7 +155,7 @@ func fixed_numbers_say_level() -> void:
 		var text := ""
 		for l in RunLive.cards(s)[0]["says"]:
 			text += str(l["text"])
-		var m := RegEx.create_from_string("（([0-9]+)% 效果").search(text)
+		var m := RegEx.create_from_string("at ([0-9]+)% power").search(text)
 		pct[tier] = int(m.get_string(1)) if m != null else -1
 	ok(pct[0] == 40, "1 级木蛋装右学垫，卡上实算复制 %d%%（说明写 1 级时 40%%）" % pct[0])
 	ok(pct[3] > pct[0], "4 级的复制得更多（%d%%）" % pct[3])
@@ -248,7 +248,7 @@ func unlocks_add_up() -> void:
 	# 选开局那页写着现在到哪儿了
 	var s2 := RunFlow.new_run(5, "", 0, {"runs": 4, "tally": {"delivered": 2}})
 	var locked: Array = RunFlow.view(s2)["body"]["options"].filter(func(o): return str(o["id"]) == "dou")
-	ok(not locked.is_empty() and str(locked[0]["unlock"]).contains("现在 2 / %d" % int(need["dou"]["n"])), "选开局那页写着累计到哪儿了：%s" % (locked[0]["unlock"] if not locked.is_empty() else ""))
+	ok(not locked.is_empty() and str(locked[0]["unlock"]).contains("(2/%d so far" % int(need["dou"]["n"])), "选开局那页写着累计到哪儿了：%s" % (locked[0]["unlock"] if not locked.is_empty() else ""))
 
 
 ## 重玩 3：五个结局各有一句线索；见过的不再给，没见过的给，话里不写条件用的词。
@@ -334,7 +334,7 @@ func mainline_rests() -> void:
 	eve8["phase"] = "event"
 	RunEvents.start_scene(eve8, RunScenesData.by_id("night8_eve"))
 	var body: Dictionary = RunFlow.view(eve8)["body"]
-	ok((body["choices"] as Array).size() == 3 and (body["choices"] as Array).any(func(c): return str(c["text"]).contains("垫子")), "进去以后三个选项都在，少崩一根钉子那项还能选")
+	ok((body["choices"] as Array).size() == 3 and (body["choices"] as Array).any(func(c): return str(c["text"]).contains(RunWords.who_show("垫子"))), "进去以后三个选项都在，少崩一根钉子那项还能选")
 
 
 ## 重玩 2 的兜底：合成开局、双配件开局打完够多局也开；还差多少那句写「或者再打几局」。
@@ -357,9 +357,9 @@ func unlock_by_runs() -> void:
 		if k == 6:
 			var rows: Array = RunSave.unlock_rows(meta)
 			var jia: Dictionary = rows.filter(func(r): return str(r["id"]) == "jia")[0]
-			ok(str(jia["left"]) == "还差 2 件 4 级物品，或者再打 1 局" and str(rows[0]["id"]) == "jia", "打完 7 局：%s；它排第一（现在第一是 %s）" % [jia["left"], rows[0]["name"]])
+			ok(str(jia["left"]) == str(need["jia"]["left"]).replace("{n}", "2") + ", or play 1 more run" and str(rows[0]["id"]) == "jia", "打完 7 局：%s；它排第一（现在第一是 %s）" % [jia["left"], rows[0]["name"]])
 	ok(int(got.get("jia", 0)) == 8 and int(got.get("gou", 0)) == 10, "什么都没凑，打完第 8 局开合成、第 10 局开双配件（实际 %s）" % [got])
 	ok(not meta["unlocked"].has("dou") and not meta["unlocked"].has("tao"), "没写兜底的不会光靠局数开")
 	var s2 := RunFlow.new_run(5, "", 0, {"runs": 5})
 	var gou: Array = RunFlow.view(s2)["body"]["options"].filter(func(o): return str(o["id"]) == "gou")
-	ok(str(gou[0]["unlock"]).contains("或者打完 10 局") and str(gou[0]["unlock"]).contains("已打完 5 局"), "选开局页写着兜底和已经打完几局：%s" % gou[0]["unlock"])
+	ok(str(gou[0]["unlock"]).contains("or finish 10 runs") and str(gou[0]["unlock"]).contains("5 runs played"), "选开局页写着兜底和已经打完几局：%s" % gou[0]["unlock"])

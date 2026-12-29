@@ -690,10 +690,10 @@ func e_ending_cause() -> void:
 	s["day"] = 8
 	s["high"] = 1
 	var last := str(RunEnd.ending_data("先住下", s)["stage"])
-	ok(not last.contains("输满") and last.begins_with("You didn't outweigh"), "结局 第八晚没拿下不写输满三晚（%s）" % last.left(24))
+	ok(not last.contains("three nights") and last.begins_with("You didn't outweigh"), "结局 第八晚没拿下不写输满三晚（%s）" % last.left(24))
 	s["high"] = 3
 	var full := str(RunEnd.ending_data("先住下", s)["stage"])
-	ok(full.contains("输满"), "结局 输满三晚照原文（%s）" % full.left(24))
+	ok(full.begins_with("You lost three nights"), "结局 输满三晚照原文（%s）" % full.left(24))
 	ok(bool(RunView.top(s).get("last_night", false)), "顶栏 第八天标最后一晚")
 	s["day"] = 7
 	ok(not bool(RunView.top(s).get("last_night", false)), "顶栏 第七天还不是最后一晚")
