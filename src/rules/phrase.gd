@@ -195,7 +195,9 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	_order_nth(rows)
 	while _merge_extra(rows):
 		pass
-	while _merge_whens(rows, rows.size() <= MAX_LINES):   # 做的事一样、时候不同的并成一句（句子够少又并完太长的不并）
+	while _merge_whens(rows, true):                       # 做的事一样、时候不同的并成一句：先并能说成一个时候的（跷跷板往哪边歪都算）
+		pass
+	while rows.size() > MAX_LINES and _merge_whens(rows):   # 句子还多，再把不相干的两个时候也并起来
 		pass
 	while _line_count(rows) < MAX_LINES and _split_long(rows):
 		pass
@@ -244,6 +246,8 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
 	var after := PackedStringArray()
 	var prev := ""
+	var full := {}                                      # 第几个动作 → 不写 it 的写法
+	var longs := {}                                     # 写了 it 的那段 → 名字写全的（拆到下一句时换回来）
 	var head := "%s, %s" % [when, ", ".join(conds)]
 	head = head.replace("the item across", "the item across from it")
 	for k in said.size():
@@ -254,6 +258,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		var who := A.target(ab.acts[k])
 		var many := A.is_many(ab.acts[k].get("who", A.default_who(ab.acts[k]["a"])))
 		if who.contains(" item") and head.contains(who):   # 冒号前面刚说过的那件：it（when the item on the right drops a piece: it skips ahead 2s）
+			full[k] = t
 			t = t.replace(who, "it")
 		elif who.contains(" item") and prev == who and k > 0:   # 同一句里第二次说到同一件：that item、those items
 			t = t.replace(who, "those items" if many else "that item")
@@ -263,12 +268,14 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			t = t.replace("your heaviest pile", "it")
 		prev = who
 		acts.append(_with_notes(t, x["paren"], x["tail"]))
+		if full.has(k):
+			longs[acts[-1]] = _with_notes(full[k], x["paren"], x["tail"])
 		if x["more"] != "":
 			acts.append(x["more"])
 		after.append_array(x["after"])
-	acts = _join_dumps(_join_sides(acts))
+	acts = _more_mud(_join_dumps(_join_sides(acts)))
 	when = _fold_block_conds(ab, when, conds)
-	return {"on": ab.on, "nth": ab.nth, "when": when, "conds": conds, "acts": acts, "after": after, "uses": ab.max_uses,
+	return {"on": ab.on, "nth": ab.nth, "when": when, "conds": conds, "acts": acts, "longs": longs, "after": after, "uses": ab.max_uses,
 		"notes": PackedStringArray(), "mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
 
 
@@ -335,6 +342,8 @@ static func _sentence(r: Dictionary) -> String:
 		return "%s%s: %s." % [w, ", " + cond if cond != "" else "", body]
 	if cond != "":
 		return "%s, %s." % [cap(cond), body]
+	if str(r.get("lead", "")) != "" and body.begins_with("it "):   # 前一句多半刚说过别的物品：说自己写 this item
+		body = "this item " + body.substr(3)
 	return cap(str(r.get("lead", "")) + body) + "."
 
 
@@ -442,7 +451,8 @@ static func _merge_same(rows: Array) -> void:
 			var b: Dictionary = rows[j]
 			if a["when"] != "" and a["when"] == b["when"] and a["conds"] == b["conds"] and a["uses"] == b["uses"] \
 					and a["mod"].is_empty() and b["mod"].is_empty():
-				a["acts"] = a["acts"] + b["acts"]
+				a["acts"] = _more_mud(a["acts"] + b["acts"])
+				a["longs"] = a["longs"].merged(b["longs"])
 				a["after"] = a["after"] + b["after"]
 				a["notes"] = a["notes"] + b["notes"]
 				rows.remove_at(j)
@@ -451,6 +461,18 @@ static func _merge_same(rows: Array) -> void:
 		a["acts"] = _count_same(a["acts"])
 		_stash_order(a)
 		k += 1
+
+
+## 同一句里放两回泥巴：后一回写 more，不然像写重了。
+static func _more_mud(acts: PackedStringArray) -> PackedStringArray:
+	var rx := RegEx.create_from_string("^drop ([0-9]+) mud$")
+	var seen := false
+	for i in acts.size():
+		if rx.search(acts[i]) != null:
+			if seen:
+				acts[i] = rx.sub(acts[i], "drop $1 more mud")
+			seen = true
+	return acts
 
 
 static func _count_same(acts: PackedStringArray) -> PackedStringArray:
@@ -649,7 +671,7 @@ static func _split_long(rows: Array) -> bool:
 		while keep > 1 and core_len(sentence(_with_acts(r, acts.slice(0, keep)))) > MAX_CHARS:
 			keep -= 1
 		var passive: bool = r["when"] == "" and str(r.get("lead", "")) == "" and r["conds"].is_empty() and not r.get("again", false)
-		var rest := _with_acts(r, acts.slice(keep))
+		var rest := _with_acts(r, PackedStringArray(Array(acts.slice(keep)).map(func(t): return r["longs"].get(t, t))))
 		rest["on"] = ""
 		rest["when"] = ""
 		rest["again"] = false

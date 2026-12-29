@@ -89,11 +89,14 @@ static func join_and(list: Array) -> String:
 	return "%s, and %s" % [", ".join(xs.slice(0, xs.size() - 1)), xs[-1]]
 
 
-## 前面已经换了主语（the item on the right skips……）、后一件又是「做什么」的，补上 you，不然读成那件物品在做。
+## 前面已经换了主语（the item on the right skips……）、后一件又是「做什么」的，补上 you；是自己的，写 this item。不然读成那件物品在做。
 static func _with_you(xs: Array) -> Array:
 	var out: Array = []
 	for x in xs:
-		out.append("you " + str(x) if not out.is_empty() and not is_order(str(out[0])) and is_order(str(x)) else str(x))
+		var t := str(x)
+		if not out.is_empty() and not is_order(str(out[0])):
+			t = "you " + t if is_order(t) else ("this item " + t.substr(3) if t.begins_with("it ") else t)
+		out.append(t)
 	return out
 
 

@@ -36,7 +36,8 @@ static func plank_text(id: String, day: int, data: Dictionary = {}) -> String:
 	var laid := PL.lay([{"id": id, "seg": 2}], day, db)
 	if laid.is_empty():
 		return text
-	text = text.replace("{n}", _first_n(laid[0]["def"], int(laid[0]["tier"])))
+	var n_text := _first_n(laid[0]["def"], int(laid[0]["tier"]))
+	text = text.replace(" a {n}", " %s {n}" % preload("res://src/rules/phrase_acts.gd").a_an(n_text)).replace("{n}", n_text)
 	if text.contains("{m}"):                         # 倒退之后我方快进几秒：抽来的灌过去隔一格漏两成（统筹 12-27：两件事、两个真数）
 		text = text.replace("{m}", _drain_to(laid[0]["def"], int(laid[0]["tier"])))
 	return text

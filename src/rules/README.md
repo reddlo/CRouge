@@ -33,7 +33,7 @@ LogRead.say(log, i, names) -> String                  # 日志第 i 条说成战
 | `catalog.gd` | 物品表、数据检查、预算公式、编成四档整数、缓存 |
 | `board.gd` `types.gd` | 十二堆和压力；物品、口、事件这些小类型 |
 | `log_text.gd` | 日志规范文本（第 18 节末） |
-| `phrase.gd` | 卡片句子 |
+| `phrase.gd` | 卡片句子（英文，写法见 docs/design/22-english.md 第 2 节；中文段落是换字前的旧说明） |
 
 加零件：动作加在 `types.gd` 的 `ACTIONS` 末尾和 `b_acts.gd` 的 `run_act`；触发加在 `types.gd` 的 `TRIGGERS`；条件加在 `CONDITIONS` 末尾和 `b_water.gd` 的 `cond_ok`。Python 那份同时补，再跑核对。
 
