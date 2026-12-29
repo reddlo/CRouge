@@ -58,6 +58,7 @@ func _process(_delta):
 			if source:
 				var b := table.match_data(casts[shot.take])
 				scene = Live.new()
+				scene.replay = Live.CleanReplay.new()
 				scene.size = Cut.BASE
 				root.add_child(scene)
 				if not scene.setup(b.me,b.foe,b.log,table.catalog.items,b.opts):
@@ -78,6 +79,8 @@ func _process(_delta):
 	if source:
 		var clock := sample_clock()
 		var live: Live = scene
+		live.replay.banner_ok.clear()
+		live.show_buckets = not shot.get("hide_buckets",false)
 		var prev := live.clock
 		live.seek_seconds(clock)
 		if prev > clock or clock-prev > .14 or n == 0 or age == 0 and prev == 0:
@@ -88,7 +91,7 @@ func _process(_delta):
 		while audible+1 < live.replay.score.hits.size() and live.replay.score.hits[audible+1]<=clock+.0005:
 			audible += 1
 			var e: Dictionary = live.replay.score.events[audible]
-			if time < 4 and e.k != "落":
+			if (time >= 37.3 and time < 38) or (time < 4 and e.k != "落"):
 				continue
 			sound.battle_event(e)
 			if e.k in ["落","声","崩","沾"]:
@@ -121,17 +124,17 @@ func caption():
 	if not shot.has("text") or shot.take=="title":
 		return
 	var text: String = shot.text
-	var pt := 112 if text=="BE HEAVIER." else 85
+	var pt := 89 if text=="BE HEAVIER." else 78
 	var w := Cut.title().get_string_size(text,0,-1,pt).x+86
-	var c := Vector2(960,68)
+	var c := Vector2(960,51)
 	if shot.take=="wall":
 		c = Vector2(960,540)
 		pt = 154
 		w = 820
 	elif time >= 8 and time < 11.5:
-		c = Vector2(1388,246)
+		c = Vector2(1390,788)
 	elif shot.take=="jar":
-		c = Vector2(1325,157)
+		c = Vector2(1230,143)
 	elif shot.take in ["nest","merge"]:
 		c.y = 132
 	var r := Rect2(c-Vector2(w,pt*1.26)*.5,Vector2(w,pt*1.26))
