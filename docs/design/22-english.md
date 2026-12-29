@@ -15,10 +15,22 @@
 3. **一遍读懂**。读第二遍才懂的，重写。看不懂的笑话，删掉换一句直说的。
 4. **不许有中文味**：老话、谚语、对仗、排比、「X 是 X，Y 是 Y」、留半句不说、拿礼数和辈分说事、恭维和自谦、"elder / honorable / face / fate / tea ceremony / jade / bamboo" 这类。原文的笑点靠中文双关或习俗的，整句扔掉，按这个角色此刻想要什么重写一句。
 5. **不用**：分号、长横、省略号字符（要停顿写三个点 ...，一段最多一处）、弯引号、感叹号连着用、生僻俚语、脏话、网络梗、英美才懂的文化梗。
-6. 美式拼写。数字写阿拉伯数字。单复数要对：1 coin、2 coins、1 bucket、3 buckets。
+6. 美式拼写。单复数要对。**数字分两种写**：卡片、按钮、提示、价钱、规则写阿拉伯数字（1 coin、3 buckets）；居民说话和旁白里，一到十写单词（one bean、three nights），更大的数和 {占位} 填的数写阿拉伯数字。
 7. 长度：英文字母数不超过原中文字数的 2.2 倍（英文字母大约半个汉字宽，这样版面基本放得下）。原文 20 字，英文 44 个字母以内。实在放不下先砍内容。
 8. 居民、动物、物品一律用 it，不分男女。Beans、Boxes、Thin & Thick 用 they。
 9. 世界设定照旧：不出现人、电、发动机、手机、现代城市、钟点、年月。时间只说 day、night、morning。
+
+10. **别写成电报**。全是三四个词的短句，读起来像机器人，也还是中文留白那一路。该连的用 and、so、but、because、if 连起来，长短句换着来。写完念出声：真人会这么说吗？
+
+| 太碎、太绕 | 改成 |
+|---|---|
+| 3 nights. On morning 4 it comes back to you by itself. You pay 1 extra coin. | Leave it with me for three nights. You get it back on the fourth morning, and it costs you one extra coin. |
+| If you can't pay, then it grew up here. Things that grow up here are very good. | Can't pay? Then it stays with me. Don't worry, I'll take good care of it. |
+| Nothing? ...Fine. Then you owe me 1 look. | Nothing? Fine. Looking is free. Today. |
+| So who leaves? Let the handle pick! The one it picks can't hate us. It hates us already. | So who goes? Let the handle pick! Then we can all be mad at the handle. |
+| The middle bean was holding the pile up. The Beans fall all over. | That bean was holding everybody up. Now there are beans all over the floor. |
+| The water takes a step toward you. You walk home. The item is loose in you. It knocks at each step. | The water comes a little closer to your side. You walk home with the thing rattling inside you, and the whole street can hear it. |
+| That bag? Somebody else took it. I'm somebody else. | What bag? I didn't see anybody take it. ...Okay, I saw somebody. |
 
 ## 2. 规则用词（全游戏只用这一套）
 
@@ -68,6 +80,7 @@
 | 木板 | plank | |
 | 委托 | delivery | Carry it inside a big item. Get paid. |
 | 水位 | water / water level；上涨 = rises | |
+| 架子上的一格 | slot（3-slot item） | |
 | 差不多重 | about even | |
 | 更重／更轻 | heavier / lighter | |
 | 装水、掉进水里 | fill / falls in the water | |
