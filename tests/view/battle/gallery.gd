@@ -156,7 +156,7 @@ func _draw() -> void:
 		return
 	for i: int in 4:
 		var shape: String = ["方","圆","软","气"][i]
-		Cut.text(self,shape,Rect2(140,25+i*260,140,249),Cut.px(63),Cut.INK,true)
+		Cut.text(self,BattleHUD.shape(shape).capitalize(),Rect2(40,25+i*260,312,249),Cut.px(63),Cut.INK,true)
 		for j: int in 3:
 			var w := 105.0+j*52
 			var h := w * (0.48 if i>1 else 1.0)
