@@ -26,28 +26,28 @@
     "垫子": {
       "stall": [
         {
-          "text": "昨晚{report}。"
+          "text": "Last night, {report}."
         },
         {
-          "text": "{dianzi_n}场。一场都没歇过。"
+          "text": "{dianzi_n} fights. Nights off: zero."
         },
         {
-          "text": "昨晚{report}。没别的。"
+          "text": "Last night, {report}. That's all."
         },
         {
-          "text": "你赢了。昨晚{report}。",
+          "text": "You won. Last night, {report}.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你输了。昨晚{report}。",
+          "text": "You lost. Last night, {report}.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}在外侧。算三倍。",
+          "text": "{seen} is outer. It counts x3.",
           "when": {
             "shelf": [
               {
@@ -61,7 +61,7 @@
           }
         },
         {
-          "text": "{seen}一件占三格。",
+          "text": "{seen} takes three slots.",
           "when": {
             "shelf": [
               {
@@ -77,13 +77,13 @@
       ],
       "fight": [
         {
-          "text": "开始数。两边一样。"
+          "text": "I start counting. Same for both sides."
         },
         {
-          "text": "今晚第{dianzi_n}场。"
+          "text": "Tonight is fight {dianzi_n}."
         },
         {
-          "text": "你那件物品里放着的{seen}，不占格。",
+          "text": "{seen} is inside your item, so it takes no slot.",
           "when": {
             "shelf": [
               {
@@ -98,19 +98,19 @@
           }
         },
         {
-          "text": "昨晚你输。今晚从零数。",
+          "text": "You lost last night. Tonight I start from zero.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "三桶都满了才算完。不多数。"
+          "text": "It ends when three buckets are full. I won't count more."
         },
         {
-          "text": "差多少我报多少。不偏。"
+          "text": "I call the gap as it is. I don't pick sides."
         },
         {
-          "text": "{seen}一格。内侧。算一倍。",
+          "text": "{seen} takes one slot. Inner zone. It counts x1.",
           "when": {
             "shelf": [
               {
@@ -127,25 +127,25 @@
       ],
       "you_win": [
         {
-          "text": "三桶满了。你赢。"
+          "text": "Three buckets full. You win."
         },
         {
-          "text": "差一点就输了。真就差一点。"
+          "text": "You almost lost. It was really that close."
         },
         {
-          "text": "你那边先满了。一口气满的。"
+          "text": "Your side filled first, all in one go."
         },
         {
-          "text": "你赢。差多少，明早报。"
+          "text": "You win. By how much? I'll tell you in the morning."
         },
         {
-          "text": "连赢两晚。不说别的。",
+          "text": "Two wins in a row. I'll say no more.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "最后放下的那块，是{seen}放的。",
+          "text": "The last piece that dropped came from {seen}.",
           "when": {
             "shelf": [
               {
@@ -159,30 +159,30 @@
           }
         },
         {
-          "text": "数完了。喘一口。不算歇。"
+          "text": "Done counting. One breath. That's not a night off."
         }
       ],
       "you_lose": [
         {
-          "text": "三桶满了。对方赢。差多少，你没问。"
+          "text": "Three buckets full. They win. You didn't ask by how much."
         },
         {
-          "text": "你追上过一回。后来没追上。"
+          "text": "You caught up once. Then you didn't."
         },
         {
-          "text": "差一点。一点是多少，没数。"
+          "text": "It was close. How close? I didn't count."
         },
         {
-          "text": "你输。差多少，明早报。"
+          "text": "You lose. I'll have the number in the morning."
         },
         {
-          "text": "两晚连着输。我只报数。",
+          "text": "Two losses in a row. I just call the numbers.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}在内侧。算一倍。不够。",
+          "text": "{seen} is in the inner zone. It counts x1. Not enough.",
           "when": {
             "shelf": [
               {
@@ -196,14 +196,14 @@
           }
         },
         {
-          "text": "你输。你那头翘起来了。我只报数。"
+          "text": "You lose. Your side went up. I just call it."
         }
       ]
     },
     "一堆": {
       "stall": [
         {
-          "text": "走了十八颗。——宽敞。",
+          "text": "18 beans left. So roomy!",
           "when": {
             "flags_all": [
               "一堆.塌了"
@@ -211,7 +211,7 @@
           }
         },
         {
-          "text": "走了一颗。——是借出去。",
+          "text": "One bean left. No, it's on loan!",
           "when": {
             "flags_all": [
               "一堆.少一粒"
@@ -219,16 +219,16 @@
           }
         },
         {
-          "text": "都是小件，一件一件卖。"
+          "text": "All small items, sold one by one."
         },
         {
-          "text": "我们商量好了，一件一件卖。"
+          "text": "We talked it over. One at a time."
         },
         {
-          "text": "都是小件，挑吧。"
+          "text": "All small items. Take your pick."
         },
         {
-          "text": "{seen}也是小件？我们喜欢。",
+          "text": "{seen} is small too? We like it.",
           "when": {
             "shelf": [
               {
@@ -242,27 +242,27 @@
           }
         },
         {
-          "text": "昨晚赢了？我们投过票，不夸你。",
+          "text": "You won? We voted not to praise you.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了？我们商量着安慰你。",
+          "text": "You lost? We'll vote on cheering you up.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "四十一颗，一颗不少。"
+          "text": "41 beans. Not one short."
         }
       ],
       "fight": [
         {
-          "text": "我们四十一颗一起压你。"
+          "text": "All 41 of us push down on you tonight."
         },
         {
-          "text": "你这几件都是大的。我们一颗一颗压你。",
+          "text": "Your items are all big. We'll press you bean by bean.",
           "when": {
             "shelf": [
               {
@@ -276,10 +276,10 @@
           }
         },
         {
-          "text": "我们投过票了：今晚压你。"
+          "text": "We voted on it: tonight we beat you."
         },
         {
-          "text": "你架上一件小的都没有？我们不服。",
+          "text": "Not one small item on your shelf? We don't like that.",
           "when": {
             "shelf": [
               {
@@ -293,16 +293,16 @@
           }
         },
         {
-          "text": "你昨晚输了。我们投票，今晚客气点。",
+          "text": "You lost last night. We voted to go easy tonight.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "中间那颗说它最卖力。我们不信。"
+          "text": "The middle bean says it works hardest. We doubt it."
         },
         {
-          "text": "{seen}是圆的，会滚。我们不怕。",
+          "text": "{seen} is round and rolls. We're not scared.",
           "when": {
             "shelf": [
               {
@@ -318,13 +318,13 @@
       ],
       "you_win": [
         {
-          "text": "输了。——怪谁？——表决。"
+          "text": "We lost. Whose fault? Let's vote."
         },
         {
-          "text": "你赢了。我们有一颗被你踩着了吗？"
+          "text": "You won. Did you step on one of us?"
         },
         {
-          "text": "{seen}太沉，把我们压住了。",
+          "text": "{seen} is too heavy. It held us all down.",
           "when": {
             "shelf": [
               {
@@ -338,27 +338,27 @@
           }
         },
         {
-          "text": "输了。——谁没使劲？——都使了。——那更糟。"
+          "text": "We lost. Who didn't push? We all pushed. That's worse."
         },
         {
-          "text": "又赢了？我们投票，算你厉害。",
+          "text": "You won again? We voted. You're good.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "是有一颗没使劲。是哪颗，我们不说。"
+          "text": "One bean didn't push. We won't say which."
         },
         {
-          "text": "输了。回去数数，看少没少一颗。"
+          "text": "We lost. Let's go count if a bean is missing."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了！——算谁的功劳？——表决。"
+          "text": "We won! Who gets the credit? Let's vote."
         },
         {
-          "text": "{seen}是小件，不错。我们投票夸你。",
+          "text": "{seen} is small. Nice. We voted to praise you.",
           "when": {
             "shelf": [
               {
@@ -372,19 +372,19 @@
           }
         },
         {
-          "text": "你又被压高了。我们商量扶不扶你。"
+          "text": "You went up high again. We're voting on helping you."
         },
         {
-          "text": "赢你靠的是颗数多。——四十一颗。——四十。"
+          "text": "We won because there are so many of us. 41! 40."
         },
         {
-          "text": "你又输了。我们没投你赢。",
+          "text": "You lost again. We didn't vote for you to win.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}滚走了吧？我们看见了。",
+          "text": "{seen} rolled away, right? We saw.",
           "when": {
             "shelf": [
               {
@@ -398,14 +398,14 @@
           }
         },
         {
-          "text": "四十一颗赢你一个。别数了。"
+          "text": "41 beans beat one of you. Stop counting."
         }
       ]
     },
     "倒倒": {
       "stall": [
         {
-          "text": "条上写「不空」。掂掂说的。",
+          "text": "The note says \"not empty\". Doc said so.",
           "when": {
             "flags_all": [
               "倒倒.有条子"
@@ -413,16 +413,16 @@
           }
         },
         {
-          "text": "换一个配件三个金币。您说换哪个。"
+          "text": "Three coins a part. You pick which."
         },
         {
-          "text": "您说贵，我就少收点。"
+          "text": "Too much? You say so, and I'll take less."
         },
         {
-          "text": "我在上头挂着，不下来。您往上喊。"
+          "text": "I hang up here. Just yell up."
         },
         {
-          "text": "{seen}的配件，您想换？您说。",
+          "text": "Swap a part on {seen}? You say.",
           "when": {
             "shelf": [
               {
@@ -436,19 +436,19 @@
           }
         },
         {
-          "text": "昨晚输了？您说是哪件的错。",
+          "text": "You lost? You say which item did it.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "昨晚赢了？那就是您说得对。",
+          "text": "You won? Then you were right.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "{seen}有缺陷「{flaw_nick}」，卸不卸？",
+          "text": "{seen} has \"{flaw_nick}\". Take it off?",
           "when": {
             "shelf": [
               {
@@ -464,13 +464,13 @@
       ],
       "fight": [
         {
-          "text": "今晚我挂的，都是从您那儿拆下来的配件。"
+          "text": "All I hang tonight are parts I took off your items."
         },
         {
-          "text": "我自己从不比。今晚是您让我来的。"
+          "text": "I never fight. You asked me to come tonight."
         },
         {
-          "text": "您那件{seen}换过配件？您说换得好。",
+          "text": "You swapped a part on {seen}? You say it's a good swap.",
           "when": {
             "shelf": [
               {
@@ -484,16 +484,16 @@
           }
         },
         {
-          "text": "昨晚您赢了，是您说的赢。",
+          "text": "You won last night. You said so yourself.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "比完您别往我兜里看。"
+          "text": "After the fight, don't look in my bag."
         },
         {
-          "text": "您那件{seen}的{flaw_nick}，卸不卸，您说。",
+          "text": "That {flaw_nick} on your {seen}: off or not? You say.",
           "when": {
             "shelf": [
               {
@@ -507,15 +507,15 @@
           }
         },
         {
-          "text": "开始吧。您说开始，那就开始。"
+          "text": "Let's start. You say start, so we start."
         }
       ],
       "you_win": [
         {
-          "text": "输了。您说输，就是输。"
+          "text": "I lost. You say I lost, so I lost."
         },
         {
-          "text": "您那几件 3 级的，触发得真准。我不评价。",
+          "text": "Your level 3 items trigger right on time. I'm not judging.",
           "when": {
             "shelf": [
               {
@@ -529,16 +529,16 @@
           }
         },
         {
-          "text": "我晃了一下，就输了。您看见了。"
+          "text": "I swung once and lost. You saw it."
         },
         {
-          "text": "两晚都是您说的。我记着呢。",
+          "text": "Two nights, and you called them both. I wrote it down.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "您那件{seen}的配件是我卖的吧？用得好。",
+          "text": "I sold you that part on {seen}, right? You use it well.",
           "when": {
             "shelf": [
               {
@@ -552,24 +552,24 @@
           }
         },
         {
-          "text": "您赢了。您说赢，那就是赢，我记您赢的。"
+          "text": "You win. You say win, so I write down a win."
         },
         {
-          "text": "输了也好。板的事，我本来就不该碰。"
+          "text": "Losing is fine. I should never touch a plank anyway."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了？您说的，我就当赢了。"
+          "text": "I won? If you say so, then I won."
         },
         {
-          "text": "昨晚也输。您说改一处，我就改。",
+          "text": "You lost last night too. Say what to fix, and I'll fix it.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "您那件{seen}犯了{flaw_nick}。卸了吧，您说放谁。",
+          "text": "Your {seen} did its {flaw_nick}. Take it off? Who holds it?",
           "when": {
             "shelf": [
               {
@@ -583,16 +583,16 @@
           }
         },
         {
-          "text": "我赢的？……别这么说。是您让的。"
+          "text": "I won? ...Don't say that. You let me."
         },
         {
-          "text": "您架上太满。拆哪件，您指。"
+          "text": "Your shelf is too full. Point at what to take down."
         },
         {
-          "text": "您往上看什么？我这根绳有什么好看的。"
+          "text": "What are you looking up at? It's just a rope."
         },
         {
-          "text": "您那件{seen}挂太外头，挪一挪？您说的。",
+          "text": "Your {seen} hangs too far out. Move it in? You said it.",
           "when": {
             "shelf": [
               {
@@ -610,7 +610,7 @@
     "浅浅": {
       "stall": [
         {
-          "text": "那包你拆了？我可没问！",
+          "text": "You opened that bag? I didn't ask!",
           "when": {
             "flags_all": [
               "封口.拆过"
@@ -618,7 +618,7 @@
           }
         },
         {
-          "text": "那包送到没有？我不认识！",
+          "text": "Did that bag get there? I don't know it!",
           "when": {
             "flags_all": [
               "封口.托过"
@@ -626,16 +626,16 @@
           }
         },
         {
-          "text": "来得正好，这个给你，快！"
+          "text": "Good timing! Take this, quick!"
         },
         {
-          "text": "每件便宜一个金币，明早就没了。"
+          "text": "One coin off each. Gone by morning."
         },
         {
-          "text": "刚才还有。真有，你看还湿着。"
+          "text": "It was just here. Look, still wet!"
         },
         {
-          "text": "{seen}空着？塞点我的，快。",
+          "text": "{seen} is empty? Take some of mine!",
           "when": {
             "shelf": [
               {
@@ -650,19 +650,19 @@
           }
         },
         {
-          "text": "输了？快，这个给你，再晚就没了。",
+          "text": "You lost? Quick, take this!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "赢了！快拿着，再晚就漏没了。",
+          "text": "You won! Take it before it leaks!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "天快黑了，快拿，再晚就没了。",
+          "text": "It's almost night. Take it, quick!",
           "when": {
             "sky": "late"
           }
@@ -670,10 +670,10 @@
       ],
       "fight": [
         {
-          "text": "今晚我挂的东西都留不住，快开始！"
+          "text": "Nothing I hang tonight will last, so let's start fast!"
         },
         {
-          "text": "你那件{seen}，跟我昨天送的像不像？",
+          "text": "Your {seen} looks like my gift from yesterday, right?",
           "when": {
             "shelf": [
               {
@@ -687,16 +687,16 @@
           }
         },
         {
-          "text": "我没漏！是它们今晚自己要走。"
+          "text": "I didn't leak! They all wanted to leave tonight."
         },
         {
-          "text": "昨晚你赢了，我那份也算吧？",
+          "text": "You won last night. My gift helped a bit, right?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你那件里面空着，我倒点水。……又漏光了。",
+          "text": "Your item is empty, so I pour in water. ...All leaked out.",
           "when": {
             "shelf": [
               {
@@ -711,10 +711,10 @@
           }
         },
         {
-          "text": "比完你别看我底下。没什么好看的。"
+          "text": "After the fight, don't look under me. Nothing to see."
         },
         {
-          "text": "你那几件圆的，一滚就到我这儿了。",
+          "text": "Your round items will roll right over to me.",
           "when": {
             "shelf": [
               {
@@ -730,13 +730,13 @@
       ],
       "you_win": [
         {
-          "text": "我输了？不算，是我故意让的。"
+          "text": "I lost? That doesn't count. I let you win."
         },
         {
-          "text": "你看，又没了。没事，本来就要没的。"
+          "text": "See, it's gone again. That's okay. It was going anyway."
         },
         {
-          "text": "你那件{seen}过了一夜还在吧？真好。",
+          "text": "Your {seen} is still there after a night? So nice.",
           "when": {
             "shelf": [
               {
@@ -750,16 +750,16 @@
           }
         },
         {
-          "text": "连着两晚！那我送的是真管用！",
+          "text": "Two nights in a row! So my gifts really work!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "刚才还赢着。真的，这儿还湿着呢。"
+          "text": "I was winning just now. Really. It's still wet here."
         },
         {
-          "text": "你那件里头装着别人的，留得住啊。",
+          "text": "Your item holds another one's thing. You CAN keep things.",
           "when": {
             "shelf": [
               {
@@ -774,21 +774,21 @@
           }
         },
         {
-          "text": "我底下没什么。你别把我翻过来看。"
+          "text": "There's nothing under me. Don't flip me over."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了！这回能说！……算了，你当我吹牛。"
+          "text": "I won! This time I can say it! ...Fine, call it a tall tale."
         },
         {
-          "text": "昨晚也输？来，这个给你，快。",
+          "text": "You lost last night too? Here, take this, quick.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}漏了吧？就说是送的。",
+          "text": "Your {seen} leaked, right? Just say you gave it away.",
           "when": {
             "shelf": [
               {
@@ -802,13 +802,13 @@
           }
         },
         {
-          "text": "我赢了？留住了！留到明早再说。"
+          "text": "I won? I kept it! Let's see if it lasts till morning."
         },
         {
-          "text": "输了？快拿这个，再晚就漏没了。"
+          "text": "You lost? Take this fast, before it all leaks away."
         },
         {
-          "text": "你东西挺沉，还是输了？分我一点吧。",
+          "text": "Your things are so heavy and you lost? Give me some.",
           "when": {
             "shelf": [
               {
@@ -822,29 +822,29 @@
           }
         },
         {
-          "text": "我一条腿短，站得歪，赢得也歪。"
+          "text": "One of my legs is short. I lean, and I win leaning."
         }
       ]
     },
     "封口": {
       "stall": [
         {
-          "text": "里头是满的。请勿敲。"
+          "text": "I am full. Please do not knock."
         },
         {
-          "text": "路过请绕开本户。"
+          "text": "Please go around my door."
         },
         {
-          "text": "门框的事，与本户无关。"
+          "text": "The door frame has nothing to do with me."
         },
         {
-          "text": "夜里没有动静。"
+          "text": "There was no sound at night."
         },
         {
-          "text": "送错的东西，本户不收。"
+          "text": "I do not take wrong deliveries."
         },
         {
-          "text": "{seen}一件，不必送来。",
+          "text": "No need to bring {seen} here.",
           "when": {
             "shelf": [
               {
@@ -858,7 +858,7 @@
           }
         },
         {
-          "text": "昨晚之事，与本户无关。",
+          "text": "Last night has nothing to do with me.",
           "when": {
             "last_night": "win"
           }
@@ -866,16 +866,16 @@
       ],
       "fight": [
         {
-          "text": "今晚照旧。"
+          "text": "Same as ever."
         },
         {
-          "text": "本户一直住在最低处。"
+          "text": "I have always lived at the Bottom."
         },
         {
-          "text": "请开始。比完请回。"
+          "text": "Please start. Then please go home."
         },
         {
-          "text": "{seen}可以挂。挂了也一样。",
+          "text": "You may hang {seen}. It changes nothing.",
           "when": {
             "shelf": [
               {
@@ -889,13 +889,13 @@
           }
         },
         {
-          "text": "板上钉子的事，不便奉告。"
+          "text": "I do not talk about nails in planks."
         },
         {
-          "text": "比的时候，请别让垫子在旁边数。"
+          "text": "Please do not let Mat count next to us."
         },
         {
-          "text": "{seen}里卡死的东西，本户不收。",
+          "text": "I do not take what is stuck in {seen}.",
           "when": {
             "shelf": [
               {
@@ -911,22 +911,22 @@
       ],
       "you_win": [
         {
-          "text": "里头是满的。这个可以告诉你。"
+          "text": "I am full. That, I can tell you."
         },
         {
-          "text": "今晚不计。明晚照旧。"
+          "text": "Tonight does not count. Tomorrow, same as ever."
         },
         {
-          "text": "门口的牌子，明天照换。"
+          "text": "The sign on my door changes tomorrow, as ever."
         },
         {
-          "text": "本户住最低处。以前是。"
+          "text": "I live at the Bottom. I did before."
         },
         {
-          "text": "请勿提起。请勿提起。"
+          "text": "Please do not lift. Please do not lift."
         },
         {
-          "text": "钉子崩完了。里头照样是满的。",
+          "text": "The nails are all out. I am full all the same.",
           "when": {
             "shelf": [
               {
@@ -940,7 +940,7 @@
           }
         },
         {
-          "text": "连着两回，本户记下了。",
+          "text": "Twice in a row. I have noted it.",
           "when": {
             "last_night": "win"
           }
@@ -948,19 +948,19 @@
       ],
       "you_lose": [
         {
-          "text": "今晚照旧。明晚照旧。"
+          "text": "Same as ever tonight. Same as ever tomorrow."
         },
         {
-          "text": "板没动。板不会动。请回。"
+          "text": "The plank did not move. It will not move. Please go."
         },
         {
-          "text": "满的，不动。"
+          "text": "Full, and not moving."
         },
         {
-          "text": "请回。门口的牌子不换。"
+          "text": "Please go home. The sign on my door stays."
         },
         {
-          "text": "钉子没崩。照旧。请回。",
+          "text": "No nail popped. Same as ever. Please go home.",
           "when": {
             "shelf": [
               {
@@ -974,38 +974,38 @@
           }
         },
         {
-          "text": "昨晚也输了吧。欢迎常来。",
+          "text": "You lost last night too. Please come again.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "不必再来。来了也欢迎。"
+          "text": "No need to come back. You are welcome if you do."
         }
       ]
     },
     "晒两天": {
       "stall": [
         {
-          "text": "都是晒干的货，轻。"
+          "text": "All dried goods. Nice and light."
         },
         {
-          "text": "我老家不卖这么轻的东西。"
+          "text": "Back home, nothing is this light."
         },
         {
-          "text": "早上来好，早上我脑子清楚。",
+          "text": "Mornings are good. My mind is clear then.",
           "when": {
             "sky": "early"
           }
         },
         {
-          "text": "天快黑了，风大，快挑。",
+          "text": "It's almost night and windy. Pick fast.",
           "when": {
             "sky": "late"
           }
         },
         {
-          "text": "你架上圆的多，风一吹就滚跑了。",
+          "text": "So many round ones. Wind will roll them.",
           "when": {
             "shelf": [
               {
@@ -1019,13 +1019,13 @@
           }
         },
         {
-          "text": "昨晚赢了？好，该乐一乐。",
+          "text": "You won? Good. Go have some fun.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了？晒一晒就好了。",
+          "text": "You lost? Dry out a bit. It helps.",
           "when": {
             "last_night": "lose"
           }
@@ -1033,13 +1033,13 @@
       ],
       "fight": [
         {
-          "text": "我就是顺路比一场，比完就走。"
+          "text": "I'm just passing by for one fight. Then I'm off."
         },
         {
-          "text": "今晚风大，我站不稳，算你占便宜。"
+          "text": "It's windy and I can't stand still. Lucky you."
         },
         {
-          "text": "你那件{seen}挺沉，借我压压风？",
+          "text": "Your {seen} is heavy. Lend it to me against the wind?",
           "when": {
             "shelf": [
               {
@@ -1053,7 +1053,7 @@
           }
         },
         {
-          "text": "{seen}站得真稳。我老家的东西都这么稳。",
+          "text": "{seen} stands so still. Back home, everything does.",
           "when": {
             "shelf": [
               {
@@ -1067,13 +1067,13 @@
           }
         },
         {
-          "text": "被压高了我也不怕，我住高处住惯了。"
+          "text": "Push me up high, I don't mind. I'm used to it up here."
         },
         {
-          "text": "比完我就回老家。真的，过两天就走。"
+          "text": "After this I'm going home. Really. In two days."
         },
         {
-          "text": "昨晚输了吧？你架子还歪着呢。",
+          "text": "You lost last night, right? Your shelf still leans.",
           "when": {
             "last_night": "lose"
           }
@@ -1081,13 +1081,13 @@
       ],
       "you_win": [
         {
-          "text": "输了不要紧，我在高处待惯了。"
+          "text": "Losing is fine. I'm used to being up high."
         },
         {
-          "text": "在我老家，输了要搬家。我早搬出来了。"
+          "text": "Back home, the loser has to move. I moved long ago."
         },
         {
-          "text": "你那件{seen}真沉，难怪你赢。",
+          "text": "Your {seen} is so heavy. No wonder you won.",
           "when": {
             "shelf": [
               {
@@ -1101,16 +1101,16 @@
           }
         },
         {
-          "text": "你赢了。下回路过我老家，替我看一眼。"
+          "text": "You won. If you pass my old house, look at it for me."
         },
         {
-          "text": "输了，我又飘起来一点。正好晒晒。"
+          "text": "I lost and floated up a bit. Good for drying."
         },
         {
-          "text": "临时输的。我这都是临时的。"
+          "text": "I only lost for now. All of this is just for now."
         },
         {
-          "text": "连赢两晚？在我老家，你早该住上好地方了。",
+          "text": "Two wins? Back home you'd have a great spot by now.",
           "when": {
             "last_night": "win"
           }
@@ -1118,10 +1118,10 @@
       ],
       "you_lose": [
         {
-          "text": "你输了？来晒场住两天，散散心。"
+          "text": "You lost? Come stay in the Yard for two days."
         },
         {
-          "text": "你那件{seen}替人带着东西，挺沉吧？",
+          "text": "Your {seen} carries a delivery. That's heavy, right?",
           "when": {
             "shelf": [
               {
@@ -1135,22 +1135,22 @@
           }
         },
         {
-          "text": "在我老家，输一晚就得搬家。你还好。"
+          "text": "Back home, one loss and you move out. You're lucky."
         },
         {
-          "text": "输一晚算什么。我都输了两千多晚了。"
+          "text": "What's one loss? I've lost for over 2000 nights."
         },
         {
-          "text": "风往你那边吹了。不是我吹的。"
+          "text": "The wind blew your way. That wasn't me."
         },
         {
-          "text": "又输？来晒场，我给你留根杆子晾晾。",
+          "text": "Lost again? Come to the Yard. I'll save you a pole.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}太轻了，风一来就没了。",
+          "text": "{seen} is too light. One wind and it's gone.",
           "when": {
             "shelf": [
               {
@@ -1168,7 +1168,7 @@
     "一肚子": {
       "stall": [
         {
-          "text": "清水瓶尝了？别告诉我！",
+          "text": "Bottle tasted it? DON'T tell me!",
           "when": {
             "flags_all": [
               "一肚子.知道气什么"
@@ -1176,7 +1176,7 @@
           }
         },
         {
-          "text": "绳回来了！我接着气！",
+          "text": "My rope is back! Now I stay mad!",
           "when": {
             "flags_all": [
               "一肚子.气得高兴"
@@ -1184,7 +1184,7 @@
           }
         },
         {
-          "text": "压着石头，踏实。别往外说！",
+          "text": "A rock holds me down. Nice. Don't tell!",
           "when": {
             "flags_all": [
               "一肚子.落了地"
@@ -1192,16 +1192,16 @@
           }
         },
         {
-          "text": "买气！新鲜的！"
+          "text": "Air for sale! Fresh air!"
         },
         {
-          "text": "你踩我绳子没有？没踩就买点！"
+          "text": "Did you step on my rope? No? Then buy!"
         },
         {
-          "text": "别还价！还价我就漏！"
+          "text": "No asking for less! I'll leak!"
         },
         {
-          "text": "{seen}也是气鼓的？比比！",
+          "text": "{seen} has air too? Who's bigger?",
           "when": {
             "shelf": [
               {
@@ -1215,19 +1215,19 @@
           }
         },
         {
-          "text": "赢了还来？来气我的？",
+          "text": "You won and you came? To bother me?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了别跟我诉苦！我会瘪！",
+          "text": "You lost? Don't cry to me! I'll go flat!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "天快黑了！正是我气最足的时候！",
+          "text": "Almost night! That's when I'm biggest!",
           "when": {
             "sky": "late"
           }
@@ -1235,10 +1235,10 @@
       ],
       "fight": [
         {
-          "text": "今晚全靠这口气！你惹我没有？快惹！"
+          "text": "Tonight it's all on this puff! Did you bother me yet? Do it!"
         },
         {
-          "text": "你架上{seen}软乎乎的，看着就气！",
+          "text": "That {seen} on your shelf is so soft! It makes me mad!",
           "when": {
             "shelf": [
               {
@@ -1252,22 +1252,22 @@
           }
         },
         {
-          "text": "今晚专顶你中间！……说出来就不灵了。"
+          "text": "Tonight I lift your middle! ...Oh no, now you know."
         },
         {
-          "text": "我飘在半空，你压得着吗！"
+          "text": "I float in the air! Can you even push me down?"
         },
         {
-          "text": "你昨晚赢了？好！我更气了！",
+          "text": "You won last night? Good! Now I'm even madder!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "别跟我客气！一客气我就瘪！"
+          "text": "Don't be nice to me! If you're nice, I go flat!"
         },
         {
-          "text": "{seen}方方正正的，气人！",
+          "text": "{seen} is so neat and square! It makes me mad!",
           "when": {
             "shelf": [
               {
@@ -1283,19 +1283,19 @@
       ],
       "you_win": [
         {
-          "text": "我瘪了！……瘪了一点。记着！"
+          "text": "I went flat! ...A little flat. I'll remember this!"
         },
         {
-          "text": "你等着！……等什么来着。"
+          "text": "Just you wait! ...Wait for what, again?"
         },
         {
-          "text": "好，这口气够我顶到明天！"
+          "text": "Good! That's enough mad to last me till tomorrow!"
         },
         {
-          "text": "别过来扶！扶了我更瘪！"
+          "text": "Don't come help me up! Then I'll be even flatter!"
         },
         {
-          "text": "你那件{seen}，我记住了！……记哪儿了。",
+          "text": "Your {seen}! I'll remember it! ...Where did I put that?",
           "when": {
             "shelf": [
               {
@@ -1309,24 +1309,24 @@
           }
         },
         {
-          "text": "又输给你！好！我更气了！明天再来！",
+          "text": "I lost to you again! Good! More mad! See you tomorrow!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了！好！我记着呢！……掉哪儿去了。"
+          "text": "I lost! Good! I'll remember it! ...Where did it go?"
         }
       ],
       "you_lose": [
         {
-          "text": "我赢了！今天什么好日子！"
+          "text": "I won! What a great day!"
         },
         {
-          "text": "赢了我也不消气！"
+          "text": "I won, and I'm still mad!"
         },
         {
-          "text": "你那件{seen}被我顶上去了！看见没有！",
+          "text": "I lifted your {seen} right up! Did you see that?",
           "when": {
             "shelf": [
               {
@@ -1340,26 +1340,26 @@
           }
         },
         {
-          "text": "赢一回，气反倒没了。你再惹我一下。"
+          "text": "I won, and now my mad is gone. Bother me again."
         },
         {
-          "text": "你输了还不吭声？你吭一声！"
+          "text": "You lost and you say nothing? Say something!"
         },
         {
-          "text": "连赢两晚！没人惹我，我都闷了！",
+          "text": "Two wins! Nobody bothers me, and I'm so bored!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "别道歉！你道歉我就关门！"
+          "text": "Don't say sorry! Say sorry and I close my shop!"
         }
       ]
     },
     "响得很": {
       "stall": [
         {
-          "text": "铃舌回来了！你听！铛！",
+          "text": "My ringer is back! Listen! DONG!",
           "when": {
             "flags_all": [
               "响得很.有舌"
@@ -1367,7 +1367,7 @@
           }
         },
         {
-          "text": "上回那事回头说！回头！",
+          "text": "About last time, LATER! LATER!",
           "when": {
             "flags_all": [
               "响得很.再叫你"
@@ -1375,16 +1375,16 @@
           }
         },
         {
-          "text": "今晚谁对谁，我先不说！"
+          "text": "Who fights who tonight? Not yet!"
         },
         {
-          "text": "小声买！……没法小声。"
+          "text": "Buy quietly! ...I can't do quiet."
         },
         {
-          "text": "你来了！全晒场都知道了！"
+          "text": "You're here! The whole Yard knows!"
         },
         {
-          "text": "{seen}是空的！我听出来了！",
+          "text": "{seen} is empty! I can hear it!",
           "when": {
             "shelf": [
               {
@@ -1398,19 +1398,19 @@
           }
         },
         {
-          "text": "昨晚你赢了！我替你喊过了！",
+          "text": "You won last night! I yelled it for you!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "昨晚输了吧？不是我说的！",
+          "text": "You lost last night? I didn't tell!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "天快黑了，该我喊今晚谁跟谁比了。",
+          "text": "Almost night. Time to call the fights.",
           "when": {
             "sky": "late"
           }
@@ -1418,10 +1418,10 @@
       ],
       "fight": [
         {
-          "text": "今晚我对你！我自己喊的！"
+          "text": "Tonight it's me against you! I called it myself!"
         },
         {
-          "text": "你架上{seen}最沉！……谁让我喊的！",
+          "text": "Your {seen} is the heaviest! ...Who told me to yell that?",
           "when": {
             "shelf": [
               {
@@ -1435,13 +1435,13 @@
           }
         },
         {
-          "text": "我不藏，你看见什么就是什么。"
+          "text": "I hide nothing. What you see is what I have."
         },
         {
-          "text": "我走路响，跟你比也响！"
+          "text": "I ring when I walk, and I ring when I fight!"
         },
         {
-          "text": "你最外边那件{seen}，我盯着呢！",
+          "text": "That outer {seen} of yours? I'm watching it!",
           "when": {
             "shelf": [
               {
@@ -1455,27 +1455,27 @@
           }
         },
         {
-          "text": "你昨晚输了，我喊得三家都听见！",
+          "text": "You lost last night. Three houses heard me yell it!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "别跟我说话，我一开口全场都听着。"
+          "text": "Don't talk to me. If I answer, everybody hears."
         }
       ],
       "you_win": [
         {
-          "text": "你赢了！不用我喊，大家都听见了。"
+          "text": "You won! I don't have to yell. They all heard."
         },
         {
-          "text": "输给你了！……这句别外传。……传了。"
+          "text": "I lost to you! ...Keep that quiet. Oh. Too late."
         },
         {
-          "text": "你赢了！我没说！全晒场替我说的！"
+          "text": "You won! I didn't say it! The whole Yard said it for me!"
         },
         {
-          "text": "你那件{seen}一声不响，就赢了。",
+          "text": "Your {seen} made no sound at all, and it won.",
           "when": {
             "shelf": [
               {
@@ -1489,24 +1489,24 @@
           }
         },
         {
-          "text": "连赢两晚！我替你喊一嗓子！",
+          "text": "Two wins in a row! I'll yell that out for you!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "我输得响，你赢得一点声没有。"
+          "text": "I lose loudly. You win without one sound."
         },
         {
-          "text": "这回谁也别告诉。……告诉了吗？"
+          "text": "Let's tell nobody this time. ...Did I just tell?"
         }
       ],
       "you_lose": [
         {
-          "text": "我赢了！全晒场都知道了！"
+          "text": "I won! And the whole Yard knows!"
         },
         {
-          "text": "你那件{seen}空着，我一敲就知道！",
+          "text": "Your {seen} is empty. One knock and I knew!",
           "when": {
             "shelf": [
               {
@@ -1520,29 +1520,29 @@
           }
         },
         {
-          "text": "赢了！想低调都不行，我这嗓门！"
+          "text": "I won! I can't keep it quiet with this voice!"
         },
         {
-          "text": "你输了，我替你小声说。……我小声不了。"
+          "text": "You lost. I'll say it quietly for you. ...I can't."
         },
         {
-          "text": "又是你输！我喊顺嘴了！",
+          "text": "You lost again! I yell it without thinking now!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你走吧。走路不响，多好。"
+          "text": "Go on home. Your steps make no sound. So nice."
         },
         {
-          "text": "我赢了！……里头还是空的。响吧！"
+          "text": "I won! ...And I'm still empty inside. Let it ring!"
         }
       ]
     },
     "隔代": {
       "stall": [
         {
-          "text": "小的也去低处了。出息。",
+          "text": "Little One went down low too. Good.",
           "when": {
             "flags_all": [
               "隔代.送走小的"
@@ -1550,20 +1550,20 @@
           }
         },
         {
-          "text": "小一号的，放得进别的物品里。",
+          "text": "One size smaller. Fits inside items.",
           "when": {
             "open": "nest"
           }
         },
         {
-          "text": "这个能放进大的里面。",
+          "text": "Fits inside a big one.",
           "who": "小的",
           "when": {
             "open": "nest"
           }
         },
         {
-          "text": "{seen}里面空着？放个小的进去。",
+          "text": "{seen} is empty? Put a small one in.",
           "when": {
             "shelf": [
               {
@@ -1578,22 +1578,22 @@
           }
         },
         {
-          "text": "我家孩子刚来时也这么大。"
+          "text": "My kids were this small once."
         },
         {
-          "text": "赢了？跟我家孩子一样出息。",
+          "text": "You won? Just like my kids do.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "天快黑了，小的该回来了。",
+          "text": "Almost night. Little One, come home.",
           "when": {
             "sky": "late"
           }
         },
         {
-          "text": "你那件{seen}套得周正。",
+          "text": "Your {seen} sits inside so nicely.",
           "when": {
             "shelf": [
               {
@@ -1610,14 +1610,14 @@
       ],
       "fight": [
         {
-          "text": "今晚我们一家压你。……我和小的。"
+          "text": "My whole family fights you tonight. ...Me and Little One."
         },
         {
-          "text": "小的在里头晃呢。",
+          "text": "Rolling around in here.",
           "who": "小的"
         },
         {
-          "text": "你那件{seen}是套着的？套得好。",
+          "text": "Your {seen} is inside another one? Nicely done.",
           "when": {
             "shelf": [
               {
@@ -1632,19 +1632,19 @@
           }
         },
         {
-          "text": "我家孩子最会比，可惜都不在。"
+          "text": "My kids fight best. Too bad they're all away."
         },
         {
-          "text": "昨晚输了？我们家孩子从来不输。",
+          "text": "You lost last night? My kids never lose.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "比完了，帮我去最低处问问孩子们好不好。"
+          "text": "After this, go ask at the Bottom how my kids are."
         },
         {
-          "text": "{seen}这么小，带着累不累？",
+          "text": "{seen} is so small. Is it hard to carry around?",
           "when": {
             "shelf": [
               {
@@ -1660,20 +1660,20 @@
       ],
       "you_win": [
         {
-          "text": "输了不要紧，孩子们在别处替我赢。"
+          "text": "Losing is fine. My kids are winning for me far away."
         },
         {
-          "text": "老的歪了。输了。",
+          "text": "Big one tipped. We lost.",
           "who": "小的"
         },
         {
-          "text": "孩子们不在，这把不算输。"
+          "text": "My kids aren't here, so this doesn't count as a loss."
         },
         {
-          "text": "赢得漂亮。像我家孩子。"
+          "text": "Nice win. You're just like my kids."
         },
         {
-          "text": "{seen}是谁带大的？带得好。",
+          "text": "Who raised {seen}? They did a good job.",
           "when": {
             "shelf": [
               {
@@ -1687,25 +1687,25 @@
           }
         },
         {
-          "text": "又赢了？你也该去好地方住了。",
+          "text": "You won again? You should move to a good place too.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输给一只提手。……不说了。"
+          "text": "I lost to a handle. ...Let's not talk about it."
         }
       ],
       "you_lose": [
         {
-          "text": "小的帮了一把。小的，出来见见。"
+          "text": "Little One helped. Little One, come out and say hi."
         },
         {
-          "text": "小的没帮忙。是我自己赢的。",
+          "text": "Didn't help. Won it myself.",
           "who": "小的"
         },
         {
-          "text": "输了没事。我家孩子也输过，后来出息了。",
+          "text": "Losing is okay. My kids lost too, and look at them now.",
           "when": {
             "shelf": [
               {
@@ -1719,26 +1719,26 @@
           }
         },
         {
-          "text": "赢一晚算什么，我们家三个都没回来。"
+          "text": "What's one win? My three never came home."
         },
         {
-          "text": "又输？过来，我给你看看我断掉的台阶。",
+          "text": "Lost again? Come here. I'll show you my broken steps.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "别急，最低处那家门窄，不急着进。"
+          "text": "No rush. The door at the Bottom is small. Don't hurry in."
         },
         {
-          "text": "赢了。孩子们要是在，该多好看。"
+          "text": "We won. If only my kids were here to see it."
         }
       ]
     },
     "撑着": {
       "stall": [
         {
-          "text": "催条它收了？我想起一半。",
+          "text": "Stump took my note? I remember half.",
           "when": {
             "flags_all": [
               "拿着呢.收了催条"
@@ -1746,16 +1746,16 @@
           }
         },
         {
-          "text": "又堆满了，随便挑。最好那件不行。"
+          "text": "Piled up again. Pick any but the best."
         },
         {
-          "text": "大件都在这儿，两格三格的。"
+          "text": "All the big items are here."
         },
         {
-          "text": "愁死了，货多得坐不下。"
+          "text": "It's awful. No room left to sit."
         },
         {
-          "text": "{seen}沉，跟我一样坐得稳。",
+          "text": "{seen} is heavy. It sits well, like me.",
           "when": {
             "shelf": [
               {
@@ -1769,30 +1769,30 @@
           }
         },
         {
-          "text": "输了？坐下歇歇就不难受了。",
+          "text": "You lost? Sit down. It helps.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "赢了？吃了再走。",
+          "text": "You won? Eat before you go.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "饿了吧？先吃饭，吃完再挑。"
+          "text": "Hungry? Eat first, then shop."
         }
       ],
       "fight": [
         {
-          "text": "我坐着跟你比，坐得稳，你别急。"
+          "text": "I fight sitting down. I sit well, so take your time."
         },
         {
-          "text": "今晚我不挪地方。我从来不挪。"
+          "text": "I won't move tonight. I never move."
         },
         {
-          "text": "你那件{seen}看着沉，坐得住吗？",
+          "text": "Your {seen} looks heavy. Can it sit still?",
           "when": {
             "shelf": [
               {
@@ -1806,10 +1806,10 @@
           }
         },
         {
-          "text": "我家东西多，压你用不完，愁死了。"
+          "text": "I have too much to drop on you. It's awful."
         },
         {
-          "text": "你架上{seen}揣着谁家的东西？",
+          "text": "Whose thing is that {seen} of yours carrying?",
           "when": {
             "shelf": [
               {
@@ -1823,24 +1823,24 @@
           }
         },
         {
-          "text": "昨晚赢了？今晚跟我比比，平一平。",
+          "text": "You won last night? Fight me tonight and we're even.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "吃了没有？没吃压不过我。"
+          "text": "Did you eat? You can't beat me if you didn't."
         }
       ],
       "you_win": [
         {
-          "text": "我输了？……这口合不上，漏了。"
+          "text": "I lost? ...My mouth won't close. It all leaked out."
         },
         {
-          "text": "被压高一点也好，水不往我这儿漫了。"
+          "text": "Being pushed up a bit is fine. Less water floods me."
         },
         {
-          "text": "愁死了，输一晚又多一屋东西。你拿点走。",
+          "text": "It's awful. I lose and still get more stuff. Take some.",
           "when": {
             "shelf": [
               {
@@ -1854,30 +1854,30 @@
           }
         },
         {
-          "text": "回去吧，我坐着想想。坐着想得清楚。"
+          "text": "Go on home. I'll sit and think. I think best sitting."
         },
         {
-          "text": "你连着赢，别往封口坛家那边坐。",
+          "text": "You keep winning. Don't go sit over by Jar's place.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了我也不起来。坐着舒服。"
+          "text": "I lost, and I'm still not getting up. It's nice here."
         },
         {
-          "text": "愁死了，输了还得招待你。吃点？"
+          "text": "It's awful. I lost and I still have to feed you. Hungry?"
         }
       ],
       "you_lose": [
         {
-          "text": "我就坐着，什么也没干。回回都这样赢。"
+          "text": "I just sat here and did nothing. I always win this way."
         },
         {
-          "text": "你这架子空，吃点再来。"
+          "text": "Your shelf is empty. Eat something and come back."
         },
         {
-          "text": "{seen}太轻，坐不住。拿点我家的走。",
+          "text": "{seen} is too light to sit still. Take some of my stuff.",
           "when": {
             "shelf": [
               {
@@ -1891,19 +1891,19 @@
           }
         },
         {
-          "text": "又输了？来，坐我旁边歇歇。",
+          "text": "Lost again? Come sit by me and rest.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "我能赢，是坐得稳。你一直站着呢。"
+          "text": "I win because I sit still. You never sat down once."
         },
         {
-          "text": "赢了也愁，家里东西又多了一屋。"
+          "text": "Even winning is awful. One more room full of stuff."
         },
         {
-          "text": "你那件{seen}揣着别人的东西，揣着累。",
+          "text": "Your {seen} carries somebody's thing. That's tiring.",
           "when": {
             "shelf": [
               {
@@ -1921,7 +1921,7 @@
     "拿着呢": {
       "stall": [
         {
-          "text": "催条我压着呢，别往外说。",
+          "text": "I have the note. Don't tell.",
           "when": {
             "flags_all": [
               "拿着呢.收了催条"
@@ -1929,13 +1929,13 @@
           }
         },
         {
-          "text": "寄放三晚，不来取就算我的了。"
+          "text": "Three nights here, then it's mine."
         },
         {
-          "text": "我替你拿着，拿得稳。"
+          "text": "I'll hold it for you. I never drop."
         },
         {
-          "text": "东西挂不下？我替你扛着。",
+          "text": "No room on your shelf? I'll hold it.",
           "when": {
             "shelf": [
               {
@@ -1949,19 +1949,19 @@
           }
         },
         {
-          "text": "东西寄我这儿，三晚内来取。"
+          "text": "Leave it here. Back in three nights."
         },
         {
-          "text": "你一路过来，有谁丢东西没？"
+          "text": "Did anybody lose a thing on your way?"
         },
         {
-          "text": "昨晚赢了？石头没压着你吧。",
+          "text": "You won? The rock didn't hurt you?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了？东西先搁我这儿。",
+          "text": "You lost? Leave your things with me.",
           "when": {
             "last_night": "lose"
           }
@@ -1969,13 +1969,13 @@
       ],
       "fight": [
         {
-          "text": "今晚这块石头……不是我的。别往外说。"
+          "text": "This rock tonight... it's not mine. Don't tell."
         },
         {
-          "text": "我一直歪着站，歪惯了。"
+          "text": "I always stand leaning. I'm used to it."
         },
         {
-          "text": "今晚我扛着它压你。它不是我的，你别往外说。",
+          "text": "I'll hold it and push you down. It's not mine. Don't tell.",
           "when": {
             "shelf": [
               {
@@ -1989,13 +1989,13 @@
           }
         },
         {
-          "text": "扛着这块石头，我比谁都重。借来的重。"
+          "text": "With this rock, I'm the heaviest. It's borrowed weight."
         },
         {
-          "text": "比完我还得扛回去。"
+          "text": "After the fight I still have to carry it home."
         },
         {
-          "text": "你那件{seen}方方正正，好拿。",
+          "text": "Your {seen} is nice and square. Easy to hold.",
           "when": {
             "shelf": [
               {
@@ -2009,7 +2009,7 @@
           }
         },
         {
-          "text": "昨晚输了？那口气我替你拿着。",
+          "text": "You lost last night? I'll hold that for you too.",
           "when": {
             "last_night": "lose"
           }
@@ -2017,13 +2017,13 @@
       ],
       "you_win": [
         {
-          "text": "输了也好，我当是石头输的。"
+          "text": "Losing is fine. I'll say the rock lost."
         },
         {
-          "text": "你赢了。这块不是我的，输的也不算我。别往外说。"
+          "text": "You won. The rock isn't mine, so I didn't lose. Don't tell."
         },
         {
-          "text": "你那件{seen}是真自己的吧？真好。",
+          "text": "Your {seen} is really yours, right? That's so nice.",
           "when": {
             "shelf": [
               {
@@ -2037,27 +2037,27 @@
           }
         },
         {
-          "text": "别往外说是我输的。说石头输的。"
+          "text": "Don't say I lost. Say the rock lost."
         },
         {
-          "text": "连着赢，大家都要打听你是谁了。",
+          "text": "You keep winning. They'll all ask who you are.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "站不住了，底下的木桩磨得厉害。"
+          "text": "I can't stand up. The post under me is worn down."
         },
         {
-          "text": "输了。这石头的主人该来要了吧。"
+          "text": "I lost. The rock's owner will come for it now, right?"
         }
       ],
       "you_lose": [
         {
-          "text": "不是我赢的，是石头赢的。石头不是我的。"
+          "text": "I didn't win. The rock won. And the rock isn't mine."
         },
         {
-          "text": "{seen}里的东西，扛久了就是你的了。",
+          "text": "Hold what's in {seen} long enough and it's yours.",
           "when": {
             "shelf": [
               {
@@ -2071,22 +2071,22 @@
           }
         },
         {
-          "text": "赢了也别说。说了，石头主人会想起来。"
+          "text": "We won, but don't tell. The owner might remember."
         },
         {
-          "text": "你被压高了？扛点东西就不高了。"
+          "text": "You got pushed up high? Hold something. It helps."
         },
         {
-          "text": "又输？东西先给我拿着吧。",
+          "text": "Lost again? Let me hold your things for now.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "赢了算我的。石头，还是不算我的。"
+          "text": "I'll take the win. The rock still isn't mine."
         },
         {
-          "text": "{seen}轻，扛不住我这样的。",
+          "text": "{seen} is too light to hold up to me.",
           "when": {
             "shelf": [
               {
@@ -2104,16 +2104,16 @@
     "沾光": {
       "stall": [
         {
-          "text": "都是粘来的，挑吧。"
+          "text": "All stuck on from others. Pick one."
         },
         {
-          "text": "我的东西都是借来的。"
+          "text": "All I have is borrowed."
         },
         {
-          "text": "这块是大口袋家的，磨过。"
+          "text": "This bit is from Sack's. It's worn."
         },
         {
-          "text": "{seen}揣的是谁家的？我跟它熟。",
+          "text": "Whose is in {seen}? I'm close with them.",
           "when": {
             "shelf": [
               {
@@ -2127,13 +2127,13 @@
           }
         },
         {
-          "text": "昨晚赢了？赢的那家我熟。",
+          "text": "You won? I'm close with winners.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你那件{seen}软，跟我一样。",
+          "text": "Your {seen} is soft, just like me.",
           "when": {
             "shelf": [
               {
@@ -2147,18 +2147,18 @@
           }
         },
         {
-          "text": "浆糊还没干，慢点走。"
+          "text": "My paste is still wet. Walk slowly."
         }
       ],
       "fight": [
         {
-          "text": "我身上粘的这些，今晚都替我上。"
+          "text": "All the bits stuck on me fight for me tonight."
         },
         {
-          "text": "今晚压你的，有大口袋家的漆、封口坛家的漆，和我。"
+          "text": "Tonight you get Sack's paint, Jar's paint, and me."
         },
         {
-          "text": "你那件{seen}，先蹭我一下再比。",
+          "text": "Let your {seen} rub on me first. Then we fight.",
           "when": {
             "shelf": [
               {
@@ -2172,19 +2172,19 @@
           }
         },
         {
-          "text": "比完你就说跟我比过，不吃亏。"
+          "text": "After this, say you fought me. That's good for you."
         },
         {
-          "text": "我从不一个人上场。今晚这块板陪我。"
+          "text": "I never go in alone. This plank is with me tonight."
         },
         {
-          "text": "昨晚你输给谁了？我跟那家熟。",
+          "text": "Who beat you last night? I'm close with that house.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}这么沉，让我粘一下，沾点重量。",
+          "text": "{seen} is so heavy. Let me stick to it for some weight.",
           "when": {
             "shelf": [
               {
@@ -2200,13 +2200,13 @@
       ],
       "you_win": [
         {
-          "text": "输给你了。你身上蹭着我的漆呢，算我赢一半。"
+          "text": "I lost to you. But my paint is on you, so I half won."
         },
         {
-          "text": "我身上掉了一片。……别说出去。"
+          "text": "A bit fell off me. ...Don't tell anybody."
         },
         {
-          "text": "{seen}上蹭了我的漆，你看。",
+          "text": "Look, my paint rubbed off on {seen}.",
           "when": {
             "shelf": [
               {
@@ -2220,27 +2220,27 @@
           }
         },
         {
-          "text": "输了。我身上这块是大口袋家的，算大口袋输的。"
+          "text": "I lost. This bit on me is Sack's, so Sack lost."
         },
         {
-          "text": "连赢我两晚？我早说你厉害。",
+          "text": "Two wins over me? I always said you were good.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "我那些都是别人的，输的也是别人的。"
+          "text": "All my things are from others. So the others lost."
         },
         {
-          "text": "浆糊松了，你那边粘去了几块。"
+          "text": "My paste got loose, and a few bits stuck to your side."
         }
       ],
       "you_lose": [
         {
-          "text": "我赢了，是大口袋家那块赢的。"
+          "text": "I won. Really the bit from Sack's house won."
         },
         {
-          "text": "{seen}揣的那家，我替你问候了。",
+          "text": "I said hi to the house that {seen} is for.",
           "when": {
             "shelf": [
               {
@@ -2254,29 +2254,29 @@
           }
         },
         {
-          "text": "你一个人站着，难怪输。"
+          "text": "You stand all alone. No wonder you lost."
         },
         {
-          "text": "又输了？靠我近点，下回沾点光。",
+          "text": "Lost again? Stay close to me. Some of it rubs off.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "赢了。是我和身上这些一块儿赢的。"
+          "text": "We won. Me and all the bits on me, together."
         },
         {
-          "text": "你身上什么都不粘。干净得没个熟人。"
+          "text": "Nothing sticks to you. So clean, and no friends."
         },
         {
-          "text": "我赢了。……其实是身上这些替我赢的。"
+          "text": "I won. ...Well, the bits on me won it for me."
         }
       ]
     },
     "漏网": {
       "stall": [
         {
-          "text": "剩饭吃了三天，替我谢它。",
+          "text": "Three days of leftovers. Thank Sack.",
           "when": {
             "flags_all": [
               "漏网.吃了三天"
@@ -2284,7 +2284,7 @@
           }
         },
         {
-          "text": "那团圆的还在。自己来的。",
+          "text": "That lump is still here. It came itself.",
           "when": {
             "flags_all": [
               "漏网.有自己来的"
@@ -2292,7 +2292,7 @@
           }
         },
         {
-          "text": "夹板掉的那团，在我这儿。",
+          "text": "Thin & Thick's lump is with me now.",
           "when": {
             "flags_all": [
               "漏网.两片的旧东西"
@@ -2300,25 +2300,25 @@
           }
         },
         {
-          "text": "我住最底下，掉下来的都归我。"
+          "text": "I live at the bottom. What falls is mine."
         },
         {
-          "text": "上头掉下来的，在我这儿卖。"
+          "text": "Things that fell from above, for sale."
         },
         {
-          "text": "掉下来的都在这儿，有一件半价。",
+          "text": "All that fell is here. One is half off.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "昨晚你没掉东西。我兜里空的。",
+          "text": "You dropped nothing. My net is empty.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "{seen}挂得太靠边，小心掉。",
+          "text": "{seen} hangs near the edge. Careful.",
           "when": {
             "shelf": [
               {
@@ -2332,7 +2332,7 @@
           }
         },
         {
-          "text": "圆的多，夜里滚下来我兜不过来。",
+          "text": "So many round ones. I can't catch all.",
           "when": {
             "shelf": [
               {
@@ -2346,7 +2346,7 @@
           }
         },
         {
-          "text": "天快黑了，要掉东西的快来了。",
+          "text": "Almost night. Things will fall soon.",
           "when": {
             "sky": "late"
           }
@@ -2354,16 +2354,16 @@
       ],
       "fight": [
         {
-          "text": "今晚我上来比。从上头往下看，挺不习惯。"
+          "text": "I came up to fight tonight. Looking down feels strange."
         },
         {
-          "text": "你昨晚掉下来的，今晚都挂我身上。",
+          "text": "What you dropped last night is all hanging on me now.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}，底子不结实。",
+          "text": "Your {seen} doesn't look very strong at the bottom.",
           "when": {
             "shelf": [
               {
@@ -2377,10 +2377,10 @@
           }
         },
         {
-          "text": "我兜着的都是别人掉的。今晚替它们比一回。"
+          "text": "All I hold fell from others. Tonight I fight for them."
         },
         {
-          "text": "你外侧那几件，掉了先归我。",
+          "text": "Those outer items of yours? If they fall, they're mine.",
           "when": {
             "shelf": [
               {
@@ -2394,18 +2394,18 @@
           }
         },
         {
-          "text": "我的补丁结实。别往那儿打。"
+          "text": "My patch is strong. Don't hit me there."
         },
         {
-          "text": "赢了我也住底下，输了也住底下。"
+          "text": "If I win, I live at the bottom. If I lose, same."
         }
       ],
       "you_win": [
         {
-          "text": "输了。掉下去，我熟。"
+          "text": "I lost. Falling down? I know all about it."
         },
         {
-          "text": "你那几颗圆的，掉下来记得找我。",
+          "text": "If those round ones of yours fall, come find me.",
           "when": {
             "shelf": [
               {
@@ -2419,19 +2419,19 @@
           }
         },
         {
-          "text": "输了，往下掉。往下我最熟。"
+          "text": "I lost, so down I go. Down is what I know best."
         },
         {
-          "text": "兜破了一个眼。没事，本来就是窟窿。"
+          "text": "I got a new hole. That's okay. I'm all holes anyway."
         },
         {
-          "text": "连输两晚。反正我住最底下，不怕。",
+          "text": "Two losses. I live at the very bottom. I'm not scared.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你那件{seen}一点没掉东西。少见。",
+          "text": "Your {seen} didn't drop one thing. You don't see that much.",
           "when": {
             "shelf": [
               {
@@ -2445,24 +2445,24 @@
           }
         },
         {
-          "text": "下回从我上头过，慢点。"
+          "text": "Next time you walk over me, go slowly."
         }
       ],
       "you_lose": [
         {
-          "text": "你掉的那些，掉到我这儿就是我的了。"
+          "text": "All that you dropped is mine now. It fell to me."
         },
         {
-          "text": "昨晚你也是这么掉的。",
+          "text": "You dropped things just like this last night.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你的底我都看见了。挺干净，就是轻。"
+          "text": "I saw your whole bottom. It's clean. Just light."
         },
         {
-          "text": "{seen}滚下来了，我接着呢。",
+          "text": "{seen} rolled down here. I have it.",
           "when": {
             "shelf": [
               {
@@ -2476,10 +2476,10 @@
           }
         },
         {
-          "text": "赢一回，我往上爬半块板，看看上头。"
+          "text": "With a win, I climb up half a plank to look around."
         },
         {
-          "text": "你外侧太满。掉下来的我替你兜着。",
+          "text": "Your outer zone is too full. I'll catch what falls.",
           "when": {
             "shelf": [
               {
@@ -2493,14 +2493,14 @@
           }
         },
         {
-          "text": "别往下看。下面还有下面。"
+          "text": "Don't look down. Under down, there's more down."
         }
       ]
     },
     "别晃": {
       "stall": [
         {
-          "text": "你是头一回来吧？坐。",
+          "text": "Your first time here, right? Sit.",
           "when": {
             "flags_all": [
               "别晃.透亮"
@@ -2508,7 +2508,7 @@
           }
         },
         {
-          "text": "那口气是一截绳，别告诉它。",
+          "text": "That puff was about a rope. Don't tell.",
           "when": {
             "flags_all": [
               "一肚子.知道气什么"
@@ -2516,16 +2516,16 @@
           }
         },
         {
-          "text": "坐，别碰我。今天想问什么？"
+          "text": "Sit. Don't touch me. Ask away."
         },
         {
-          "text": "上头水清，问吧，只问一句。"
+          "text": "My top is clear. Ask one question."
         },
         {
-          "text": "你走路稳，我的水没浑。"
+          "text": "You walk softly. I stayed clear."
         },
         {
-          "text": "那件三格的别过来。",
+          "text": "Keep that 3-slot item away.",
           "when": {
             "shelf": [
               {
@@ -2539,19 +2539,19 @@
           }
         },
         {
-          "text": "昨晚输了？问一句，便宜。",
+          "text": "You lost? One question, cheap today.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "天黑了，泥要翻上来。明天来。",
+          "text": "It's dark. My mud is coming up. Tomorrow.",
           "when": {
             "sky": "late"
           }
         },
         {
-          "text": "{seen}一晃，我就浑。站远点。",
+          "text": "{seen} shakes me cloudy. Stand back.",
           "when": {
             "shelf": [
               {
@@ -2567,10 +2567,10 @@
       ],
       "fight": [
         {
-          "text": "今晚别晃我。我晃起来，什么都泛上来。"
+          "text": "Don't shake me tonight. When I shake, it all comes up."
         },
         {
-          "text": "你那件{seen}太大，一挂上来我就浑。",
+          "text": "Your {seen} is too big. When it goes up, I get cloudy.",
           "when": {
             "shelf": [
               {
@@ -2584,22 +2584,22 @@
           }
         },
         {
-          "text": "开始吧。比完别问我底下有什么。"
+          "text": "Let's start. After, don't ask what's at my bottom."
         },
         {
-          "text": "昨晚你赢了。今天我是浑的。",
+          "text": "You won last night. Today I'm cloudy.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "我站不住，只能斜着跟你比。别笑。"
+          "text": "I can't stand up, so I fight leaning. Don't laugh."
         },
         {
-          "text": "碰上头可以，别碰我底下。"
+          "text": "You can touch my top. Don't touch my bottom."
         },
         {
-          "text": "你那几件圆的，滚起来声音真吵。",
+          "text": "Those round items of yours make so much noise rolling.",
           "when": {
             "shelf": [
               {
@@ -2615,13 +2615,13 @@
       ],
       "you_win": [
         {
-          "text": "晃了。泥全翻上来了。明天别来。"
+          "text": "I got shaken. All the mud is up. Don't come tomorrow."
         },
         {
-          "text": "输了。……水清了，我看清你了。"
+          "text": "I lost. ...My water cleared. Now I see you."
         },
         {
-          "text": "你赢了，我这一晃，又浑了。明天来。",
+          "text": "You won, and that shake made me cloudy. Come tomorrow.",
           "when": {
             "shelf": [
               {
@@ -2635,36 +2635,36 @@
           }
         },
         {
-          "text": "咚，咚。……没事，是你的块在响。"
+          "text": "Thump, thump. ...It's fine. Those are just your pieces."
         },
         {
-          "text": "两晚都输你。底下的泥都快翻没了。",
+          "text": "I lost to you twice. My mud is almost all shaken out.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "清的那层归你，浑的我留着。"
+          "text": "The clear layer is yours. I'll keep the cloudy one."
         },
         {
-          "text": "你走慢点，我还在晃。"
+          "text": "Walk away slowly. I'm still shaking."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了。我站不住，你扶一下。……别扶我。"
+          "text": "I won. I can't stand, so hold me. ...No, don't."
         },
         {
-          "text": "你输得清清楚楚，我水面上都照出来了。"
+          "text": "You lost so clearly that my water shows it."
         },
         {
-          "text": "昨晚也输？你心里也浑了吧。",
+          "text": "You lost last night too? Then you're cloudy inside too.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}晃得厉害，我看着都浑。",
+          "text": "Your {seen} shakes so much. I get cloudy just looking.",
           "when": {
             "shelf": [
               {
@@ -2678,13 +2678,13 @@
           }
         },
         {
-          "text": "别问为什么输。一问我就浑。"
+          "text": "Don't ask why you lost. Asking makes me cloudy."
         },
         {
-          "text": "赢了也没什么。明天我就忘了。"
+          "text": "Winning is no big thing. I'll forget it by tomorrow."
         },
         {
-          "text": "你三格那件太晃，换小的。",
+          "text": "Your 3-slot item shakes too much. Use a small one.",
           "when": {
             "shelf": [
               {
@@ -2702,15 +2702,15 @@
     "两片": {
       "stall": [
         {
-          "text": "总有两件一样的。你问它卖不卖。",
+          "text": "Always two the same. Ask Thick.",
           "who": "薄的"
         },
         {
-          "text": "要买就说，我们俩卖。",
+          "text": "Want to buy? We both sell.",
           "who": "厚的"
         },
         {
-          "text": "{seen}挨着谁？你问它。",
+          "text": "Who is {seen} next to? Ask Thick.",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2725,7 +2725,7 @@
           }
         },
         {
-          "text": "你架上那两件，挨着呢。",
+          "text": "Those two on your shelf touch.",
           "who": "厚的",
           "when": {
             "shelf": [
@@ -2740,21 +2740,21 @@
           }
         },
         {
-          "text": "昨晚输了？你跟它说，不怪它。",
+          "text": "You lost? Tell Thick I don't blame it.",
           "who": "薄的",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "昨晚赢了？你跟它说我看见了。",
+          "text": "You won? Tell Thin I saw it.",
           "who": "厚的",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "天快黑了，快挑吧。",
+          "text": "It's almost night. Pick fast.",
           "who": "薄的",
           "when": {
             "sky": "late"
@@ -2763,15 +2763,15 @@
       ],
       "fight": [
         {
-          "text": "今晚我们俩一起上。你替我跟另一片说，别挨太近。",
+          "text": "We both fight tonight. Tell Thin not to press so close.",
           "who": "厚的"
         },
         {
-          "text": "你跟它说，是它非要上的。",
+          "text": "Tell Thick it was the one who wanted to fight.",
           "who": "薄的"
         },
         {
-          "text": "你那两件挨着的，跟我们一样。",
+          "text": "Those two touching items of yours are just like us.",
           "who": "厚的",
           "when": {
             "shelf": [
@@ -2786,7 +2786,7 @@
           }
         },
         {
-          "text": "你那件套着小的？你问它挤不挤。",
+          "text": "Your item has a small one inside? Ask if it's a squeeze.",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2802,36 +2802,36 @@
           }
         },
         {
-          "text": "昨晚你输了。你跟它说，今晚别让。",
+          "text": "You lost last night. Tell Thin not to go easy tonight.",
           "who": "厚的",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "今晚它压不压你，你替我问它。",
+          "text": "Is Thick going to push you down tonight? Ask for me.",
           "who": "薄的"
         },
         {
-          "text": "你跟它说，今晚它站外边。",
+          "text": "Tell Thin it stands on the outside tonight.",
           "who": "厚的"
         }
       ],
       "you_win": [
         {
-          "text": "输了。你跟它说，是它先松的。",
+          "text": "We lost. Tell Thick it let go first.",
           "who": "薄的"
         },
         {
-          "text": "你跟它说，我没松。",
+          "text": "Tell Thin I didn't let go.",
           "who": "厚的"
         },
         {
-          "text": "我们俩中间晃了一下。没散。",
+          "text": "Something shook between us. But we held.",
           "who": "薄的"
         },
         {
-          "text": "你那件{seen}夹得真紧。你别跟它说。",
+          "text": "Your {seen} is held so tight. Don't tell Thin.",
           "who": "厚的",
           "when": {
             "shelf": [
@@ -2846,18 +2846,18 @@
           }
         },
         {
-          "text": "又输。你问它，是不是我靠歪了。",
+          "text": "Lost again. Ask Thick if I was leaning wrong.",
           "who": "薄的",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输就输。我们俩要是挨紧点，就输不了。",
+          "text": "So we lost. If we held tighter, we couldn't lose.",
           "who": "厚的"
         },
         {
-          "text": "你那两件挨着挂，我们看着熟。",
+          "text": "Those two items side by side look like us.",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2874,26 +2874,26 @@
       ],
       "you_lose": [
         {
-          "text": "赢了。你跟它说，是我使的劲。",
+          "text": "We won. Tell Thin I did the pushing.",
           "who": "厚的"
         },
         {
-          "text": "你替我跟另一片说：这回它可没使劲。",
+          "text": "Tell Thick for me: it didn't push at all this time.",
           "who": "薄的"
         },
         {
-          "text": "你架上的东西挂得松，中间漏风。",
+          "text": "Your items hang loose. Wind gets in the gaps.",
           "who": "薄的"
         },
         {
-          "text": "昨晚也输？你跟它说，不难看。",
+          "text": "You lost last night too? Tell Thin it didn't look bad.",
           "who": "厚的",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}孤零零挂着，你问它冷不冷。",
+          "text": "Your {seen} hangs all alone. Ask Thick if it's cold.",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2908,11 +2908,11 @@
           }
         },
         {
-          "text": "赢了别声张。我们俩一吵就散。",
+          "text": "We won, so keep quiet. One fight and we split up.",
           "who": "厚的"
         },
         {
-          "text": "赢了。你别跟它说，我挺乐。",
+          "text": "We won. Don't tell Thick I'm glad.",
           "who": "薄的"
         }
       ]
@@ -2920,7 +2920,7 @@
     "挨个儿": {
       "stall": [
         {
-          "text": "多了五片，最里头更远了。",
+          "text": "Five more tags. The oldest is farther.",
           "when": {
             "flags_all": [
               "挨个儿.松口气"
@@ -2928,7 +2928,7 @@
           }
         },
         {
-          "text": "绳还了。最里头轻了一截。",
+          "text": "The rope is paid. One tag less in back.",
           "when": {
             "flags_all": [
               "一肚子.气得高兴"
@@ -2936,16 +2936,16 @@
           }
         },
         {
-          "text": "一个一个来。你排后头。"
+          "text": "One at a time. You're at the back."
         },
         {
-          "text": "一个一个来，你也排上。"
+          "text": "One at a time. You get a spot too."
         },
         {
-          "text": "一个一个来，你排浅浅后面。"
+          "text": "One at a time. You're after Drip."
         },
         {
-          "text": "{seen}里那件委托，先办完它。",
+          "text": "That delivery in {seen} comes first.",
           "when": {
             "shelf": [
               {
@@ -2959,19 +2959,19 @@
           }
         },
         {
-          "text": "昨晚输了？按次序来，不急。",
+          "text": "You lost? In order, now. No rush.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "昨晚赢了？按次序，先办上回的事。",
+          "text": "You won? Last time's business first.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "天黑了，今天的账算不完了。",
+          "text": "It's dark. Today's tags must wait.",
           "when": {
             "sky": "late"
           }
@@ -2979,10 +2979,10 @@
       ],
       "fight": [
         {
-          "text": "今晚跟你比，按次序轮到的。"
+          "text": "I fight you tonight because it's your turn in my order."
         },
         {
-          "text": "你那几件 3 级的，一级一级升上来的，我认。",
+          "text": "Your level 3 items went up one level at a time. I trust that.",
           "when": {
             "shelf": [
               {
@@ -2996,16 +2996,16 @@
           }
         },
         {
-          "text": "我挂的都是欠条，十九家的账一起跟你比。"
+          "text": "All I hang is what 19 houses owe me. They all fight you."
         },
         {
-          "text": "按次序，先说昨天：你输了。",
+          "text": "In order, yesterday first: you lost.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}里是别人的委托吧？我认得。",
+          "text": "Your {seen} holds somebody's delivery, right? I can tell.",
           "when": {
             "shelf": [
               {
@@ -3020,10 +3020,10 @@
           }
         },
         {
-          "text": "等比完，我给你挂一片木牌。"
+          "text": "When we're done, I'll hang up a tag for you."
         },
         {
-          "text": "你那件{seen}挂最外头，是最后买的吧。",
+          "text": "Your {seen} is on the far outside. You got it last, right?",
           "when": {
             "shelf": [
               {
@@ -3039,13 +3039,13 @@
       ],
       "you_win": [
         {
-          "text": "输了。我在牌子上刻一道。"
+          "text": "I lost. I'll cut a mark on a tag."
         },
         {
-          "text": "输给你，排在输给浅浅后头。"
+          "text": "Losing to you goes on my list after losing to Drip."
         },
         {
-          "text": "你那件{seen}沉得很，没赊我的吧？",
+          "text": "Your {seen} is so heavy. You don't owe me for it, right?",
           "when": {
             "shelf": [
               {
@@ -3059,36 +3059,36 @@
           }
         },
         {
-          "text": "连着输两晚。下回该你让我了。",
+          "text": "Two losses in a row. Next time it's your turn to lose.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "箍上的牌子晃了一下。没掉。"
+          "text": "The tags on my hoop shook once. None fell."
         },
         {
-          "text": "今天输了，昨天也输了，记在一起。"
+          "text": "I lost today and yesterday. Both go on one tag."
         },
         {
-          "text": "不催。你赢了，我给你记一道。"
+          "text": "I'm not pushing. You won, so you get a mark."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了。按次序，先乐昨天的。"
+          "text": "I won. But in order: first I cheer for yesterday."
         },
         {
-          "text": "你欠的那笔，今天记上了。"
+          "text": "What you owe went on a tag today."
         },
         {
-          "text": "昨晚也输？两笔了，记在一块儿。",
+          "text": "You lost last night too? That's two, on one tag.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}挂太靠外了，往里挪挪。",
+          "text": "Your {seen} hangs too far out. Move it in a little.",
           "when": {
             "shelf": [
               {
@@ -3102,10 +3102,10 @@
           }
         },
         {
-          "text": "这回不用你还。我在牌子上记着就行。"
+          "text": "You don't have to pay this time. It's on a tag."
         },
         {
-          "text": "你那件委托快到期了，先办那个。",
+          "text": "Your delivery is almost due. Do that one first.",
           "when": {
             "shelf": [
               {
@@ -3119,14 +3119,14 @@
           }
         },
         {
-          "text": "你输了。跟昨天那笔记在一起。"
+          "text": "You lost. It goes on the tag with yesterday's."
         }
       ]
     },
     "先押着": {
       "stall": [
         {
-          "text": "柜底空了一块，我不看。",
+          "text": "An empty spot in my cabinet. I won't look.",
           "when": {
             "flags_all": [
               "先押着.放了提手"
@@ -3134,16 +3134,16 @@
           }
         },
         {
-          "text": "卖给我，多给你一个金币。"
+          "text": "Sell to me. I pay one coin extra."
         },
         {
-          "text": "旧东西卖给我，价钱公道。"
+          "text": "Sell me old things. I pay fair."
         },
         {
-          "text": "押在我这儿的东西，都好好的。"
+          "text": "All that's left with me is safe."
         },
         {
-          "text": "{seen}卖我？比别家多给一个金币。",
+          "text": "Sell me {seen}? One coin over the rest.",
           "when": {
             "shelf": [
               {
@@ -3157,13 +3157,13 @@
           }
         },
         {
-          "text": "昨晚输了？卖一件，缓缓。",
+          "text": "You lost? Sell one. It'll help.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}卖给我，我替你看着。",
+          "text": "Sell me {seen}. I'll watch it for you.",
           "when": {
             "shelf": [
               {
@@ -3177,7 +3177,7 @@
           }
         },
         {
-          "text": "天黑了，不收了。明天来。",
+          "text": "It's dark. I'm closed. Come tomorrow.",
           "when": {
             "sky": "late"
           }
@@ -3185,13 +3185,13 @@
       ],
       "fight": [
         {
-          "text": "今晚我挂的，都是别人押在这儿的。"
+          "text": "All I hang tonight was left here by others."
         },
         {
-          "text": "比完别掀我。一掀，底下的全跑了。"
+          "text": "After the fight, don't tip me over. It would all run."
         },
         {
-          "text": "你那件{seen}，是不是押过我这儿？",
+          "text": "That {seen} of yours. Did you leave it with me once?",
           "when": {
             "shelf": [
               {
@@ -3205,16 +3205,16 @@
           }
         },
         {
-          "text": "我没翻过身。今晚也不翻。"
+          "text": "I never turned over. I won't tonight."
         },
         {
-          "text": "昨晚你赢了。今晚可得还给我。",
+          "text": "You won last night. Tonight you pay that back.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你那几颗圆的，跟我柜里那团一样不老实。",
+          "text": "Those round ones of yours bump around like my lump.",
           "when": {
             "shelf": [
               {
@@ -3228,18 +3228,18 @@
           }
         },
         {
-          "text": "利钱没想好。先比一晚再说。"
+          "text": "I haven't set a fee. Let's fight one night first."
         }
       ],
       "you_win": [
         {
-          "text": "输了。……没事，柜里的都在。"
+          "text": "I lost. ...It's fine. All that's in my cabinet is still here."
         },
         {
-          "text": "输了也不翻身。一翻，底下的全跑了。"
+          "text": "I lost, and I still won't turn over. It would all run off."
         },
         {
-          "text": "你那件{seen}挺沉，押我这儿值五个金币。",
+          "text": "Your {seen} is heavy. I'd give five coins to keep it.",
           "when": {
             "shelf": [
               {
@@ -3253,16 +3253,16 @@
           }
         },
         {
-          "text": "两晚了。输的先押着，往后再算。",
+          "text": "That's two nights. Let's keep the losses here for now.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "柜里那个动了一下。它也看见了。"
+          "text": "The one in my cabinet moved a little. It saw that too."
         },
         {
-          "text": "你那几颗圆的，我锁得住一颗就好了。",
+          "text": "Those round ones of yours. I wish I could lock up just one.",
           "when": {
             "shelf": [
               {
@@ -3276,21 +3276,21 @@
           }
         },
         {
-          "text": "输了，利钱我也不要了。先押着。"
+          "text": "I lost, so forget the fee. Let's keep it here for now."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了。你卖我点什么，我照顾你。"
+          "text": "I won. Sell me something, and I'll be good to you."
         },
         {
-          "text": "昨晚也输？卖一件缓缓，日子会好的。",
+          "text": "You lost last night too? Sell one. Times will get better.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}卖不卖？我出价高。",
+          "text": "Will you sell that {seen}? I pay well.",
           "when": {
             "shelf": [
               {
@@ -3304,13 +3304,13 @@
           }
         },
         {
-          "text": "输了别慌。在，你看，你的东西都在呢。"
+          "text": "Don't worry about losing. Look, all your things are here."
         },
         {
-          "text": "我柜里那只提手，从前也老输。"
+          "text": "The handle in my cabinet used to lose a lot, too."
         },
         {
-          "text": "你那件里头卡死的，早押我这儿就好了。",
+          "text": "That stuck delivery of yours should have come to me sooner.",
           "when": {
             "shelf": [
               {
@@ -3324,14 +3324,14 @@
           }
         },
         {
-          "text": "赢了我也不开锁，柜里的东西不给看。"
+          "text": "I won, and I still won't open up. Nobody sees inside."
         }
       ]
     },
     "过堂": {
       "stall": [
         {
-          "text": "拐弯那儿不响了，怪静的。",
+          "text": "My bend stopped ringing. So quiet.",
           "when": {
             "flags_all": [
               "过堂.不响了"
@@ -3339,16 +3339,16 @@
           }
         },
         {
-          "text": "一个金币一句，都是原话。"
+          "text": "One coin a message, word for word."
         },
         {
-          "text": "「明晚那家攒着劲呢。」刚听来的。"
+          "text": "\"Tomorrow's rival is saving up.\""
         },
         {
-          "text": "大口袋说：「来吃饭。」去不去？"
+          "text": "Sack says, \"Come eat.\" Are you going?"
         },
         {
-          "text": "有人说「你那件{seen}太大」。",
+          "text": "They say \"your {seen} is too big\".",
           "when": {
             "shelf": [
               {
@@ -3362,19 +3362,19 @@
           }
         },
         {
-          "text": "「提手昨晚输了。」大家都在传。",
+          "text": "\"The handle lost.\" They all say it.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "「提手昨晚赢了。」这句传得慢。",
+          "text": "\"The handle won.\" That one moves slow.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "天快黑了，大家都在说今晚的事。",
+          "text": "Almost night. All talk is of tonight.",
           "when": {
             "sky": "late"
           }
@@ -3382,13 +3382,13 @@
       ],
       "fight": [
         {
-          "text": "「今晚跟提手比。」这是我家架子说的。"
+          "text": "\"We fight the handle tonight.\" My own shelf said that."
         },
         {
-          "text": "我没意见。今晚挂的东西也没意见。"
+          "text": "I have no opinion. The things I hang have none either."
         },
         {
-          "text": "「你那件{seen}是软的，好欺负。」不是我说的。",
+          "text": "\"Your {seen} is soft and easy to beat.\" I didn't say that.",
           "when": {
             "shelf": [
               {
@@ -3402,16 +3402,16 @@
           }
         },
         {
-          "text": "「昨晚它输了。」我原样跟你说一遍。",
+          "text": "\"It lost last night.\" I'm passing it on as I heard it.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "输赢我都不管，我只管传话。"
+          "text": "Win or lose, I don't care. I just carry messages."
         },
         {
-          "text": "「它里头装着别人的。」谁说的，你猜。",
+          "text": "\"It carries somebody's thing inside.\" Guess who said it.",
           "when": {
             "shelf": [
               {
@@ -3426,18 +3426,18 @@
           }
         },
         {
-          "text": "我拐弯的地方老响。你别管。"
+          "text": "My bend rings a lot. Never mind it."
         }
       ],
       "you_win": [
         {
-          "text": "输了。两头都这么说。"
+          "text": "I lost. Both ends say so."
         },
         {
-          "text": "「提手赢了。」我传出去了，一个字没改。"
+          "text": "\"The handle won.\" I passed it on, word for word."
         },
         {
-          "text": "有人说你那件{seen}「压得真狠」，原话。",
+          "text": "They say your {seen} \"pushes down so hard\". Their words.",
           "when": {
             "shelf": [
               {
@@ -3451,16 +3451,16 @@
           }
         },
         {
-          "text": "「又赢了？」这句今天我带了两回。",
+          "text": "\"It won again?\" I carried that one twice today.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "坏话传得快。这句是好话，传得慢。"
+          "text": "Bad news moves fast. This is good news, so it's slow."
         },
         {
-          "text": "「它里头那件，真送到了？」有人问。",
+          "text": "\"Did that thing inside really get delivered?\" They ask.",
           "when": {
             "shelf": [
               {
@@ -3475,21 +3475,21 @@
           }
         },
         {
-          "text": "我拐弯那儿刚才响了一下。不是因为你。"
+          "text": "My bend rang just now. It wasn't about you."
         }
       ],
       "you_lose": [
         {
-          "text": "「提手输了。」这句我晚点再传。"
+          "text": "\"The handle lost.\" I'll pass that one on a bit later."
         },
         {
-          "text": "「昨晚也输了。」这句我已经传出去了。",
+          "text": "\"It lost last night too.\" I already passed that on.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "「它那件{seen}没响。」原话，不是我的。",
+          "text": "\"Its {seen} never made a sound.\" Their words, not mine.",
           "when": {
             "shelf": [
               {
@@ -3503,13 +3503,13 @@
           }
         },
         {
-          "text": "输话赢话一个价。输话走得快。"
+          "text": "News of a loss costs the same as a win. It just moves faster."
         },
         {
-          "text": "大口袋说：「输了来吃。」带到了。"
+          "text": "Sack says, \"You lost? Come eat.\" Message delivered."
         },
         {
-          "text": "「外侧挂太满。」谁说的我不说。",
+          "text": "\"Too much on the outside.\" I won't say who said it.",
           "when": {
             "shelf": [
               {
@@ -3523,23 +3523,23 @@
           }
         },
         {
-          "text": "我没意见。有意见的都在别人那儿。"
+          "text": "I have no opinion. The others have all the opinions."
         }
       ]
     },
     "没拆": {
       "stall": [
         {
-          "text": "都包得好好的，挑吧。"
+          "text": "All wrapped up nicely. Take your pick."
         },
         {
-          "text": "买了再拆，我不看。"
+          "text": "Open it after you buy. I won't look."
         },
         {
-          "text": "你看看我。……你愣了一下。"
+          "text": "Look at me. ...You stopped for a bit."
         },
         {
-          "text": "{seen}包起来，一定好看。",
+          "text": "{seen} would look so nice wrapped.",
           "when": {
             "shelf": [
               {
@@ -3553,19 +3553,19 @@
           }
         },
         {
-          "text": "昨晚输了？包着的东西不分输赢。",
+          "text": "You lost? Wrapped things don't lose.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "昨晚赢了。大家都说你「挺好的」。",
+          "text": "You won. They all say you're \"all good\".",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你那几件也是空的？我们一样。",
+          "text": "Yours are empty too? We're the same.",
           "when": {
             "shelf": [
               {
@@ -3582,13 +3582,13 @@
       ],
       "fight": [
         {
-          "text": "今晚我上。大家都说我轻便，你看着。"
+          "text": "I'm fighting tonight. They say I'm easy to carry. Watch."
         },
         {
-          "text": "你听，我挂上去一点声没有。可见包得紧。"
+          "text": "Hear that? I hang up without a sound. I'm packed tight."
         },
         {
-          "text": "你那件{seen}也包着吧？看着像。",
+          "text": "Is your {seen} wrapped up too? It looks like it.",
           "when": {
             "shelf": [
               {
@@ -3602,16 +3602,16 @@
           }
         },
         {
-          "text": "昨晚你赢了。赢的人都说我挺好。",
+          "text": "You won last night. Winners all say I'm all good.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "比完别盯着我看。"
+          "text": "After the fight, don't stare at me."
         },
         {
-          "text": "你那几件里面也空，今晚谁也别笑谁。",
+          "text": "Your items are empty inside too. Tonight, nobody laughs.",
           "when": {
             "shelf": [
               {
@@ -3626,18 +3626,18 @@
           }
         },
         {
-          "text": "我的标签糊了，可见是急件。今晚急着赢你。"
+          "text": "My label is smudged, so I'm a rush parcel. I'll rush to win."
         }
       ],
       "you_win": [
         {
-          "text": "输了。……输得挺体面的，是吧？"
+          "text": "I lost. ...But I lost nicely, right?"
         },
         {
-          "text": "我晃了一下，没响。没响就是好。"
+          "text": "I shook, and nothing rattled. No rattle is good."
         },
         {
-          "text": "你那件{seen}沉，压我正合适。",
+          "text": "Your {seen} is heavy. Just right for pushing me down.",
           "when": {
             "shelf": [
               {
@@ -3651,16 +3651,16 @@
           }
         },
         {
-          "text": "连着输？大家都说我是在让着你。",
+          "text": "Lost again? They all say I'm letting you win.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "你赢了？可见我经得起压。"
+          "text": "You won? That shows I can take a lot of weight."
         },
         {
-          "text": "你那几件里面也是空的，怎么赢的？",
+          "text": "Your items are empty inside too. So how did you win?",
           "when": {
             "shelf": [
               {
@@ -3674,24 +3674,24 @@
           }
         },
         {
-          "text": "大家都说我输得体面。体面是好话吧？"
+          "text": "They all say I lost nicely. \"Nicely\" is good, right?"
         }
       ],
       "you_lose": [
         {
-          "text": "我赢了？可见里头有东西。"
+          "text": "I won? That shows there's something in me."
         },
         {
-          "text": "赢了。可见我里头贵重，压得住。"
+          "text": "I won. That shows I'm fine goods, and I hold things down."
         },
         {
-          "text": "昨晚也输？挺好的。……我没愣住。",
+          "text": "You lost last night too? All good. ...I didn't stop.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}，包上会好看。",
+          "text": "Your {seen} would look nice wrapped up.",
           "when": {
             "shelf": [
               {
@@ -3705,10 +3705,10 @@
           }
         },
         {
-          "text": "赢了！你看，没东西的能赢吗？"
+          "text": "I won! See? Could an empty thing win?"
         },
         {
-          "text": "你那几件空的，跟我一个路数，可惜了。",
+          "text": "Your empty items are just like me. Such a shame.",
           "when": {
             "shelf": [
               {
@@ -3722,14 +3722,14 @@
           }
         },
         {
-          "text": "别盯着我看了。赢了的不用看。"
+          "text": "Stop staring at me. Nobody has to check a winner."
         }
       ]
     },
     "掂掂": {
       "stall": [
         {
-          "text": "那排孔，磨的没这么齐。",
+          "text": "Worn holes are never that even.",
           "when": {
             "flags_all": [
               "掂掂.看过垫背"
@@ -3737,7 +3737,7 @@
           }
         },
         {
-          "text": "「满了」挂上了？我没称。",
+          "text": "Is \"FULL\" up? I never weighed it.",
           "when": {
             "flags_all": [
               "封口.收了满"
@@ -3745,19 +3745,19 @@
           }
         },
         {
-          "text": "有一件比别的高一级，你看看。"
+          "text": "One item is a level higher. Look."
         },
         {
-          "text": "来，站上来，我给你称称。"
+          "text": "Come, step on. I'll weigh you."
         },
         {
-          "text": "别一次挂太多。想看哪件？",
+          "text": "Don't hang too much. Which one?",
           "when": {
             "open": "nest"
           }
         },
         {
-          "text": "{seen}有个老缺陷，我看看。",
+          "text": "{seen} has an old flaw. Let me see.",
           "when": {
             "shelf": [
               {
@@ -3771,13 +3771,13 @@
           }
         },
         {
-          "text": "昨晚输了？我给你开张方子。",
+          "text": "You lost? I'll write you a note.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen}沉，别夸。",
+          "text": "{seen} is heavy. Don't praise it.",
           "when": {
             "shelf": [
               {
@@ -3791,7 +3791,7 @@
           }
         },
         {
-          "text": "天快黑了，急的才这会儿来。",
+          "text": "Almost night. Only rush cases now.",
           "when": {
             "sky": "late"
           }
@@ -3799,13 +3799,13 @@
       ],
       "fight": [
         {
-          "text": "今晚我挂的，都是看过病的。"
+          "text": "All I hang tonight was treated by me first."
         },
         {
-          "text": "别急，别贪，快赢的时候别上头。"
+          "text": "Don't rush. Don't be greedy. Stay calm when you're ahead."
         },
         {
-          "text": "你那件{seen}我看过，好着呢。",
+          "text": "I checked your {seen} before. It's doing fine.",
           "when": {
             "shelf": [
               {
@@ -3819,16 +3819,16 @@
           }
         },
         {
-          "text": "昨晚输了，今晚开场别太急。",
+          "text": "You lost last night. Don't rush at the start tonight.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "比完别找我。今天不看病。"
+          "text": "Don't come see me after. No patients today."
         },
         {
-          "text": "你那件带缺陷的，别挂外头。",
+          "text": "Don't hang your item with the flaw on the outside.",
           "when": {
             "shelf": [
               {
@@ -3842,15 +3842,15 @@
           }
         },
         {
-          "text": "我个子小，压不了多少。开张方子压你。"
+          "text": "I'm small and weigh little. I'll beat you with a note."
         }
       ],
       "you_win": [
         {
-          "text": "输了。我给自己开张方子。"
+          "text": "I lost. I'll write a note for myself."
         },
         {
-          "text": "你那件{seen}，比我想的沉。",
+          "text": "Your {seen} is heavier than I thought.",
           "when": {
             "shelf": [
               {
@@ -3864,19 +3864,19 @@
           }
         },
         {
-          "text": "两晚了。我给自己写张「结实」。",
+          "text": "That's two nights. I'll write myself a note: \"solid\".",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "输了别说话。……这句不算。"
+          "text": "Losers shouldn't talk. ...That didn't count."
         },
         {
-          "text": "我底下磨穿过，你别往那儿压。"
+          "text": "My bottom wore through once. Don't push there."
         },
         {
-          "text": "你那几件 3 级的，我看轻了。",
+          "text": "I weighed your level 3 items too light.",
           "when": {
             "shelf": [
               {
@@ -3890,21 +3890,21 @@
           }
         },
         {
-          "text": "输了，条子照开，诊金照收。"
+          "text": "I lost, but I still write notes and I still charge."
         }
       ],
       "you_lose": [
         {
-          "text": "赢了。你别难过，夜里别自己数。"
+          "text": "I won. Don't be sad, and don't count it over at night."
         },
         {
-          "text": "昨晚也输？体质问题，不叫病。",
+          "text": "You lost last night too? That's just how you're built.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "你那件{seen}拿下来会好些。",
+          "text": "You'd do better if you took your {seen} down.",
           "when": {
             "shelf": [
               {
@@ -3918,13 +3918,13 @@
           }
         },
         {
-          "text": "你这情况，我写「还会好的」。"
+          "text": "For your case, I'll write \"will get better\"."
         },
         {
-          "text": "忌怪架子，忌怪对手，忌夜里复盘。"
+          "text": "Don't blame the shelf. Don't blame the rival. Sleep."
         },
         {
-          "text": "你那件委托太满，别一次装那么多。",
+          "text": "That delivery item is too full. Don't pack so much.",
           "when": {
             "shelf": [
               {
@@ -3939,7 +3939,7 @@
           }
         },
         {
-          "text": "赢了不收钱。这回算我给你看病了。"
+          "text": "I won, so no fee. Call this one a free checkup."
         }
       ]
     }
