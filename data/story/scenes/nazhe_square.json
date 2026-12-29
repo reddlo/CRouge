@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Stump holds a rock that isn't its own. It wants a block item to hold it down.",
+  "stage": "Stump, a short stump, holds a big rock. The rock keeps slipping.",
   "bind": {
     "sq": {
       "pick": "choose",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "拿着呢",
-      "text": "Blocks are good because blocks don't roll. If it doesn't roll, nobody asks whose it is."
+      "text": "I like blocks. Balls roll away. Bubbles float away. Blocks stay with you."
     },
     {
       "who": "拿着呢",
-      "text": "If this rock was round, it would have rolled home long ago. Lucky it's not. ...I mean, too bad."
+      "text": "If this rock were round, it would have rolled home long ago. How terrible! ...I mean, how nice for it."
     }
   ],
   "choices": [
     {
-      "text": "Give a block item for the rock",
+      "text": "Trade a block item for 3 coins",
       "need": [],
       "now": [
         {
@@ -63,12 +63,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "It's held down and steady. Take these three coins. And don't talk about the rock."
+        "text": "Now the rock can't slip. Here are three coins. If somebody asks, you saw no rock."
       },
       "later": []
     },
     {
-      "text": "Set the rock on a block item",
+      "text": "Lend Stump a block for tonight",
       "need": [],
       "now": [
         {
@@ -77,7 +77,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "It's on. ...I'm standing up straight for the first time. It feels so strange."
+        "text": "The rock is on your block now, not on me. ...So this is how it feels to stand up straight."
       },
       "later": [
         {
@@ -101,7 +101,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The other side of the rock has an old mark. It's the same shape as the hole at Sack's house."
+        "aside": "It has a strange shape on this side. It's the same shape as the hole next to Sack's seat."
       },
       "later": []
     }

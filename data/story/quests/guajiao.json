@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "沾光",
-      "text": "I scraped off one layer. Flip fixes things, so let it see what's left of me. Not in front of others."
+      "text": "I scraped this off myself. Take it to Flip and find out what's under all my paste. Ask quietly, please."
     }
   ],
   "carry": [
     {
       "who": "沾光",
-      "text": "Is the paste still wet? Once it's dry, it can't stick to anybody."
+      "text": "Is my paste still wet? Don't let it dry! Dry paste has no friends."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Flip lifts the paste with the tip of its rope and turns it over and back. It doesn't put it in its bag."
+      "text": "Flip hangs upside down and turns the paste over and over. For once, it doesn't make a joke."
     },
     {
       "who": "倒倒",
-      "text": "There's just a bare stick under there. ...You said that. I didn't see it."
+      "text": "Under all that paste, Brush is just a plain stick. A good one! ...Tell Brush it's a good one."
     }
   ],
   "expire": [
     {
       "who": "沾光",
-      "text": "It didn't get there. Then I'll stick it back on, like I never scraped it off."
+      "text": "Flip didn't see it? ...Good. I'll stick it back on. I didn't really want to know."
     }
   ],
   "on_deliver": [],

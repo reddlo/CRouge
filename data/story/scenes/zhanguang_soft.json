@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Brush stood too close to your mud items and got stuck. It wants one for a night.",
+  "stage": "Brush came too close to your mud items and got stuck. It doesn't look sorry at all.",
   "bind": {
     "s": {
       "pick": "choose",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "沾光",
-      "text": "Soft is good. Soft things are like me. Once they lean on somebody, they can't let go."
+      "text": "Oh no, I'm stuck to your mud item! That never happens to me! ...Okay, it happens every day."
     },
     {
       "who": "沾光",
-      "text": "I'm not trying to stick to you. The paste wants to, and I can't stop it. Lend me one, just for a night."
+      "text": "It's not me, it's the paste. The paste really likes you. Can one of them stay with me tonight?"
     }
   ],
   "choices": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "Just one night. If part of your item sticks to me, tell me. I'll give it back."
+        "text": "Just one night, I promise! If I'm still holding on tomorrow, pull. Pull hard."
       },
       "later": [
         {
@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "Scrape the stuck layer back",
+      "text": "Slowly peel Brush off",
       "need": [],
       "now": [
         {
@@ -91,7 +91,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "A small chip of paint comes off. It's from Jar's door frame. Brush doesn't ask for it back."
+        "aside": "A small chip of paint comes off, too. It's from Jar's door. Brush doesn't ask for it back."
       },
       "later": [
         {
@@ -99,7 +99,7 @@
           "until": "once",
           "say": {
             "who": "沾光",
-            "text": "Keep that paint chip. It was never mine. Nothing on me is mine."
+            "text": "Keep that paint chip you peeled off me. It was never mine. Nothing on me is mine. ...You can still lean on me."
           }
         }
       ]
@@ -110,7 +110,7 @@
       "now": [],
       "reply": {
         "who": "沾光",
-        "text": "Go on. I'll stand here and wait for the next one. Somebody always leans in."
+        "text": "Okay, bye! I'll wait here for the next one. Somebody always gets stuck. I mean, stops."
       },
       "later": []
     }

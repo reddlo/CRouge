@@ -26,21 +26,21 @@
     }
   },
   "weight": 3,
-  "stage": "A few items you lost last run are tied to Pole in the Yard. Pole will sell one back if you want it.",
+  "stage": "Some items are tied to Pole, the tall clothes pole in the Yard. You know them. You lost them in your last run.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "These were the last handle's. It lost it all, and it said it would be back in two days. It never came."
+      "text": "These belong to another handle. It lost them all and left. I'm sure it's coming back in two days."
     },
     {
       "who": "晒两天",
-      "text": "It's windy, so I tie them down. Four coins each. ...You know, it was bent a bit like you."
+      "text": "If you want one, it's four coins. ...You know, that handle looked a lot like you."
     }
   ],
   "choices": [
     {
-      "text": "Buy one of them back",
+      "text": "Buy 1 item back for 4 coins",
       "need": [
         {
           "money": 4
@@ -62,7 +62,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Take it. Now the pole is lighter and I'll float again. Two days of floating, then I go home."
+        "text": "Sold. That's one less thing to carry when I leave. I'm leaving in two days, you know."
       },
       "later": []
     },
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Tighter is good. They're only tied here for now. So am I."
+        "text": "Thank you. The wind takes everything here. But not me. I'm leaving by myself."
       },
       "later": []
     },
@@ -86,7 +86,7 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "You know them, right? Good. ...I'll give them back in two days. But to who?"
+        "text": "You look sad. Do you know these things? ...No? Maybe all handles look sad."
       },
       "later": [
         {
@@ -94,14 +94,14 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "You looked yesterday, and you knew them. I tied the ropes tighter. Two more days."
+            "text": "You looked at those old items for a long time yesterday. So I'll keep them two more days, just for you."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "A few items you know are tied to the pole again.",
+    "stage": "Some items you know very well are tied to Pole again, because you lost them.",
     "lines": [],
     "keep_choices": true
   },

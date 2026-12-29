@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Boxes are a stack of boxes with three missing in the middle. They want you to ask about their kids down low.",
+  "stage": "The Boxes, boxes inside boxes, have three empty spots in the middle.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "My three middle boxes all moved to the lowest house. They're doing great."
+      "text": "Our three middle kids live in the lowest house now. It's the best house on the street! We're so proud!"
     },
     {
       "who": "小的",
-      "text": "Never came back.",
+      "text": "They never write.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "They're busy. They took their handles off when they left, because that door is too small. Go ask about them for me."
+      "text": "They're too busy to write. Their new door is so small, they had to take off their handles! Can you ask about them?"
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes stop and listen for Little One. It's quiet inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -52,17 +52,17 @@
   ],
   "choices": [
     {
-      "text": "Look at the broken steps",
+      "text": "Look at the three empty spots",
       "need": [],
       "now": [],
       "reply": {
         "who": "隔代",
-        "text": "A clean break, right? My kids even left in a clean, neat way."
+        "text": "See how clean they left it? Not one crumb. Good kids. ...We wish there were some crumbs."
       },
       "later": []
     },
     {
-      "text": "Agree to go ask",
+      "text": "Promise to ask about them",
       "need": [],
       "now": [
         {
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Take this little rock and say you're from my house. They'll know it."
+        "text": "Thank you! When you find them, rattle a little. They'll know it's from home."
       },
       "later": [
         {
@@ -79,13 +79,13 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "Did you hear anything? ...No? That's fine too. It shows how busy they are."
+            "text": "Did you hear anything about our three kids? ...No? That's good. No news means they're busy. Very busy."
           }
         }
       ]
     },
     {
-      "text": "Stand facing the Bottom",
+      "text": "Look down at the Bottom",
       "need": [],
       "now": [
         {
@@ -98,7 +98,7 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "Your handle comes off too?"
+        "text": "You're a handle. Where's your box?"
       },
       "later": [],
       "when": {

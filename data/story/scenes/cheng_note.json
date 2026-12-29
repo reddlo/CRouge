@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "There's an empty hole next to Sack's seat. It wrote a note for Stump.",
+  "stage": "Sack, a big rich sack, has an empty hole next to its seat. It's very confused.",
   "bind": {
     "e": {
       "pick": "choose",
@@ -29,11 +29,11 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "I have everything at home, but this one spot is empty. I'm not missing a thing. It's just empty."
+      "text": "I own everything around here. So why is there a hole? Something is missing, and I don't know what."
     },
     {
       "who": "撑着",
-      "text": "I can't even say what the note asks for. I just thought of Stump when I wrote it. Please take it over."
+      "text": "So I wrote a note to Stump. It says \"Hurry up!\" Hurry up with what? No idea. It just felt right."
     }
   ],
   "choices": [
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Get it there in two days. If Stump doesn't answer, then it was all in my head."
+        "text": "You have two days. If Stump knows what I mean, I'd love to know it too."
       },
       "later": []
     },
     {
-      "text": "Put an item in the hole",
+      "text": "Leave an item in the hole tonight",
       "need": [],
       "now": [
         {
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Is it in? ...No, that's not the right shape. But it sat here, so it'll sit better from now on."
+        "text": "It doesn't fit. But now it's in my house, so it's staying until tomorrow."
       },
       "later": [
         {
@@ -91,7 +91,7 @@
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "You? You're too light. ...A rock used to sit in this hole. I remember half of it now."
+        "text": "You're too light for this hole. A big rock used to sit here! ...Wait. How do I know that?"
       },
       "later": []
     }

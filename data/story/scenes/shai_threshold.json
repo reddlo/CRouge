@@ -29,16 +29,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pole takes half an old door sill out of a cloth bag. It wants it left at the lowest house.",
+  "stage": "Pole, the clothes pole, has half a door sill. That's the wood under a door.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "It's not heavy. It's just half a door sill. Leave it at the door of the lowest house. Don't say who sent it."
+      "text": "This is from my old door. Please leave it at the lowest house. And don't say it's from me."
     },
     {
       "who": "晒两天",
-      "text": "It's fine if that house doesn't know it. The sill knows the way. It used to be on that plank."
+      "text": "It belongs on the plank down there. It's from the time when that plank still went up and down."
     }
   ],
   "choices": [
@@ -62,7 +62,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "You have four days. I'm going home soon too, but I can't bring this one myself."
+        "text": "You have four days. I'd take it myself, but I'm leaving in two."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "You can keep the cloth. The wood... I'll hold on to it for two more days."
+        "text": "You only want the cloth around it? ...You're funny. Come to my shop. I'll make it cheap."
       },
       "later": [
         {
@@ -89,7 +89,7 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "My end is lighter now. The wind pushed me a bit deeper into the Yard."
+            "text": "You took the cloth yesterday and left the wood. Now I think about that wood all the time. Please come back for it."
           }
         }
       ]
@@ -100,7 +100,7 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "What's to see? That plank used to tip up when you pushed down. Now it's flat. It won't tip."
+        "text": "That plank used to go up and down. Then, one night, it stopped. Jar seems happy about it."
       },
       "later": []
     }

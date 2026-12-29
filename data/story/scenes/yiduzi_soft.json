@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The balloon in the Yard stays big by being mad. It sees your soft mud items and thinks you came to say sorry.",
+  "stage": "Balloon needs to be angry to stay big. It sees your soft mud items and thinks you came to say sorry.",
   "bind": {
     "soft": {
       "pick": "choose",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "一肚子",
-      "text": "Soft things don't fight. With all these soft things, did you come to say sorry? If so, go away, fast!"
+      "text": "Why is everything you have so SOFT? Did you come to say sorry? Don't you DARE!"
     },
     {
       "who": "一肚子",
-      "text": "Somebody said sorry to me once, and I was flat for three days! ...You're not? Then why all the soft stuff?"
+      "text": "Somebody said sorry to me once. I stopped being angry, and I was flat for three days! THREE!"
     }
   ],
   "choices": [
     {
-      "text": "Lend it a soft one tonight",
+      "text": "Lend it a mud item for 1 coin",
       "need": [],
       "now": [
         {
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "On me? It's so sticky that I can't leak one puff! Good! Here's a coin for you!"
+        "text": "It's cold! It's sticky! I HATE it! Perfect! Here's a coin! You get it back tomorrow!"
       },
       "later": []
     },
@@ -90,7 +90,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "Hit it! Hit it flat! That's the way! Now I feel great! My shop is cheaper for you!"
+        "text": "HA! Look how flat it is! I'm so angry and so happy! Low prices for you!"
       },
       "later": []
     },
@@ -100,7 +100,7 @@
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "Not looking at me... that bothers me too. But not enough. Forget it."
+        "text": "Hey! Don't turn away when I'm yelling! ...Hello? I'm done yelling. Come back."
       },
       "later": []
     }

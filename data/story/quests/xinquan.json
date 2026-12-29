@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "I took on all that the neighbors owe. Take these five tags to Hoop. Don't say it was me."
+      "text": "Five neighbors owe something, and I'll pay it all. Take these tags to Hoop. Don't say who's so kind. It's me."
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "Did you deliver the tags? When you do, I'll sit even lower. It's awful."
+      "text": "Does Hoop have my five tags yet? Soon I'll owe more than anybody else! I always have more!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Hoop hangs the five new tags one by one. When it's done, the hoop sinks a little toward the Waterside."
+      "text": "Hoop hangs the five new tags on its ring, one by one. It checks each one twice."
     },
     {
       "who": "挨个儿",
-      "text": "Five new tags, all hung. The oldest tag is five more tags back now."
+      "text": "Five new tags, all for Sack. Sack now owes the most on this street. ...It will be so proud."
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "Not delivered? Then these five still sit with me. That's fine. I like to sit."
+      "text": "Hoop never got the tags? Then I'll keep them. I keep everything. It's a real problem."
     }
   ],
   "on_deliver": [

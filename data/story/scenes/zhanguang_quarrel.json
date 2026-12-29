@@ -22,29 +22,29 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Two houses on Main Street are fighting. Here they sit and eat, and the first one done loses.",
+  "stage": "Two houses on Main Street are having an eating contest. The first one to stop loses.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "A brush full of paste sits between them and rubs up food from both sides."
+      "text": "Brush, the sticky brush, sits between them with food from both sides stuck to it."
     },
     {
       "who": "沾光",
-      "text": "I'm close with both sides, and I have paint from each. Whoever wins, I win."
+      "text": "Go, left side! Go, right side! I'm best friends with both of them! Whoever wins, I win!"
     },
     {
       "who": "全场",
-      "text": "So whose side is it on?"
+      "text": "Pick a side, Brush!"
     },
     {
       "who": "沾光",
-      "text": "The middle. The middle never loses, and it reaches both tables."
+      "text": "I did! I picked the middle! From here you can reach both plates!"
     }
   ],
   "choices": [
     {
-      "text": "Pay for a bite for Brush",
+      "text": "Buy Brush a bite for 1 coin",
       "need": [
         {
           "money": 1
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "This bite is from your house. Now I'm close with three houses!"
+        "text": "You paid for my food? Now I have three best friends! And one of them has coins!"
       },
       "later": []
     },
@@ -71,7 +71,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Not one bit falls off it. Once it's gone, both houses finish at once, so nobody loses."
+        "aside": "Now the two houses can see each other. They laugh and stop eating. Nobody loses."
       },
       "later": []
     },
@@ -93,13 +93,13 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "It's no use sitting here. You weigh nothing, so neither side minds you or counts you."
+        "text": "Welcome! Nobody knows who invited us, so nobody can throw us out!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Two houses are fighting on Main Street again, and Brush is squeezed in the middle again.",
+    "stage": "The two houses are having another eating contest, and Brush cheers for both again.",
     "lines": [],
     "keep_choices": true
   },

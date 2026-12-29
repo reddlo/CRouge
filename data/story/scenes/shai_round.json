@@ -1,6 +1,6 @@
 {
   "id": "shai_round",
-  "title": "We Don't Roll",
+  "title": "Not Floating",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The wind keeps lifting Pole in the Yard. It wants one of your ball items to hold it down.",
+  "stage": "The wind keeps lifting Pole, the clothes pole. It wants one of your ball items.",
   "bind": {
     "ball": {
       "pick": "choose",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "My home is down low, where things are heavy. Up here in the Yard, one bit of wind and I float."
+      "text": "Back home, everything is heavy, and nothing moves. Here, one little wind comes by, and up I go."
     },
     {
       "who": "晒两天",
-      "text": "Give me a round one for my end, to hold me down. I'm not floating! I'm drying. Two more days."
+      "text": "Could you tie a ball item to me? Not because I'm floating! I'm just drying very high up."
     }
   ],
   "choices": [
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "It's tied on. See? I hang low just fine. I belong down low."
+        "text": "Much better. Now I'm not going anywhere. ...Until I leave, in two days."
       },
       "later": [
         {
@@ -77,13 +77,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "I'm floating again. ...That item dried out and got lighter. It's not its fault."
+            "text": "Remember the ball item you gave me? It didn't hold me down. But now we float together. It's nice."
           }
         }
       ]
     },
     {
-      "text": "Lend it a round one tonight",
+      "text": "Lend it a ball item tonight",
       "need": [],
       "now": [
         {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "One night, then you get it back. Back home we never keep a borrowed thing over two days."
+        "text": "You'll get it back tomorrow. You can trust me. I'm very good with dates."
       },
       "later": [
         {
@@ -115,13 +115,13 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "Go on, go on. I'm only here to dry for two days anyway."
+        "text": "You're busy? Me too. I have a lot of drying to do."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Pole sees the round items on your shelf and hangs a little lower.",
+    "stage": "Pole sees the ball items on your shelf again and floats a little closer.",
     "lines": [],
     "keep_choices": true
   },

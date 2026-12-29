@@ -106,7 +106,7 @@
     "days": 4,
     "inside": "Your balls can't roll out of the zone below.",
     "dent": "沿",
-    "story": "Half a door sill from Pole's old house. It wants it put back at the door of the lowest house.",
+    "story": "Pole wants this piece of its old house left at the lowest house, but nobody should know who sent it.",
     "switch": {},
     "needs_rule": "缺“正下方那段圆块滚不出去（两边都一样）”的开关，即凹痕“沿”的效果",
     "rivals": [
@@ -187,7 +187,7 @@
     "days": 3,
     "inside": "Its pieces are 15% heavier, but it stops for 1s after each drop.",
     "dent": "盖",
-    "story": "Middle Box, one of the Boxes' kids, forgot its lid when it left home.",
+    "story": "The Boxes are sending this lid down to the Bottom, because Middle Box forgot it when it left home.",
     "switch": {},
     "needs_rule": "缺“落完一块自己盖一小会儿”的开关（口状态只能由动作给，没有开关）",
     "rivals": [
@@ -221,7 +221,7 @@
     "days": 3,
     "inside": "Each time it triggers, pieces of the same shape from other zones join your heaviest pile.",
     "dent": "贴着",
-    "story": "The Boxes kept the sizes of their three kids from the day they left. They want Doc to work out their weight now.",
+    "story": "The Boxes want Doc to find out how much their three kids weigh now, from their sizes on this string.",
     "switch": {},
     "needs_rule": "缺“落块往同段同形那堆的大小补齐，有上限”的开关",
     "rivals": [
@@ -237,7 +237,7 @@
     "days": 2,
     "inside": "None of its extra time is wasted.",
     "dent": "服软",
-    "story": "A pot of something from Sack to Pole. It says on it: \"No need to pay back.\"",
+    "story": "Sack sends Pole a pot of soup to make peace, and it says \"no need to pay back\" on it.",
     "switch": {},
     "needs_rule": "缺“溢出时一点不漏地过到邻格”的开关",
     "rivals": [
@@ -253,7 +253,7 @@
     "days": 3,
     "inside": "Their pieces can't roll or be pushed into the zone below.",
     "dent": "隔着",
-    "story": "Pole asks Sack to save it a seat. It says it will be down in two days.",
+    "story": "Pole sends Sack this cloth to save its old seat, because it's coming home in two days.",
     "switch": {},
     "needs_rule": "缺“正下方那段，对面的块滚不过来也推不进来”的开关",
     "rivals": []
@@ -267,7 +267,7 @@
     "days": 2,
     "inside": "Before it triggers, your slowest item skips ahead a little.",
     "dent": "急",
-    "story": "A \"hurry up\" note from Sack to Stump. Even Sack can't say what the hurry is.",
+    "story": "Sack feels that something is missing, so it sends Stump a note that only says \"Hurry up!\"",
     "switch": {},
     "needs_rule": "缺“响之前先匀一小口水给最慢的那件”的开关",
     "rivals": [
@@ -283,7 +283,7 @@
     "days": 2,
     "inside": "Its pieces are 30% heavier, but it triggers 20% slower.",
     "dent": "站住",
-    "story": "The rock that Stump holds. It wants it hidden at Balloon's place for one night.",
+    "story": "Stump wants one night off, so Balloon should hold the rock that isn't Stump's.",
     "switch": {
       "belly": 20,
       "speed": -20
@@ -379,7 +379,7 @@
     "days": 2,
     "inside": "Each time it triggers, it adds a bubble under the zone across from it.",
     "dent": "带气",
-    "story": "Balloon's very first mad puff. It wants Bottle to taste what it was mad about back then.",
+    "story": "Balloon forgot why it's always angry, so it wants Bottle to taste its very first angry puff.",
     "switch": {},
     "needs_rule": "缺“每次落块顺带顶一口气”的开关",
     "rivals": [
@@ -429,7 +429,7 @@
     "days": 3,
     "inside": "Its drops don't set off the items next to it, and its pieces are 20% heavier.",
     "dent": "小声",
-    "story": "Bell cut what it yelled that night into a wood chip, and wants you to take it to Mat.",
+    "story": "Bell wrote down what it yelled one night, so Mat can finally read it in peace.",
     "switch": {
       "belly": 20
     },
@@ -480,7 +480,7 @@
     "days": 2,
     "inside": "Each time it triggers, the next piece from the item on the right gets heavier.",
     "dent": "添头",
-    "story": "Sack took on what the neighbors owe and wants you to bring the tags to Hoop.",
+    "story": "Sack will pay what five neighbors owe, so Hoop needs to hang these tags on its ring.",
     "switch": {},
     "needs_rule": "缺“每响一次，外侧邻居的下一块加重”的开关（boost_next 是动作不是开关）",
     "rivals": [
@@ -513,7 +513,7 @@
     "days": 4,
     "inside": "Each time your piece falls in the water, its next piece gets heavier.",
     "dent": "站住",
-    "story": "A ticket the Boxes saved up for a long time, to buy back that handle from Pawn.",
+    "story": "The Boxes saved up this ticket for many nights to get an old handle back from Pawn.",
     "switch": {},
     "needs_rule": "缺“被敲掉、滚丢的块下次响时赎回一部分”的开关",
     "rivals": [
@@ -615,7 +615,7 @@
     "days": 3,
     "inside": "Its pieces are heavier if you're heavier, and lighter if you're not.",
     "dent": "添头",
-    "story": "A gift from Brush to Jar's house. The card says \"from one on the same plank\".",
+    "story": "Brush sends Jar this gift, with a card that says they live on the same plank.",
     "switch": {},
     "needs_rule": "缺“自己低着时落得更重、高着时更轻”的按姿态加权开关",
     "rivals": [
@@ -650,7 +650,7 @@
     "days": 1,
     "inside": "Each time it triggers, it also drops a bit of mud in the inner zone.",
     "dent": "服软",
-    "story": "Leftovers that Sack can't finish. It wants you to take them to Drip.",
+    "story": "Sack cooked too much again, so Drip gets a free dinner.",
     "switch": {},
     "needs_rule": "缺“每响一次多落一小摊软块”的开关",
     "rivals": [
@@ -667,7 +667,7 @@
     "days": 2,
     "inside": "Its pieces join the heaviest pile below and take its shape.",
     "dent": "服软",
-    "story": "A layer of paste that Brush scraped off itself. It wants Flip to take a look.",
+    "story": "Brush wants Flip to find out what's left of it under all that paste.",
     "switch": {},
     "needs_rule": "缺“落块粘在同段最重那堆上，要推一起推”的开关",
     "rivals": []
@@ -727,7 +727,7 @@
     "days": 1,
     "inside": "Its pieces land in the zone with your heaviest pile.",
     "dent": "站住",
-    "story": "The wind is up, so Balloon sends a bit of rope to the Boxes to tie down their Little One.",
+    "story": "Balloon cut this off its own rope, so the Boxes can tie down Little One when it's windy.",
     "switch": {},
     "needs_rule": "缺“块和同段最重那堆拴在一起、要动一起动”的开关",
     "rivals": [
@@ -743,7 +743,7 @@
     "days": 2,
     "inside": "Each piece is followed by a small one that lands one zone in.",
     "dent": "带小",
-    "story": "The Boxes want their smallest kid taken to the Waterside for some wet air.",
+    "story": "The Boxes are sending their smallest kid to Stump at the Waterside, because wet air is good for it.",
     "switch": {},
     "needs_rule": "缺“每块后头跟一小块，落在里侧那段”的开关",
     "rivals": [

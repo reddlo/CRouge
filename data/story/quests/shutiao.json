@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "It's to buy back that handle. I saved for this ticket for many nights, in three kinds of writing."
+      "text": "This ticket gets our old handle back. We saved up for it for many nights. Please don't bend it!"
     }
   ],
   "carry": [
     {
       "who": "小的",
-      "text": "The ticket rattles in you."
+      "text": "That handle at Pawn's looks a lot like you."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Pawn takes the ticket in at its little window. The cabinet door opens a bit. The handle inside doesn't move."
+      "text": "Pawn takes the ticket and opens its cabinet, just a little. The old handle inside doesn't move."
     },
     {
       "who": "先押着",
-      "text": "A ticket? It's here. Look, right here. The door is open. That handle doesn't know you, so don't be mad at it."
+      "text": "The ticket is good, and the door is open. ...It won't come out. It's been here so long. Give it time."
     }
   ],
   "expire": [
     {
       "who": "先押着",
-      "text": "The ticket never came. Then it stays with me now."
+      "text": "The ticket never came, so the handle stays with me. ...I'm very sorry. I'm also very happy."
     }
   ],
   "on_deliver": [

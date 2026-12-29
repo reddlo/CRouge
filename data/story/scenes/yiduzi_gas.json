@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The balloon in the Yard stays big only by being mad. It sees your bubble item and wants to know who's bigger.",
+  "stage": "Balloon sees your bubble item. It's round, and it's full of air, just like Balloon. Balloon doesn't like that.",
   "bind": {
     "gas": {
       "pick": "choose",
@@ -42,11 +42,11 @@
   "lines": [
     {
       "who": "一肚子",
-      "text": "That thing is full of air too! Whose air? What is it mad about?"
+      "text": "What's THAT? It's round! It's full of air! That's what I do! That's MY thing!"
     },
     {
       "who": "一肚子",
-      "text": "It can't say, can it! ...I can't say either! But I'm bigger! Bigger is what counts!"
+      "text": "And what is it so angry about? It won't say? ...Well, I'm bigger! I'm bigger, right? RIGHT?"
     }
   ],
   "choices": [
@@ -65,12 +65,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "I blew some in! I gave it a puff! ...Am I smaller now? No. I'm not. NO!"
+        "text": "There! Now it's big and strong! ...Am I smaller now? Don't look! I'm NOT smaller!"
       },
       "later": []
     },
     {
-      "text": "Leave a bubble item with it",
+      "text": "Lend it tonight for 2 coins",
       "need": [],
       "now": [
         {
@@ -82,7 +82,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "Leave it with me? Good! We'll see who goes flat first! Here are two coins for now!"
+        "text": "Here are two coins, and it stays with me tonight! We'll see who goes flat first!"
       },
       "later": [
         {
@@ -105,13 +105,13 @@
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "Don't nod! Don't be nice! The last time somebody was nice to me, I slid down my rope twice!"
+        "text": "Was that a nod? Are you being NICE to me? Stop that! Nice makes me shrink!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Balloon is staring at your bubble item again.",
+    "stage": "Balloon is staring at your bubble item again and trying to look rounder.",
     "lines": [],
     "keep_choices": true
   },

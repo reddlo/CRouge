@@ -25,7 +25,7 @@
     ]
   },
   "weight": 3,
-  "stage": "It's windy. Pole blows flat and gets caught in Balloon's rope. It wants a heavy item to hold it down.",
+  "stage": "It's windy in the Yard. Pole, the clothes pole, blows over and gets caught in Balloon's rope.",
   "bind": {
     "big": {
       "pick": "heaviest",
@@ -35,15 +35,15 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "Great wind you have here. ...Too great. Got a heavy thing for my end?"
+      "text": "Nice wind today. ...Too nice. Do you have something heavy for me? Quickly, please?"
     },
     {
       "who": "一肚子",
-      "text": "Who's pulling my rope? That pole? ...Good! Pull more! I needed to get mad!"
+      "text": "WHO'S pulling my rope? Is that you, Pole? Good! Keep pulling! I wasn't angry enough today!"
     },
     {
       "who": "晒两天",
-      "text": "I'm not pulling, I'm floating. ...No, wait, I'm not floating. I'm drying."
+      "text": "I'm not pulling. I'm floating. ...I mean, drying. I'm drying sideways."
     }
   ],
   "choices": [
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "Yes! Good step! A tight rope makes me mad, and mad makes me big! Step again!"
+        "text": "YES! Step on it! I'm so angry! This is the best day of my life!"
       },
       "later": []
     },
     {
-      "text": "Untie their ropes",
+      "text": "Untie them and grab what falls",
       "need": [
         {
           "free_cell": 1
@@ -87,7 +87,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Pole floats off to the next yard over. A small item that was drying on it lands by your feet."
+        "aside": "Pole floats away over the next yard. One of its small items drops down right next to you."
       },
       "later": [
         {
@@ -95,13 +95,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "The next yard has good wind too. ...I mean, I'm back."
+            "text": "You untied me yesterday, so I finally left! I got all the way to the next yard. ...I'm back."
           }
         }
       ]
     },
     {
-      "text": "Hang {big} on Pole's end",
+      "text": "Hang {big} on Pole tonight",
       "need": [],
       "now": [
         {
@@ -110,7 +110,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "That holds me. Today I'm closer to the low side than ever. ...A tiny bit closer still counts."
+        "text": "Ahh. So heavy. I'm almost on the ground. This is just like home."
       },
       "later": [
         {
@@ -129,7 +129,7 @@
     }
   ],
   "seen_again": {
-    "stage": "Pole blows out flat again, and somebody yells at the other end of the rope.",
+    "stage": "Pole is stuck in a rope again, and somebody is yelling about it.",
     "lines": [],
     "keep_choices": true
   },
@@ -141,15 +141,15 @@
         0,
         2
       ],
-      "stage": "It's windy in the Yard again. Pole blows out flat and gets caught by a rope. It's Balloon's rope again.",
+      "stage": "It's windy in the Yard again. Pole blows over and gets caught in Balloon's rope. Balloon was waiting for it.",
       "lines": [
         {
           "who": "晒两天",
-          "text": "You held me down last time, and I remember. Today I'll dry by myself."
+          "text": "Last time, you held me down with something heavy. Today I'll do it alone. ...Look, I can't."
         },
         {
           "who": "一肚子",
-          "text": "Who's pulling my rope? Pole again? This one doesn't count!"
+          "text": "Who's pulling my rope? Pole AGAIN? I was already angry about something else!"
         }
       ]
     },
@@ -157,15 +157,15 @@
       "last": [
         1
       ],
-      "stage": "It's windy in the Yard again. Pole blows out flat, but this time the rope is tied to its own pole.",
+      "stage": "It's windy in the Yard again. Pole blows over, but this time it's holding on to itself.",
       "lines": [
         {
           "who": "晒两天",
-          "text": "Last time I floated over to the next yard. ...I mean, I'm back."
+          "text": "Last time you untied me, I flew to the next yard. It's just like this one, only windier."
         },
         {
           "who": "一肚子",
-          "text": "I'm holding my own rope now! Nobody unties it!"
+          "text": "This time I'm holding my own rope! Nobody can untie it! ...Nobody even wants to? RUDE!"
         }
       ]
     }

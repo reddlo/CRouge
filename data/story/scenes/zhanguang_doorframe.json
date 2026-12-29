@@ -20,20 +20,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Brush stands at Jar's door. Its paint spot lines up with the bare spot on the frame.",
+  "stage": "Brush, the sticky brush, stands at Jar's door. The paint on Brush fits a bare spot on the door frame.",
   "bind": {},
   "lines": [
     {
       "who": "沾光",
-      "text": "See? It matches, not a bit off. So what are Jar and I to each other? You say it."
+      "text": "Look, it fits! The paint on me is from Jar's door! So what are Jar and I? Friends! Right, Jar?"
     },
     {
       "who": "封口",
-      "text": "The door frame has nothing to do with me. The paint also has nothing to do with me."
+      "text": "No. That is my door. That was my paint. Please step back."
     },
     {
       "who": "沾光",
-      "text": "Did you hear that? It answered me! Would it answer if we weren't close?"
+      "text": "Did you hear that? Jar talked to me! It even said \"please\"!"
     }
   ],
   "choices": [
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "The paint is back. Here are two coins. Thank you. Please do not talk about this."
+        "text": "The paint is back. Here are two coins. Next time, please do not bring the brush."
       },
       "later": []
     },
@@ -79,7 +79,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "Stay a bit longer. Anybody passing by will think the three of us are one house."
+        "text": "This is great! Three friends together! You, me, and Jar behind a closed door!"
       },
       "later": []
     },
@@ -90,13 +90,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The other side of the frame has a bare spot too, an older one. Brush doesn't have that paint."
+        "aside": "There's another bare spot here, a much older one. That paint isn't anywhere on Brush."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Brush is standing under Jar's sign again.",
+    "stage": "Brush is at Jar's closed door again, telling it about its day.",
     "lines": [],
     "keep_choices": true
   },

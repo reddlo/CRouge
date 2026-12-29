@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Stump at the Waterside holds a rock that isn't its own. It sees the late delivery still inside your item.",
+  "stage": "Stump, a short stump, holds a rock that isn't its own. It sees the late delivery that you still have.",
   "bind": {
     "bottle": {
       "pick": "first",
@@ -43,16 +43,16 @@
   "lines": [
     {
       "who": "拿着呢",
-      "text": "You were holding something for somebody too? And nobody came for it? ...Then we're the same."
+      "text": "You still have that delivery? And it isn't yours? ...This rock isn't mine. We're the same."
     },
     {
       "who": "拿着呢",
-      "text": "I'll teach you a line. If somebody asks, say, \"Nobody ever came for it.\" Say it like you wish they would."
+      "text": "If somebody asks, just say, \"Nobody came for it.\" I've said it for 2000 nights. Now you try."
     }
   ],
   "choices": [
     {
-      "text": "Learn Stump's line",
+      "text": "Practice Stump's line",
       "need": [],
       "now": [
         {
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "\"Nobody ever came for it.\" ...See? Say it enough and it stops hurting."
+        "text": "Say, \"Nobody came for it.\" ...You didn't say anything. That's even better."
       },
       "later": []
     },
@@ -85,21 +85,21 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "This rock? ...So that's why my house always felt like something was missing."
+        "text": "That's my rock! It's from the hole next to my seat! Here, six coins for finding it!"
       },
       "later": [
         {
           "after": "meet:撑着",
           "say": {
             "who": "撑着",
-            "text": "The rock is back in its hole, and it fits just right. No wonder something felt missing for 2000 nights."
+            "text": "The rock you found is back in its hole. It fits! For 2000 nights I thought I was just hungry."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "Ask who Stump waits for",
+      "text": "Wait with Stump for the owner",
       "need": [],
       "now": [
         {
@@ -115,13 +115,13 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "Waiting? I'm not waiting. I'm just holding it. ...Take this coin, and don't say I'm waiting."
+        "text": "I'm not waiting for anybody. I'm just holding it. ...Take this coin and wait somewhere else."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Stump looks at your shelf, then moves over to make room for you.",
+    "stage": "Stump sees that old delivery in your item again and moves over to make room for you.",
     "lines": [],
     "keep_choices": true
   },

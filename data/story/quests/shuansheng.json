@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "一肚子",
-      "text": "The wind is up! Take this to the Boxes and tie down their Little One! It rolls around and it's SO noisy!"
+      "text": "Take this rope to the Boxes! Tie down that Little One before the wind takes it! It's so NOISY!"
     }
   ],
   "carry": [
     {
       "who": "一肚子",
-      "text": "Did you deliver the rope? The wind is up! ...I mean, it's noisy."
+      "text": "Does Little One have my rope yet? It's getting WINDY! ...And noisy! I only care about the noisy part!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The Boxes tie one end to Little One and the other end to their inner step. Little One stops rolling."
+      "text": "The Boxes tie one end to Little One and the other end to themselves. Now it can't roll away."
     },
     {
       "who": "小的",
-      "text": "A rope."
+      "text": "This rope feels angry. I like it."
     },
     {
       "who": "隔代",
-      "text": "A rope is good. With a rope, it can't run far."
+      "text": "How nice of Balloon! With this, it can't get lost. ...We should have had three more of these."
     }
   ],
   "expire": [
     {
       "who": "一肚子",
-      "text": "Not delivered? Good! It can be noisy, and I can be mad!"
+      "text": "Little One never got my rope? GREAT! Now I can be angry at the wind, at the noise, AND at you!"
     }
   ],
   "on_deliver": [],

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "沾光",
-      "text": "The card says \"from one on the same plank\". Really we're two planks apart. Give it to Jar and say we're close."
+      "text": "Take this gift to Jar! The card says we live on the same plank. It's just a very long plank."
     }
   ],
   "carry": [
     {
       "who": "沾光",
-      "text": "Did you deliver it? Tell me when you do, so I can tell everybody."
+      "text": "Did Jar like my gift? Did it say my name? I've already told everybody that it did!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "The gift sits at Jar's door until late in the day. After dark it's gone, and there's one more line on the sign."
+      "text": "The gift sits at Jar's door all day. After dark, it's gone, and there's a new line on Jar's sign."
     },
     {
       "who": "封口",
-      "text": "One gift, taken in. The name on the card has nothing to do with me."
+      "text": "\"One gift, received. I do not know who sent it. I do not know any brush. It is a nice gift.\""
     }
   ],
   "expire": [
     {
       "who": "沾光",
-      "text": "Not delivered? That's fine, I'll just say it was. I still have Jar's paint on me."
+      "text": "Jar never got my gift? That's fine! I'll just tell everybody that Jar loved it!"
     }
   ],
   "on_deliver": [],

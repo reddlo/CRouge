@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "I remembered something. Not what it is. Just that something of mine is missing. Take this to Stump."
+      "text": "Something of mine is missing, but I don't know what. Give Stump this note. It says \"Hurry up!\""
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "Did you deliver the note? Don't rush. I still don't know what's missing."
+      "text": "Does Stump have my note yet? No rush. ...Well, the note says to rush. So rush a little."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Stump puts the note under its rock. Then it pulls it out for one more look and puts it back."
+      "text": "Stump reads the note very slowly. \"Hurry up!\" Then it hides the note under its rock."
     },
     {
       "who": "拿着呢",
-      "text": "Hurry up with what? ...This rock I'm holding isn't mine. Don't tell anybody."
+      "text": "Hurry up with what? I don't know anything about a rock. ...Oh. The note doesn't say \"rock\"."
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "The note never got there? Then I'll sit a while more and think."
+      "text": "Stump never got my note? Oh well. I forgot what's missing anyway. ...It was something big, I think."
     }
   ],
   "on_deliver": [

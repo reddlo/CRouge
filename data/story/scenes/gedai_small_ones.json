@@ -32,7 +32,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Boxes' Little One has no friend, so the Boxes ask you for a small item.",
+  "stage": "Little One, the smallest of the Boxes, has nobody to play with.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -53,11 +53,11 @@
   "lines": [
     {
       "who": "隔代",
-      "text": "So many small ones! Did you raise them all? Give my Little One a friend."
+      "text": "So many small items! Could one come and play? Little One is all alone in here."
     },
     {
       "who": "隔代",
-      "text": "It rolls around in me all by itself. I say it's learning to walk."
+      "text": "It rolls around in us all day, all by itself. We say it's learning to walk. It's just bored."
     },
     {
       "who": "小的",
@@ -70,7 +70,7 @@
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes stop to listen for Little One. It's quiet in there today.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -80,7 +80,7 @@
   ],
   "choices": [
     {
-      "text": "Give the Boxes a 1-slot item",
+      "text": "Give Little One a 1-slot item",
       "need": [],
       "now": [
         {
@@ -92,8 +92,8 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "Got a friend.",
-        "aside": "The Boxes look for a long time and say, \"It looks like...\" They don't say who."
+        "text": "Hello. I'm Little One.",
+        "aside": "\"It's like before,\" say the Boxes. Then they get very quiet."
       },
       "later": [
         {
@@ -101,7 +101,7 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "They rolled around in me all night. So noisy. ...Noisy is good."
+            "text": "Little One and your small item rolled around in us all night! We didn't sleep at all. ...It was wonderful!"
           }
         }
       ],
@@ -131,7 +131,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Yes, let it grow inside a big one. When it gets stuck in there, it's all grown up."
+        "text": "A small one inside a big one! Now that's what we call a home."
       },
       "later": []
     },
@@ -149,13 +149,13 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "We can't look? Okay, okay. We're the same with ours."
+        "text": "You're hiding your small ones from us? ...We understand. We should have hidden ours."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "The Boxes come up close again and count the 1-slot items on your shelf.",
+    "stage": "The Boxes are back, and they count the small items on your shelf one by one.",
     "lines": [],
     "keep_choices": true
   },

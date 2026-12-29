@@ -22,16 +22,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Boxes want Little One taken to the Waterside for some wet air, in two days.",
+  "stage": "The Boxes want their smallest kid, Little One, to see the Waterside.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "I hear life is good at the Waterside, and the air is wet. Two days there, and Little One will grow fast."
+      "text": "The air is wet at the Waterside. Wet air is great for growing boxes! We read that on a box."
     },
     {
       "who": "小的",
-      "text": "Too far.",
+      "text": "I like it here.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -40,11 +40,11 @@
     },
     {
       "who": "隔代",
-      "text": "Far is good. My three middle boxes each went farther than the last."
+      "text": "It's good to go far from home. All our kids go far. We never cry about it. Never."
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes wait for Little One to complain. It doesn't. It's quiet inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -54,7 +54,7 @@
   ],
   "choices": [
     {
-      "text": "Take Little One there",
+      "text": "Take Little One to the water",
       "need": [
         {
           "belly_empty": 1
@@ -70,17 +70,17 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Keep it safe. If it rolls on the way, let it roll. ...No, do stop it."
+        "text": "You have two days. If it rolls away, let it roll! It has to learn. ...No! Catch it! Please!"
       },
       "later": []
     },
     {
-      "text": "Put Little One back",
+      "text": "Put Little One back inside",
       "need": [],
       "now": [],
       "reply": {
         "who": "隔代",
-        "text": "It's back? ...Good. Two more days of growing. When it gets stuck in me, it's all grown up."
+        "text": "It's staying home? What a shame. What a terrible shame. ...Quick, close the lid."
       },
       "later": []
     }

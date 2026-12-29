@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pole unties an old cloth from its end. It wants you to take it to Sack to save a seat.",
+  "stage": "Pole, the clothes pole, wants to save its old seat at the Waterside.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "Give this cloth to Sack and let it sit on it for now. It saves my seat. I'll be down in two days."
+      "text": "Sack sits in my old seat now. Give it this cloth to sit on. It means the seat is still mine."
     },
     {
       "who": "晒两天",
-      "text": "Back home we save seats with a cloth. If you use a rock, it means you're not coming back."
+      "text": "Back home, a cloth on a seat means \"I'm coming back.\" And I am. In two days."
     }
   ],
   "choices": [
@@ -52,7 +52,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Keep it folded. If it opens up, everybody sees how many nights this cloth was soaked."
+        "text": "Keep it folded, please. I washed it 2000 nights ago, and it's still drying."
       },
       "later": []
     },
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Here? Why save a seat here? This isn't my home. ...Fine, leave it."
+        "text": "Not here! Now it looks like I live here! ...It does look nice. Fine. Low prices today."
       },
       "later": []
     },
@@ -81,13 +81,13 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "Back on is right, too. I'm not staying, so I don't need a seat here."
+        "text": "You're right. I'll take it down there myself. In two days."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Pole starts to untie the cloth again, gets halfway, and ties it back.",
+    "stage": "Pole unties its old cloth again, ties it back on, and unties it.",
     "lines": [],
     "keep_choices": true
   },

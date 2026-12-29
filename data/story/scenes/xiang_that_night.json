@@ -21,20 +21,20 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "It's almost night. Bell calls out tonight's fights for the whole street. Then it has one more thing, just for you.",
+  "stage": "It's almost night, so Bell is yelling out tonight's fights for the whole street.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "TONIGHT IT'S {foe} AGAINST YOU! ...That was for everybody. This next part is for you."
+      "text": "TONIGHT it's {foe} against the HANDLE! ...Okay. The next part is only for you."
     },
     {
       "who": "响得很",
-      "text": "One night long ago, somebody was hitting something. Again, and again. I yelled all night."
+      "text": "One night long ago, I heard somebody hitting something. Bang! Bang! Bang! So I yelled all night!"
     },
     {
       "who": "响得很",
-      "text": "And they said, \"Bell is just making noise again.\""
+      "text": "And you know what they all said? \"It's just Bell making noise again.\" Nobody even got up!"
     }
   ],
   "choices": [
@@ -51,7 +51,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "31 hits! I counted! ...The whole Yard heard me count, and still nobody came to ask."
+        "text": "29! 30! 31! That's how many hits I heard! And nobody ever asked me. Only YOU!"
       },
       "later": []
     },
@@ -71,7 +71,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Dong. Everybody turns to look, so Bell just goes on calling out tonight's fights."
+        "aside": "Dong! Your rival is so surprised that it drops everything. Now it has to start over."
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       "now": [],
       "reply": {
         "who": "响得很",
-        "text": "Darker won't help. I just don't have a quiet voice."
+        "text": "It's dark now, and I'm STILL loud! So it's not the light! It's ME!"
       },
       "later": [
         {
@@ -89,7 +89,7 @@
           "until": "once",
           "say": {
             "who": "响得很",
-            "text": "It was pitch dark last night, and I still couldn't be quiet! They said I was just making noise again!"
+            "text": "I tried to tell you a secret in the dark last night. The whole street woke up! They said I'm just noise."
           }
         }
       ]

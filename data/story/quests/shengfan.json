@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "Help me eat some. I have no more room here. Take it to Drip. No, not that pot."
+      "text": "Please take this pot to Drip! I have too much soup. No, not that pot! That's my breakfast."
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "Did you deliver the food? It's not as good cold. Give it to Drip cold anyway."
+      "text": "Did Drip get my soup yet? Hurry, it's best when it's hot! ...It was hot two days ago."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Drip eats bite by bite. Halfway, the pot leaks empty, and the leftovers run down the gap."
+      "text": "Drip eats as fast as it can. But the soup runs out through its leak even faster, and down the gap."
     },
     {
       "who": "浅浅",
-      "text": "Yes, yes, I'll eat. ...The pot leaks. Lucky for the ones under the planks."
+      "text": "That was so good! I think! Most of it went right through me! Somebody under the planks is very happy now!"
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "Not delivered? Then I'll eat it myself. It's awful, I'm even heavier."
+      "text": "Drip never got the soup? Then I have to eat it all myself. How sad. Where's my spoon?"
     }
   ],
   "on_deliver": [

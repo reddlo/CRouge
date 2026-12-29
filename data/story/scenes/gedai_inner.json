@@ -1,6 +1,6 @@
 {
   "id": "gedai_inner",
-  "title": "Calling from Inside",
+  "title": "Who's in There?",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "free_cells_min": 1
   },
   "weight": 3,
-  "stage": "The Boxes stop at your shelf. One big item has a small one inside. They want to know if the small one is okay.",
+  "stage": "The Boxes, boxes inside boxes, look at your shelf. One of your big items has a small one inside!",
   "bind": {
     "host": {
       "pick": "first",
@@ -49,20 +49,20 @@
   "lines": [
     {
       "who": "隔代",
-      "text": "How many nights has it been in there? When it rattles, is that its own idea, or does it just follow the big one?"
+      "text": "Oh, there's a little one in there! Does it sleep well? Does it rattle at night? Is it warm enough?"
     },
     {
       "who": "小的",
-      "text": "Wants out."
+      "text": "It wants out."
     },
     {
       "who": "隔代",
-      "text": "Nonsense, it never said that. ...Did it say that?"
+      "text": "No, it doesn't! It loves it in there! ...Did it say something to you?"
     }
   ],
   "choices": [
     {
-      "text": "Take {inner} out by itself",
+      "text": "Take {inner} out on its own",
       "need": [
         {
           "free_cell": 1
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Dress warm when you live on your own. I told my Second Box the same thing the day it left."
+        "text": "It's out on its own, and stronger! ...Our kids left home, too. We told them to dress warm."
       },
       "later": [
         {
@@ -99,7 +99,7 @@
           ],
           "say": {
             "who": "隔代",
-            "text": "You're good with little ones. I raised my three the same way. Then they grew up and left."
+            "text": "How is that small item you let out? Our three kids left home, too. We're very proud. Very, very proud."
           }
         }
       ]
@@ -127,7 +127,7 @@
           ],
           "say": {
             "who": "隔代",
-            "text": "So your little one is shut in for good, like mine? ...Good for it. The ones inside all do great."
+            "text": "Yesterday you closed that small item in for good. ...That's fine. The ones inside are always safe. Right?"
           }
         }
       ]
@@ -148,7 +148,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Little One goes in. The Boxes stand outside and don't leave all night."
+        "aside": "Little One climbs in. The Boxes wait next to your shelf all night and don't sleep at all."
       },
       "later": [
         {
@@ -156,7 +156,7 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "Water sounds in there. Jar's place had none."
+            "text": "I heard water inside your item. I never hear water inside Jar."
           },
           "do": [
             {
@@ -173,7 +173,7 @@
     }
   ],
   "seen_again": {
-    "stage": "The Boxes count how many of your items have small ones inside, and say nothing.",
+    "stage": "The Boxes are back, counting your items with small ones inside and saying nothing.",
     "lines": [],
     "keep_choices": true
   },

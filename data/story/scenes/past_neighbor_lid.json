@@ -26,7 +26,7 @@
     }
   },
   "weight": 3,
-  "stage": "A new house moved in by the Bottom and gets the water first now. Sack is scared.",
+  "stage": "A new house with a lid gets all the water now. Sack, the big sack, gets none.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "It's awful! The water stopped coming to me! My mouth has been open for 2000 nights, and now it's almost shut!"
+      "text": "For 2000 nights I was too full to close my mouth. Now it's closing by itself! I'm getting thin!"
     },
     {
       "who": "撑着",
-      "text": "If it shuts, nothing more can get in. Quick, put something in to hold it open!"
+      "text": "If it closes, how will I ever get more things? Quick, put something in! Anything! Something nice!"
     }
   ],
   "choices": [
     {
-      "text": "Put an item in Sack's mouth",
+      "text": "Put in an item for 6 coins",
       "need": [
         {
           "has": {
@@ -66,7 +66,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "There, there, it won't shut now. That's better. ...Take these six coins. It's awful."
+        "text": "Mmm. Much better. My mouth is open again. Here, six coins. I feel rich already."
       },
       "later": []
     },
@@ -84,7 +84,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Dong. Nobody answers. The sign on the door says \"Please do not lift\", in your own writing."
+        "aside": "Nobody answers. The sign on the door says \"Please do not lift.\" It's in your own writing."
       },
       "later": []
     },
@@ -94,7 +94,7 @@
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "Go on, then. My mouth is almost shut and I can hardly talk..."
+        "text": "You're leaving? But my mouth is almost cl... Mmf! Mmmf!"
       },
       "later": [
         {
@@ -102,14 +102,14 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "When you left yesterday, my mouth opened up a little by itself. Can you hear me better? It's awful."
+            "text": "You left me yesterday with my mouth almost closed! Then I thought about dinner, and it opened right up."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The house next door still has its lid on, and Sack's mouth won't shut again.",
+    "stage": "The new house with the lid is still there, and Sack's mouth is almost closed again.",
     "lines": [],
     "keep_choices": true
   },

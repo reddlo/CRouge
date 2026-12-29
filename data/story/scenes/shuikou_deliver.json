@@ -1,6 +1,6 @@
 {
   "id": "shuikou_deliver",
-  "title": "At the Waterside",
+  "title": "A Bag from Jar",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -22,16 +22,16 @@
     ]
   },
   "weight": 10,
-  "stage": "You bring Jar's bag to the Waterside. Sack sits at its door with its mouth too full to close.",
+  "stage": "You bring Jar's bag to Sack, the big sack at the Waterside. Sack is much too full, but it wants the bag.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "From Jar? For me? Oh no, one more thing. It's awful. Put it there. No, not there."
+      "text": "For me? From Jar? Oh no, I have no room at all! ...Put it there. No, not there. There."
     },
     {
       "who": "撑着",
-      "text": "My wall has been loose for many nights, so nails are just right. Funny, how did Jar know it was loose?"
+      "text": "Nails! My wall has been loose for so many nights! Funny. How did Jar know? I never told anybody."
     }
   ],
   "choices": [
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Four in a row, just right. I'll nail it up tonight. One more thing to own. It's awful."
+        "text": "Four long nails! I'll put them in tonight, all in a row. Now I own nails, too!"
       },
       "later": [
         {
@@ -62,18 +62,18 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "The wall is nailed up, four in a row, and flat as can be. It's awful. I don't even rock when I sit."
+            "text": "Those four nails you gave me are in my wall, all in a row. Nothing moves here now. Not even me."
           }
         }
       ]
     },
     {
-      "text": "Keep it and come back tomorrow",
+      "text": "Keep the bag for now",
       "need": [],
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "No rush. My mouth won't close anyway, so what's one more night of leaking?"
+        "text": "Take your time. That wall has been loose forever. One more night won't hurt."
       },
       "later": []
     },
@@ -93,7 +93,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "Four long nails in a row. My back has four holes in a row too. Those are just worn spots."
+        "text": "Four long nails? Funny. I have four holes in my back, all in a row. Just old age."
       },
       "later": [
         {
@@ -117,7 +117,7 @@
           "after": "day:7",
           "say": {
             "who": "封口",
-            "text": "Somebody opened a bag of mine. I won't talk about that. Today we need to talk."
+            "text": "Somebody opened my bag and showed it to Mat. That was not allowed. Today we need to talk."
           },
           "until": "once"
         },
@@ -125,7 +125,7 @@
           "after": "night8",
           "say": {
             "who": "垫子",
-            "text": "You showed me those four nails. If four pop out tonight, that far apart, I'll know them."
+            "text": "Remember those four nails you showed me? If four nails pop out tonight, I want to see if they fit my back."
           },
           "until": "once"
         }
@@ -147,15 +147,15 @@
       "last": [
         0
       ],
-      "stage": "You bring another bag from Jar to the Waterside. The nail heads by Sack's door are loose again.",
+      "stage": "You bring Sack another bag from Jar. The four nails in Sack's wall are loose again.",
       "lines": [
         {
           "who": "撑着",
-          "text": "For me again? I nailed up the last four, and they came loose."
+          "text": "Another bag from Jar? Good! The last four nails are loose again, and so is my wall."
         },
         {
           "who": "撑着",
-          "text": "Put it here. No, not there."
+          "text": "Put it here. No, there. No, here. ...I'll just hold it."
         }
       ]
     },
@@ -164,15 +164,15 @@
         1,
         2
       ],
-      "stage": "You bring Jar's bag to the Waterside. There's still a gap by Sack's door.",
+      "stage": "You bring Sack another bag from Jar. The wall in Sack's house is still loose.",
       "lines": [
         {
           "who": "撑着",
-          "text": "You didn't give me the last bag. I waited all night."
+          "text": "You never gave me the last bag! I sat here all night and waited. I was sitting anyway, but still!"
         },
         {
           "who": "撑着",
-          "text": "My wall has been loose for many nights, so these will fix it."
+          "text": "My wall is still loose, so I really need these. Give! I mean, please give!"
         }
       ]
     }

@@ -32,20 +32,20 @@
     }
   },
   "weight": 20,
-  "stage": "Pole, the clothes pole in the Yard, wants you to drop something off.",
+  "stage": "Pole, a tall clothes pole, has something for you to carry.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "I'm not staying, two more days, tops. I only unpacked this half door sill from my old house."
+      "text": "I'm leaving in two days. But this has to go down before me. It's half a door sill from my old house."
     },
     {
       "who": "晒两天",
-      "text": "Back home every door has a Wall. A ball rolls up to it and just stops."
+      "text": "Back home, every door has one. It works like a Wall. A ball rolls up to it and stops."
     },
     {
       "who": "晒两天",
-      "text": "Could you leave it at the lowest house on your way? Don't say who sent it."
+      "text": "Could you take it to the lowest house on your way? And please don't say who sent it."
     }
   ],
   "choices": [
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "With that inside, balls under that item can't roll away. Every house had one back home."
+        "text": "Thank you. With that inside, balls under that item can't roll away. They have to stay with you."
       },
       "later": []
     },
@@ -79,7 +79,7 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "Heavy, right? Everything is heavy back home. Over 2000 nights here, and it's still heavy."
+        "text": "Heavy, right? Everything from my home is heavy. ...I was heavy too, once."
       },
       "later": [
         {
@@ -87,7 +87,7 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "You held that door sill yesterday. So will you take it? If not, I'll hang on to it two more days."
+            "text": "You held my door sill yesterday. Do you want to take it today? If not, I can wait two more days."
           }
         }
       ]
@@ -107,7 +107,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "You can keep the cloth. The wood... I'll hold on to it for two more days."
+        "text": "Just the cloth? Nobody ever wants the wood. ...Good prices for you anyway."
       },
       "later": []
     }

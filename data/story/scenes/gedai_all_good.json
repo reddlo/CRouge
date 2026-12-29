@@ -1,6 +1,6 @@
 {
   "id": "gedai_all_good",
-  "title": "Same Words Again",
+  "title": "News from the Kids",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -26,12 +26,12 @@
     ]
   },
   "weight": 3,
-  "stage": "Pipe carries messages and is passing the Yard. The Boxes stop it to ask about their three kids at the Bottom.",
+  "stage": "Pipe, a bent pipe, carries messages. The Boxes, boxes inside boxes, stop it to ask about their three kids.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "Any news from my three middle boxes? They live in the lowest house now, so they're very busy."
+      "text": "Any news from our three kids? They live in the lowest house now, down at the Bottom."
     },
     {
       "who": "过堂",
@@ -39,7 +39,7 @@
     },
     {
       "who": "小的",
-      "text": "Same again.",
+      "text": "It always says that.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -48,12 +48,12 @@
     },
     {
       "who": "隔代",
-      "text": "See? Not one word has changed, so it must be true."
+      "text": "The same two words every time! That's how you know it's true!"
     }
   ],
   "choices": [
     {
-      "text": "Follow Pipe",
+      "text": "Follow Pipe and listen",
       "need": [],
       "now": [
         {
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "No opinion. ...But I heard this on the way: tomorrow night it's {next_foe}. I really heard that."
+        "text": "Why are you following me? ...Fine, here's some news: tomorrow you fight {next_foe}. Now go!"
       },
       "later": []
     },
@@ -84,12 +84,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The bend makes half a sound, like something is stuck in there, and Pipe walks faster."
+        "aside": "Something rattles in the bend, like half a message got stuck there. Pipe hurries away."
       },
       "later": []
     },
     {
-      "text": "Pay the Boxes 1 coin, ask again",
+      "text": "Pay 1 coin to ask Pipe again",
       "need": [
         {
           "money": 1
@@ -105,14 +105,14 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "\"All good.\" You get the same two words for one coin.",
-        "aside": "The Boxes put the coin in their smallest box."
+        "text": "\"All good.\" One coin, please.",
+        "aside": "The Boxes are so happy that they ask Pipe to say it again."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Pipe passes the Yard again, and the Boxes block its way again.",
+    "stage": "Pipe passes the Yard again, but the Boxes are already standing in its way.",
     "lines": [],
     "keep_choices": true
   },

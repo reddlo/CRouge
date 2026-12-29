@@ -1,6 +1,6 @@
 {
   "id": "gedai_lowplace",
-  "title": "Been Down Low?",
+  "title": "Where Are the Kids?",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 10,
-  "stage": "The Boxes are a stack of boxes, big to small, with three missing in the middle. They stop you to ask about their kids.",
+  "stage": "The Boxes are boxes inside boxes, but three in the middle are missing.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "My three middle boxes all moved to the lowest house. Go take a look for me."
+      "text": "Our three middle kids moved to the lowest house. Could you look for them?"
     },
     {
       "who": "小的",
-      "text": "Never came back.",
+      "text": "They never came back.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "They say they're busy. That door is so small, the three of them had to take off their handles to fit."
+      "text": "They're just busy! The door there is so small that they had to take off their handles to get in."
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes wait for Little One to answer. No sound comes from inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -52,7 +52,7 @@
   ],
   "choices": [
     {
-      "text": "Stand facing the Bottom",
+      "text": "Look down toward the Bottom",
       "need": [],
       "now": [
         {
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Yes, that way. If you see them, say all is well at home. Don't say I asked."
+        "text": "Can you see them from here? No? ...They must be inside. Being busy."
       },
       "later": [
         {
@@ -69,13 +69,13 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "You faced that way. Plank didn't move."
+            "text": "You looked for them yesterday. Thank you."
           }
         }
       ]
     },
     {
-      "text": "Look at the floating boxes",
+      "text": "Search the empty floating boxes",
       "need": [],
       "now": [
         {
@@ -87,17 +87,17 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Those aren't mine. Mine have handles. ...They used to."
+        "text": "Those boxes aren't ours. Ours have handles. ...Had handles. Take the lining if you want."
       },
       "later": []
     },
     {
-      "text": "Show Little One your handle",
+      "text": "Let Little One look at you",
       "need": [],
       "now": [],
       "reply": {
         "who": "小的",
-        "text": "Empty. Like the floating ones."
+        "text": "You're empty. Like the boxes floating out there."
       },
       "later": [
         {
@@ -136,15 +136,15 @@
       "last": [
         0
       ],
-      "stage": "The Boxes are still in the Yard, looking toward the lowest house. There are a few more empty boxes floating in the Yard.",
+      "stage": "The Boxes are still looking down toward the lowest house. More empty boxes are floating around the Yard now.",
       "lines": [
         {
           "who": "隔代",
-          "text": "You stood facing that way last time. The door is small, right? My three could fit in."
+          "text": "Last time, you looked down there for us. Did you see how small that door is? Our three fit right in!"
         },
         {
           "who": "小的",
-          "text": "You again."
+          "text": "You came back. They didn't."
         }
       ]
     },
@@ -153,15 +153,15 @@
         1,
         2
       ],
-      "stage": "The Boxes are still in the Yard. They want you to go see their three kids at the Bottom.",
+      "stage": "The Boxes are still in the Yard. They still want somebody to look for their three kids at the Bottom.",
       "lines": [
         {
           "who": "隔代",
-          "text": "Have you been down low? I asked you last time, and you didn't face that way."
+          "text": "Have you been down there yet? We asked you last time, and you didn't even look that way."
         },
         {
           "who": "小的",
-          "text": "Just got here. Again."
+          "text": "Nobody ever looks."
         }
       ]
     }

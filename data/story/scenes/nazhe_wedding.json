@@ -25,20 +25,20 @@
     ]
   },
   "weight": 3,
-  "stage": "A Waterside house is having a party and wants Stump in the best seat. Stump won't go, so Brush wants to.",
+  "stage": "Stump, who holds a big rock, got the best seat at a party. Brush, who's sticky, got no seat.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "No, no. They asked for this rock, not for me. And the rock isn't even mine."
+      "text": "They don't want me at the party. They want the rock. They think it's mine, so they think I'm rich."
     },
     {
       "who": "沾光",
-      "text": "If Stump won't sit there, I will! I'll stick to the rock and go in. We came together, so it's not a lie."
+      "text": "Then I'll take the rock to the party! I'm already stuck to it. See? We came together!"
     },
     {
       "who": "拿着呢",
-      "text": "Get off! ...Slowly. Don't tip the rock."
+      "text": "Get off my rock! ...It's not my rock. Get off the rock!"
     }
   ],
   "choices": [
@@ -52,7 +52,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "Peel slowly! I just rubbed this paint on, and we're not close yet!"
+        "text": "Ow! Slowly! The rock and I were just getting to know each other!"
       },
       "later": []
     },
@@ -67,7 +67,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You sit down, and the whole table tips up. The house hurries off to ask Stump again."
+        "aside": "You're so light that your end of the bench goes up. They give you two coins to get off."
       },
       "later": []
     },
@@ -89,13 +89,13 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "The door is a good spot. Nobody can tell which of us is the guest and which is the empty one."
+        "text": "This is better than the party. No noise. No questions. Just you, me, and the rock."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "There's another party at the Waterside, and Stump sits at the door again.",
+    "stage": "There's another party at the Waterside, and Stump sits outside again.",
     "lines": [],
     "keep_choices": true
   },

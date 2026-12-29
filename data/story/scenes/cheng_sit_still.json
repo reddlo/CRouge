@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "A big sack lives at the Waterside. Its mouth won't close, and things keep spilling out. It wants you to take one.",
+  "stage": "Sack is a big sack by the water. It's so full that its mouth won't close. It wants you to take something.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "It's awful, I have half a house more stuff and no room. Pick one and take it. Not that one. Not that one either."
+      "text": "Help! I have too many things and no room. Take one! ...Not that one. No, not that one, either."
     },
     {
       "who": "撑着",
-      "text": "I didn't do a thing. I just sat for a while one night, and then the water started coming to my house."
+      "text": "I never did anything to get rich. One night I just sat down here, and the water has come to me ever since."
     }
   ],
   "choices": [
     {
-      "text": "Pick the one it loves most",
+      "text": "Take the big one it loves most",
       "need": [
         {
           "free_cell": 1
@@ -50,18 +50,18 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "That one? ...Take it, take it. It's awful. One more will float in tomorrow anyway."
+        "text": "That one? My favorite? Fine, go! Before I change my mind! I'm changing my mind! Go!"
       },
       "later": []
     },
     {
-      "text": "Look at the side it sits on",
+      "text": "Look at the plank under it",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The plank where it sits is strangely flat, with no water marks at all."
+        "aside": "The plank under Sack is strangely flat. It has no water marks at all, as if it never moves."
       },
       "later": []
     },
@@ -75,7 +75,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "It won't move. It's been open for over 2000 nights. ...Thanks for trying. Take two coins."
+        "text": "It won't close. It's been open for over 2000 nights. But look, two coins fell out! Take them."
       },
       "later": []
     }

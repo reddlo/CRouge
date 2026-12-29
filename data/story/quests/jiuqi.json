@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "一肚子",
-      "text": "I saved my very first mad puff! Let Bottle taste it and say what I was mad about!"
+      "text": "This is the air from the FIRST time I got angry! Bottle has to taste it! What was I so angry about?"
     }
   ],
   "carry": [
     {
       "who": "一肚子",
-      "text": "Do you still have the puff? Don't let it leak! If it leaks, I'll... Just don't!"
+      "text": "Do you still have my air? Don't shake it! Don't squeeze it! Don't even LOOK at it!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Bottle breathes in the puff. Bubbles rise in its clear top layer, and a bit of gray comes up from below."
+      "text": "Bottle, a bottle of clear water, takes in the old air. Bubbles go up, mud comes up, and it thinks hard."
     },
     {
       "who": "别晃",
-      "text": "I can taste it. It was mad about a bit of rope. ...See, I'm cloudy again. Come back tomorrow."
+      "text": "I can taste it. Balloon was angry about a small piece of rope. ...That's all. Tell it the rope was big."
     }
   ],
   "expire": [
     {
       "who": "一肚子",
-      "text": "Not delivered? Good! Now I'm mad about THAT!"
+      "text": "Bottle never got my air? GREAT! Now I have something NEW to be angry about!"
     }
   ],
   "on_deliver": [

@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Sack took on what the neighbors owe. It wants you to bring five tags to Hoop.",
+  "stage": "Sack, a big rich sack, took five tags from its neighbors. They're for Hoop.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "I took on all that the neighbors owe. The more I take, the lower I sit. It's awful."
+      "text": "Each tag is something a neighbor owes. Now I owe it all! I take everything. I can't help it!"
     },
     {
       "who": "撑着",
-      "text": "Don't tell anybody it was me. ...Or do. Just say it was Sack, the one at the Waterside."
+      "text": "It's a secret. Nobody should know it was me. Sack. The kind one. The big one by the water."
     }
   ],
   "choices": [
@@ -49,12 +49,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Tell Hoop I'll pay it all. Just not in a rush."
+        "text": "Give them to Hoop. I'll pay for all five. Not today, though. Today I'm sitting."
       },
       "later": []
     },
     {
-      "text": "Give 1 tag back",
+      "text": "Give 1 tag back to a neighbor",
       "need": [],
       "now": [
         {
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "You gave one back? That house thanks you with a coin. ...And I'm a bit higher now. It's awful."
+        "text": "It wants to pay by itself? How brave! It sent you a coin. ...I miss that tag already."
       },
       "later": []
     },
@@ -82,7 +82,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "You lean on me and I can't even feel it. ...Keep leaning. Things cost you less here for two days."
+        "text": "Are you leaning on me? I can't feel a thing. But it's nice. My shop is cheaper for you now."
       },
       "later": []
     }

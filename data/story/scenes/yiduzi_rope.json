@@ -22,16 +22,16 @@
     ]
   },
   "weight": 3,
-  "stage": "Balloon cuts a bit off its own rope. It wants you to take it to the Boxes' Little One.",
+  "stage": "Balloon cuts a piece off its own rope. It's for the Boxes' Little One.",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "That Little One rolls around all day, and it's SO noisy! Tie it up with this! Get it there today!"
+      "text": "That Little One rolls around ALL day! It's so noisy! Take this rope over and tie it down!"
     },
     {
       "who": "一肚子",
-      "text": "If the wind comes, it'll roll away and get lost! ...I'm not worried about it! It's just noisy!"
+      "text": "What if the wind takes it? What if it gets lost? ...I'm not worried! I'm ANGRY! That's different!"
     }
   ],
   "choices": [
@@ -55,7 +55,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "My rope is shorter now, so I'm closer to the plank. ...What are you looking at? I'm fine!"
+        "text": "My rope is shorter now, so I can't float so high. ...So what? It was boring up there!"
       },
       "later": []
     },
@@ -65,7 +65,7 @@
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "Giving it back? Fine, give it back. I'll take it over myself! ...Tomorrow."
+        "text": "I don't want it back! ...Okay, I do. But then YOU watch that kid! I'm too busy yelling!"
       },
       "later": [
         {
@@ -73,7 +73,7 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "Rolled far last night. Nobody tied me."
+            "text": "I rolled very far last night. Balloon yelled until I came back."
           }
         }
       ]
@@ -93,7 +93,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "A step! Yes! You didn't even deliver it and you stepped on it! ...Fine! That's one night of air!"
+        "text": "You STEPPED on it! That was a gift! I mean, that was a ROPE! ...I needed that. Low prices!"
       },
       "later": []
     }
@@ -110,15 +110,15 @@
       "last": [
         0
       ],
-      "stage": "Balloon wants you to take rope to the Boxes' Little One again. Its rope is shorter than last time, and the cut is clean.",
+      "stage": "Balloon has cut off another piece of rope for Little One. Its own rope is getting very short.",
       "lines": [
         {
           "who": "一肚子",
-          "text": "Did the last bit get there? ...Don't tell me! I'm not asking!"
+          "text": "Did Little One get the last rope? Does it like it? DON'T tell me! I'm not asking!"
         },
         {
           "who": "一肚子",
-          "text": "The wind is worse today. I'm not worried about it! It's just noisy!"
+          "text": "It's even windier today, so it needs more rope! I'm not worried! It's just NOISY!"
         }
       ]
     },
@@ -127,15 +127,15 @@
         1,
         2
       ],
-      "stage": "Balloon wants you to take a bit of rope to the Boxes' Little One again. It didn't get there last time.",
+      "stage": "Balloon has a piece of rope for Little One again. The last piece never got there.",
       "lines": [
         {
           "who": "一肚子",
-          "text": "That Little One is rolling again! It didn't work last time, so take it now!"
+          "text": "That kid is STILL rolling around! It never got my rope! Take this one! Go, go, go!"
         },
         {
           "who": "一肚子",
-          "text": "...I'm not worried about it! It's just noisy!"
+          "text": "I'm not worried about it! I just can't stop yelling its name!"
         }
       ]
     }

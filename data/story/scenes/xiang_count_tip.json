@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Bell is a big empty iron ring with the loudest voice around. It's counting your outer items, and your rival hears.",
+  "stage": "Bell, the loudest neighbor on the street, is counting the items on your shelf. Your rival can hear it all.",
   "bind": {
     "far": {
       "pick": "first",
@@ -43,15 +43,15 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "ON THE OUTSIDE! ONE ITEM! TWO ITEMS! ...I'm not yelling! I'm counting! This is how I count!"
+      "text": "ONE item on the outside! TWO items on the outside! I'm not yelling! I'm COUNTING!"
     },
     {
       "who": "全场",
-      "text": "We all heard that. So did your rival for tonight."
+      "text": "We heard it. The whole street heard it. Your rival is writing it down."
     },
     {
       "who": "响得很",
-      "text": "SORRY! ...I wanted to say that one quietly!"
+      "text": "Sorry! I'll count on the inside! ...ONE! TWO! Oh no, I'm loud in there, too!"
     }
   ],
   "choices": [
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "IT'S RESTING! One less item outside! ...Oh no, I yelled that too."
+        "text": "One item less! Now your rival has the WRONG number! ...Oops. I yelled that, too."
       },
       "later": []
     },
@@ -99,7 +99,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "Deal! I'll yell out your rival's shelf too! Fair for both sides! EVERYBODY LISTEN!"
+        "text": "Deal! Now I'll count your rival's items! EVERYBODY LISTEN! Look, it's nervous!"
       },
       "later": []
     },
@@ -113,7 +113,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "You don't mind? ...Nobody ever let me be loud before. Then I'll keep counting!"
+        "text": "You don't mind? Really? Nobody ever let me finish before! THREE! FOUR! FIVE!"
       },
       "later": []
     }

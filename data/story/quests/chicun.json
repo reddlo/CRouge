@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "These knots are my three kids' sizes on the day they left. Ask Doc what they should weigh now."
+      "text": "Our three kids left home, and we made a knot for each one, to show its size. Ask Doc what they weigh now!"
     }
   ],
   "carry": [
     {
       "who": "小的",
-      "text": "The smallest knot is me."
+      "text": "There's no knot for me. I'm still here."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Doc lays the string in its pan and weighs it knot by knot. At the smallest knot, the pan doesn't dip at all."
+      "text": "Doc, the little scale, lays the string in its pan and does the math, knot by knot. Then it does it again."
     },
     {
       "who": "掂掂",
-      "text": "All done. They shouldn't be this light. ...I didn't write that, and you didn't hear it."
+      "text": "They should weigh much more by now. They're still empty. ...Tell the Boxes I said \"healthy\"."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "No answer is fine too. If I got an answer, I'd have to brag about it."
+      "text": "Doc never got the string? That's fine! We already know the answer. Our kids are doing great. Great!"
     }
   ],
   "on_deliver": [

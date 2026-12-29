@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Balloon saved its very first mad puff in a little lump. It wants Bottle to taste it.",
+  "stage": "Balloon kept the air from the first time it got angry. It's for Bottle.",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "I forgot why I got mad in the first place! Bottle remembers everything, so let it taste this!"
+      "text": "I'm always angry, and I forgot why! But I kept my FIRST angry puff! Bottle can taste it and tell me!"
     },
     {
       "who": "一肚子",
-      "text": "...If Bottle finds out, don't tell me. If I know, I won't be mad. And if I'm not mad, I'm just a flat skin."
+      "text": "But if it was something small, DON'T tell me! What if I'm angry about NOTHING?"
     }
   ],
   "choices": [
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "Careful! If that puff leaks, I won't know where my mad starts!"
+        "text": "Be careful! That's the oldest air on the street! Don't breathe near it!"
       },
       "later": []
     },
     {
-      "text": "Pop the lump",
+      "text": "Let the old air out",
       "need": [],
       "now": [
         {
@@ -71,7 +71,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "You popped me! ...Ssss. Good. Over 2000 nights I held that in, and now it's out."
+        "text": "I kept that for over 2000 nights, and you let it OUT! ...Oh. I feel great. Low prices for all!"
       },
       "later": []
     },
@@ -81,7 +81,7 @@
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "Tight! Keep it in! Nobody tastes it! ...I don't want to know either!"
+        "text": "Good! Tie it up! Keep it in! I don't want to know! ...Do I want to know? NO!"
       },
       "later": [
         {
@@ -89,7 +89,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "Balloon's puff didn't come? Good. My mud is cloudy enough already."
+            "text": "Balloon wanted me to taste some old air. It never came. ...Good. I just got clear again."
           }
         }
       ]

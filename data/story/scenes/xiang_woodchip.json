@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Bell, the big empty ring, can't keep a secret. It wants a wood chip delivered.",
+  "stage": "Bell, the loudest neighbor on the street, wrote Mat a quiet message.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "One night I yelled till morning, and nobody believed me. I cut the words into this chip. In wood they're quiet."
+      "text": "One night, I yelled until morning, and nobody believed me! So I cut it into this chip. Wood can't yell!"
     },
     {
       "who": "响得很",
-      "text": "Take it to Mat. Mat didn't hear it that night, because it was... I DID NOT TELL YOU THAT!"
+      "text": "Take it to Mat! Mat didn't hear me that night, because it was ASLEEP! ...Oh no. That was the secret part!"
     }
   ],
   "choices": [
@@ -53,7 +53,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "Careful! Don't read it out loud! ...Oh, you never make a sound. You're just right for this."
+        "text": "Thank you! And don't read it out loud! ...Oh, right. You never talk. How do you DO that?"
       },
       "later": []
     },
@@ -63,7 +63,7 @@
       "now": [],
       "reply": {
         "who": "响得很",
-        "text": "It's in! ...Am I talking more quietly now?"
+        "text": "It's in! Does it work? Am I quiet now? ...AM I QUIET NOW?"
       },
       "later": [
         {
@@ -71,7 +71,7 @@
           "until": "once",
           "say": {
             "who": "响得很",
-            "text": "I talked in my sleep last night, quietly. And nobody answered! So strange!"
+            "text": "I slept with that wood chip in me! I talked all night, and nobody woke up! It was so LONELY!"
           }
         }
       ]
@@ -92,7 +92,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "It's wood, so it makes no sound. All of Bell sinks down half a turn."
+        "aside": "It makes almost no sound. Bell is so impressed that it lowers its prices for you."
       },
       "later": []
     }

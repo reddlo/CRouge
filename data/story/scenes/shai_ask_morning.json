@@ -20,21 +20,21 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "It's almost night, and Pole floats higher and higher. You ask when it's going home. It says ask in the morning.",
+  "stage": "It's getting dark, and Pole, the clothes pole, starts to float. You wonder when it's really going home.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "Don't ask me that now. I float when it gets dark, and nothing I say while floating counts."
+      "text": "When am I going home? Don't ask me now. I'm floating. Nothing I say up here counts."
     },
     {
       "who": "晒两天",
-      "text": "Come ask in the morning. My cloth is still wet then, so I hang low, and what I say is true."
+      "text": "Ask me in the morning. My cloth is still wet then, so I stand low, and I only tell the truth."
     }
   ],
   "choices": [
     {
-      "text": "Come back first thing",
+      "text": "Come back in the morning",
       "need": [],
       "now": [
         {
@@ -43,7 +43,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Good. Be the first one here in the morning, and I'll tell you the truth."
+        "text": "Good. Come early. I'll tell you exactly when I'm leaving. I have a day in mind."
       },
       "later": [
         {
@@ -61,13 +61,13 @@
           ],
           "say": {
             "who": "晒两天",
-            "text": "When am I going home? ...In two days. Really two days. I said it in the morning, so it counts."
+            "text": "You wanted to know when I'm going home. It's morning now, so this is the truth: in two days."
           }
         }
       ]
     },
     {
-      "text": "Hold down Pole's rock",
+      "text": "Help hold Pole down",
       "need": [],
       "now": [
         {
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "You can't hold it down, you weigh nothing. ...But with you here, I dare to hang one more item."
+        "text": "You weigh nothing, so this isn't helping. ...But I feel better. I'll sell one more item today."
       },
       "later": []
     },
@@ -102,7 +102,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "To Sack's place? ...Go ahead. Just don't tell Sack it was my idea."
+        "text": "To Sack's house? Never! ...Is the knot good? Here, three coins. Make it a good knot."
       },
       "later": [
         {
@@ -110,14 +110,14 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "There's a pole at my door now. I just sat here. I really didn't move this time."
+            "text": "There's a pole tied to my door! It wasn't me. I was just sitting here. ...That's what I said last time, too."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "It's almost night, and Pole is holding itself down with a rock again.",
+    "stage": "It's getting dark, and Pole holds on to a rock and says it isn't floating.",
     "lines": [],
     "keep_choices": true
   },

@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Pole in the Yard sees your two bubble items. It wants to tie one to its end and see who floats higher.",
+  "stage": "Pole, the clothes pole, sees your two bubble items. It wants to know who floats higher, Pole or a bubble.",
   "bind": {
     "g": {
       "pick": "choose",
@@ -49,16 +49,16 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "These two float too? Anything that floats has to be tied down, or the wind gives it to somebody else."
+      "text": "Those two float? How sad. Things that float should be tied down, or the wind takes them."
     },
     {
       "who": "晒两天",
-      "text": "I'm different. I'm not floating. I'm drying here, and when I'm dry I'll be heavy and go down by myself."
+      "text": "I'm not floating, by the way. I'm drying. When I'm dry, I'll be heavy, and I'll go right down. You'll see."
     }
   ],
   "choices": [
     {
-      "text": "Tie one on and compare",
+      "text": "Tie one to Pole for tonight",
       "need": [],
       "now": [
         {
@@ -67,7 +67,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "It's tied on, so let's see who's higher. ...No, forget it. Winning would look bad."
+        "text": "Let's see who's higher. ...It's me. I'm higher. Let's not count this one."
       },
       "later": [
         {
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "text": "Hang a block item on Pole",
+      "text": "Hang a block on Pole tonight",
       "need": [
         {
           "has": {
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "That pulls me down. See? I belong down low."
+        "text": "Oh! I'm going down! See? I told you. Down is where I belong."
       },
       "later": [
         {
@@ -111,7 +111,7 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "Last night I almost reached the plank. I was just one cloth too high."
+            "text": "With your block on me, I almost touched the ground last night. Almost! It was just like home."
           }
         }
       ]
@@ -129,7 +129,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "You stand there, and the wind goes right through your middle with no sound. ...Thanks anyway."
+        "text": "You have a big hole in the middle, handle. The wind comes right through. ...Thanks, though."
       },
       "later": []
     }

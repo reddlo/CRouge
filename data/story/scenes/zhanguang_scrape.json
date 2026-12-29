@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Brush scraped off a layer of its paste. It wants you to take it to Flip for a look.",
+  "stage": "Brush, the sticky brush, scraped off some paste. It's scared to look under it.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -29,11 +29,11 @@
   "lines": [
     {
       "who": "沾光",
-      "text": "All that's on me rubbed off from others. If I scrape it all off, what's underneath? I don't dare look."
+      "text": "Everything on me came from somebody else. If you scrape it all off, what's left of me? Anything?"
     },
     {
       "who": "沾光",
-      "text": "Flip takes things apart, so Flip can tell. Take this over. But what Flip finds, don't say it in front of me."
+      "text": "Flip knows what things are made of. Take this and ask. ...If it's bad news, just say Flip was out."
     }
   ],
   "choices": [
@@ -57,7 +57,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "Go ahead. ...And don't tell me when you're back. Just say Flip was busy and didn't look."
+        "text": "Thank you. You have two days. Take both of them. I'm in no hurry to find out."
       },
       "later": []
     },
@@ -76,7 +76,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "It's back on? ...It's better this way. You spread it more evenly than I do."
+        "text": "Oh, that feels better. And you did it so nicely! Good friends get good prices."
       },
       "later": []
     },
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "It's stuck on. Tonight, all that item drops is mud. Let's say it got that from me."
+        "text": "Now that item is as sticky as I am! It will only drop mud tonight. I'm so proud!"
       },
       "later": []
     }

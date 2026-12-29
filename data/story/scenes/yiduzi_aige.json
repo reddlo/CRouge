@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_aige",
-  "title": "Mad at Who?",
+  "title": "Angry at Who?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,20 +23,20 @@
     ]
   },
   "weight": 3,
-  "stage": "Hoop walks by the Yard. Balloon swells up as soon as it sees Hoop, but it can't remember why it's mad.",
+  "stage": "Hoop, an iron ring full of tags, walks by. Balloon is angry at it and forgot why.",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "That one! It's that one! ...What did it do to me again?"
+      "text": "YOU! It's YOU! You did something to me! ...What did you do to me?"
     },
     {
       "who": "挨个儿",
-      "text": "One at a time. Your tag is at the very back of my hoop. We won't get to it today."
+      "text": "Let me check. Yes, you're on my ring. The very last tag. I go in order, so not today."
     },
     {
       "who": "一肚子",
-      "text": "Hear that? It knows! It knows and won't say! ...Good! That makes me really mad!"
+      "text": "Did you hear that? It KNOWS why I'm angry, and it won't tell me! Now I'm even ANGRIER! Thank you!"
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "Don't pull. That outer tag is Drip's. If you pull it off, Drip still owes me."
+        "text": "Please let go. That's Drip's tag. If you lose it, you have to pay for Drip."
       },
       "later": []
     },
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "You're blocking me from being mad at it! ...Fine. Being mad through you saves air."
+        "text": "Move! I can't be angry at Hoop with you in the way! ...Fine, I'll be angry at you. Same thing."
       },
       "later": []
     },
@@ -92,13 +92,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You walk off with Hoop. Behind you, Balloon goes half flat. It doesn't know who to be mad at now."
+        "aside": "Hoop likes quiet company, so it lowers its prices. Balloon has nobody left to yell at."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Hoop goes by, and Balloon swells up again.",
+    "stage": "Hoop walks by again, and Balloon gets angry and still can't remember why.",
     "lines": [],
     "keep_choices": true
   },

@@ -32,20 +32,20 @@
     }
   },
   "weight": 20,
-  "stage": "Pole, the clothes pole in the Yard, wants you to drop something off.",
+  "stage": "Pole, a tall clothes pole in the Yard, has a small job for you.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "I'm not staying, two more days, tops. I only unpacked this half door sill from my old house."
+      "text": "I'm leaving in two days, so I don't unpack. Only this. It's half of my old door sill."
     },
     {
       "who": "晒两天",
-      "text": "You have a Mouse Trap, so you know: a Wall stops balls."
+      "text": "You have a Mouse Trap, so you know how a Wall works. It stops balls. A door sill does that, too."
     },
     {
       "who": "晒两天",
-      "text": "Could you leave it at the lowest house on your way? Don't say who sent it."
+      "text": "Could you leave it at the lowest house on your way? Please don't say it's from me."
     }
   ],
   "choices": [
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "With that inside, balls under that item can't roll away. Every house had one back home."
+        "text": "Now balls under that item can't roll away. A door sill stops everything. Except me."
       },
       "later": []
     },
@@ -85,7 +85,7 @@
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "Far out is good, it stops everything that rolls at you. ...So, will you still take my door sill?"
+        "text": "Good! Out there, it stops everything that rolls at you. ...So, what about my door sill?"
       },
       "later": []
     },
@@ -104,7 +104,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "You can keep the cloth. The wood... I'll hold on to it for two more days."
+        "text": "Just the cloth? ...Fine. Good prices for you. The wood stays with me."
       },
       "later": []
     }

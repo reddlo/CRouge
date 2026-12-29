@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Stump wants one night off. It asks you to take its rock to Balloon's place to hide it.",
+  "stage": "Stump, a short stump, has held a rock for 2000 nights. It wants a night off.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "Just for one night. Balloon would love a thing to hold it down, so it stops floating off."
+      "text": "Please take the rock to Balloon, just for one night. Balloon always floats away. The rock will help."
     },
     {
       "who": "拿着呢",
-      "text": "I want to know how light feels. I haven't been light since I got this rock. ...Or looked down on."
+      "text": "I want to know how it feels to be light. Just once. ...But what if I like it?"
     }
   ],
   "choices": [
@@ -52,7 +52,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "Go quietly. ...And don't let anybody see that I got lighter."
+        "text": "Go now, before I change my mind. ...Wait. Hold it with the flat side down. It likes that."
       },
       "later": []
     },
@@ -76,14 +76,14 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "It fits right here. ...A little too right. Was this mine all along?"
+        "text": "It fits right into the hole next to my seat! ...Wait, this is mine! Here, five coins!"
       },
       "later": [
         {
           "after": "meet:撑着",
           "say": {
             "who": "撑着",
-            "text": "The rock is back in its hole, and it fits just right. No wonder something felt missing for 2000 nights."
+            "text": "That rock you brought me fits so well. For 2000 nights, something was missing. I thought it was dessert."
           },
           "until": "once"
         }
@@ -95,7 +95,7 @@
       "now": [],
       "reply": {
         "who": "拿着呢",
-        "text": "Then I'll hold it myself. Its owner never came for it anyway."
+        "text": "You're right. What if the owner comes tonight? It's been 2000 nights, but what if?"
       },
       "later": [
         {
@@ -103,14 +103,14 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "I held it one more night. It's solid under there, and I feel safe. ...Don't tell anybody I feel safe."
+            "text": "You let me keep the rock last night. It was cold and heavy and wonderful. ...Don't tell the rock."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Stump pushes the rock a tiny bit toward you again.",
+    "stage": "Stump looks tired and pushes the rock a tiny bit toward you again.",
     "lines": [],
     "keep_choices": true
   },

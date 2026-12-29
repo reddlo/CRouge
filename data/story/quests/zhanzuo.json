@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "晒两天",
-      "text": "Save my seat. I'll be down in two days. Give it to Sack to sit on for now."
+      "text": "Give this cloth to Sack. It saves my old seat. Nobody else can have it. I'll be there in two days."
     }
   ],
   "carry": [
     {
       "who": "晒两天",
-      "text": "You still have the cloth? Then my seat is still saved."
+      "text": "You still have my cloth? Then who is saving my seat? ...I'm fine. I'm calm. Just hurry."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Sack lays the cloth on its seat and sits. It shifts, and shifts again, and ends up sitting flatter than ever."
+      "text": "Sack lays the cloth on Pole's old seat to save it. Then it sits down on it."
     },
     {
       "who": "撑着",
-      "text": "Pole's cloth? It fits just right. I'll give it back when Pole comes home. ...Is Pole coming home?"
+      "text": "Pole's seat is safe with me. Nobody can take it while I sit on it. ...When is Pole coming? Two days? Again?"
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "The seat didn't get saved? Then I'll sit here for now, and sit for Pole too."
+      "text": "Pole wanted me to save its seat? Nobody told me! I've been sitting in it. I sit in all of them."
     }
   ],
   "on_deliver": [],

@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_three_feet",
-  "title": "Catch Me Down There",
+  "title": "Not Stuck at All",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,7 +21,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The balloon in the Yard floated too high and can't get down. It won't yell for help, but it wants you to catch it.",
+  "stage": "Balloon got so angry that it floated up too high. Now it can't get down. It would never ask for help.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -34,11 +34,11 @@
   "lines": [
     {
       "who": "一肚子",
-      "text": "I want to go down! I'm not out of air! I just WANT to go down!"
+      "text": "I'm not stuck! I LIKE it up here! ...How's the ground? Is the ground nice today?"
     },
     {
       "who": "一肚子",
-      "text": "...Somebody down there should catch me. I'm not asking! I'm telling you!"
+      "text": "If somebody caught me right now, I'd be SO angry! Go on! Try it! Please!"
     }
   ],
   "choices": [
@@ -52,7 +52,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "Who told you to catch me! ...That was a pretty good catch. Don't let go."
+        "text": "Who said you could catch me? Let go! ...No, not yet! Slowly! Okay. Good catch."
       },
       "later": []
     },
@@ -63,7 +63,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "It floats past two planks and gets caught on Flip's rope."
+        "aside": "Balloon floats over two planks, yelling all the way, and gets caught in Flip's rope."
       },
       "later": [
         {
@@ -71,13 +71,13 @@
           "until": "once",
           "say": {
             "who": "倒倒",
-            "text": "Balloon hung on my rope all night. You let it float, so I put that under your name."
+            "text": "You let Balloon float away, and it got stuck in my rope! It yelled at me all night! We had so much fun!"
           }
         }
       ]
     },
     {
-      "text": "Throw a 1-slot item at it",
+      "text": "Throw it a 1-slot item",
       "need": [
         {
           "has": {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "You threw a thing at me! Good! ...It's holding me down. I can land now. I owe you one."
+        "text": "You THREW something at me! ...Oh, it's heavy! I'm going down! I'm keeping this tonight!"
       },
       "later": [
         {
@@ -111,7 +111,7 @@
     }
   ],
   "seen_again": {
-    "stage": "Balloon is floating up again, and the end of its rope swings where you can reach it.",
+    "stage": "Balloon is up too high again, and the end of its rope swings right above you.",
     "lines": [],
     "keep_choices": true
   },

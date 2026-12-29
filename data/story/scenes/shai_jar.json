@@ -23,20 +23,20 @@
     ]
   },
   "weight": 3,
-  "stage": "A pot sits at the edge of the Yard. Sack sent it to Pole, and Pole won't take it.",
+  "stage": "Sack sent Pole, the clothes pole, a pot of soup. Pole won't take it.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "From Sack again? Take it away. I'm leaving in two days, and I can't carry it."
+      "text": "Another pot from Sack? Take it away. I'm leaving in two days, and I'm not packing soup."
     },
     {
       "who": "撑着",
-      "text": "If Pole won't take it, it stays here until it's Pole's. I wrote on it: no need to pay back."
+      "text": "It's a gift! I wrote \"no need to pay back\" on the pot. I wrote it twice!"
     },
     {
       "who": "晒两天",
-      "text": "A present? Sack sat on the wrong side that night. A pot won't fix that."
+      "text": "One night, you sat down on the wrong side, Sack. My home has been dry ever since. Soup won't fix that."
     }
   ],
   "choices": [
@@ -60,12 +60,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Take it in for me, and don't say who it's from. If Pole hears my name, it sends it back."
+        "text": "Take it over, but don't tell Pole it's from me. Say it's from a rich, good-looking stranger."
       },
       "later": []
     },
     {
-      "text": "Take it back to the Waterside",
+      "text": "Carry it back for 2 coins",
       "need": [],
       "now": [
         {
@@ -77,7 +77,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Good. ...What does it taste like? I don't want it. I'm just asking."
+        "text": "Good. Here are two coins. ...What kind of soup was it? I'm only asking."
       },
       "later": []
     },
@@ -104,7 +104,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "The pot is empty, and there's a little something in you now. They both stare and say nothing."
+        "aside": "You drink it all. Pole stares. Sack stares. For once, there's something inside you."
       },
       "later": [
         {
@@ -112,14 +112,14 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "Give me the pot back. An empty pot is still mine. ...Did Pole really not try even one sip?"
+            "text": "You drank all my soup! Can I at least have the pot back? ...Did Pole look a little hungry?"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "The pot is still at the edge of the Yard, half a plank from where it was.",
+    "stage": "The pot is still in the Yard, but it's a little closer to Pole than last time.",
     "lines": [],
     "keep_choices": true
   },

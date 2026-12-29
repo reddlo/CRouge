@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Boxes found a small lid that Middle Box forgot. They want it taken to the Bottom.",
+  "stage": "The Boxes, boxes in boxes, found a lid. Their kid Middle Box forgot it.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "Middle Box is doing great down low. It just needs its lid. You sleep better with one."
+      "text": "Middle Box lives down at the Bottom now. It's doing great! But how can it sleep without its lid?"
     },
     {
       "who": "小的",
-      "text": "That house has lids.",
+      "text": "That house has a big lid.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "Those are that house's lids. Middle Box needs its own."
+      "text": "A box needs its own lid. The big one on that house doesn't count!"
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes wait for Little One to say something. It's very quiet in there.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Keep it safe. If it flips over inside your item, it'll think it's there already."
+        "text": "Careful! If it falls shut inside your item, it might think it's home already."
       },
       "later": []
     },
@@ -83,7 +83,7 @@
       "reply": {
         "who": "小的",
         "text": "Dark.",
-        "aside": "The Boxes look for a long time. Then they push the lid a bit more to the center."
+        "aside": "The Boxes look at Little One under the lid for a long time. It looks just like Middle Box."
       },
       "later": [
         {
@@ -91,7 +91,7 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "Little One slept with the lid on last night, and slept well. ...It always sleeps well."
+            "text": "Remember that lid? Little One slept with it on all night and didn't make a sound. ...It was too quiet."
           }
         }
       ],
@@ -102,13 +102,13 @@
       }
     },
     {
-      "text": "Hold the lid up to Jar's",
+      "text": "Compare it with Jar's lid",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "This lid is three sizes smaller than Jar's. The size is different, but the shape is the same."
+        "aside": "It has the same shape as Jar's lid. It's just three sizes smaller."
       },
       "later": []
     }

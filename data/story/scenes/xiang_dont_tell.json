@@ -26,7 +26,7 @@
     ]
   },
   "weight": 3,
-  "stage": "Bell is a big empty iron ring with the loudest voice around. It calls you to the edge of the Yard to tell you a secret.",
+  "stage": "Bell, the loudest neighbor on the street, wants to tell you a secret.",
   "bind": {
     "soft": {
       "pick": "choose",
@@ -39,7 +39,7 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "I'm going to tell you something, so DON'T TELL POLE!"
+      "text": "Okay, listen. This is a SECRET, so don't tell Pole!"
     },
     {
       "who": "晒两天",
@@ -47,16 +47,16 @@
     },
     {
       "who": "响得很",
-      "text": "Nothing for you! ...I didn't even say it yet!"
+      "text": "NOTHING! I didn't even say it yet! How did you hear that?"
     },
     {
       "who": "一堆",
-      "text": "What did it say? It said don't tell. Let's vote on if we listen. It's {vote:40}, so we listen."
+      "text": "A secret! Should we listen? Let's vote! ...It's {vote:40}. We're listening! Go on, Bell!"
     }
   ],
   "choices": [
     {
-      "text": "Plug Bell with a mud item",
+      "text": "Plug Bell with mud tonight",
       "need": [
         {
           "has": {
@@ -74,8 +74,8 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "There were 31 hits that night. Mat didn't count, but I did.",
-        "aside": "For once, Bell's voice is low."
+        "text": "One night, I heard bang, bang, 31 times. Mat didn't count them.",
+        "aside": "Bell can finally whisper."
       },
       "later": [
         {
@@ -98,8 +98,8 @@
       "now": [],
       "reply": {
         "who": "全场",
-        "text": "So what's the big secret?",
-        "aside": "Nobody leaves, so Bell says, \"I'll tell you later.\""
+        "text": "We're not leaving! What's the secret?",
+        "aside": "So Bell says it has no secret. Nobody believes it."
       },
       "later": [
         {
@@ -135,14 +135,14 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "Tonight you fight {foe}! I saw its whole shelf, every single item!",
-        "aside": "Dong."
+        "text": "OW! Tonight you fight {foe}! I saw its shelf! I'm telling EVERYBODY!",
+        "aside": "Dong. Dong. Dong."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Bell sees you and looks all around, and everybody is looking right back at it.",
+    "stage": "Bell has a secret for you again, and everybody in the Yard is already listening.",
     "lines": [],
     "keep_choices": true
   },

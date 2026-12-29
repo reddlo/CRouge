@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Brush got a gift ready and wants it taken to Jar at the Bottom in three days.",
+  "stage": "Brush, the sticky brush, has a gift for Jar, the boss of the street.",
   "bind": {},
   "lines": [
     {
       "who": "沾光",
-      "text": "On the card I wrote \"from one on the same plank\". Really there are two houses between us. But that's still close!"
+      "text": "On the card I wrote, \"From your neighbor on the same plank.\" It's two houses away, but who's counting?"
     },
     {
       "who": "沾光",
-      "text": "If Jar takes it, that means Jar knows me. If it doesn't... then don't tell me it didn't."
+      "text": "If Jar takes it, we're friends. If Jar doesn't take it... just tell me it did."
     }
   ],
   "choices": [
@@ -52,7 +52,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "When you get there, say it's from Brush's house. Say it loud, so next door hears too."
+        "text": "You have three days. Knock loudly! I want all the neighbors to see who it's from!"
       },
       "later": []
     },
@@ -62,7 +62,7 @@
       "now": [],
       "reply": {
         "who": "沾光",
-        "text": "You peeled off the card? With no name on it, this gift is from nobody. ...Give it back."
+        "text": "No card? Then how will Jar know it's from me? Put it back! And make it bigger!"
       },
       "later": []
     },
@@ -88,7 +88,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Sack looks at the card a long time and takes the gift. It says it shares a plank with everybody."
+        "aside": "Sack reads the card, takes the gift and gives you two coins. It never says no to a gift."
       },
       "later": []
     }

@@ -1,6 +1,6 @@
 {
   "id": "chengzhe_sit",
-  "title": "Sit in for Me",
+  "title": "Sit Here for Me",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,7 +21,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Sack has to step out for a bit. It wants a heavy item to sit in its spot, because the plank tips when it gets up.",
+  "stage": "Sack wants to go shopping, but its plank tips when it gets up. Something heavy has to sit in its spot.",
   "bind": {
     "big": {
       "pick": "heaviest",
@@ -38,16 +38,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "Sit in for me, and don't let this spot go empty. When it's empty, there's a noise down at the Bottom."
+      "text": "Something has to sit here while I'm out. When this spot is empty, there's a noise down at the Bottom."
     },
     {
       "who": "撑着",
-      "text": "Just sit. You don't have to do a thing. I didn't do a thing back then, either. ...There's food on the table."
+      "text": "It's an easy job. You just sit. That's all I ever did, and look how rich I am! ...There's food on the table."
     }
   ],
   "choices": [
     {
-      "text": "Leave {big} to sit there",
+      "text": "Let {big} sit there tonight",
       "need": [],
       "now": [
         {
@@ -56,7 +56,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "It sits even better than I do. ...Don't tell anybody."
+        "text": "Look at it sit! It's better at this than I am. ...Please don't tell anybody."
       },
       "later": [
         {
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "text": "Leave a small item there",
+      "text": "Leave a small item instead",
       "need": [
         {
           "has": {
@@ -101,7 +101,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Small things don't sit well. The plank tips toward Jar's side, and a noise comes from there."
+        "aside": "It's too light. The plank tips toward Jar's house, and something down there goes \"creak\"."
       },
       "later": [
         {
@@ -109,13 +109,13 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "You tricked me with that light item. I'll still sell to you, but no more heavy items."
+            "text": "I asked for something heavy, and you left me a tiny thing! No more heavy items for you in my shop."
           }
         }
       ]
     },
     {
-      "text": "Eat all the food for Sack",
+      "text": "Eat all the food on the table",
       "need": [],
       "now": [
         {
@@ -124,7 +124,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "You ate all that, and you're not one bit heavier. ...Here, take the coins left from shopping."
+        "text": "You ate it all, and you still weigh nothing? You poor thing. Here, take four coins."
       },
       "later": [
         {
@@ -132,14 +132,14 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "You ate so much yesterday, and you still weigh nothing. All that cooking for nothing. ...Come eat again."
+            "text": "Yesterday you ate my whole dinner and didn't get any heavier. Nobody believes me. Come and do it again!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "Sack sits still, then moves over a little and pats the flat spot.",
+    "stage": "Sack wants to go out again, so it keeps looking at you and then at its spot.",
     "lines": [],
     "keep_choices": true
   },

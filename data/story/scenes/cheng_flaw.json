@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Sack at the Waterside likes your item with a flaw, and it wants it.",
+  "stage": "Sack, a big rich sack at the Waterside, sees your item with a flaw. Of course it wants it.",
   "bind": {
     "f": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "It has a flaw? Give it to me! Look at my mouth. It won't shut. That's a flaw too, and I don't mind."
+      "text": "It has a flaw? So do I! My mouth won't close. That thing and I belong together."
     },
     {
       "who": "撑着",
-      "text": "One more thing is no trouble. ...Oh, it's awful, one more thing."
+      "text": "I have no room for it, of course. I have no room for anything. ...So, can I have it?"
     }
   ],
   "choices": [
     {
-      "text": "Leave {f} with Sack tonight",
+      "text": "Lend {f} tonight for 2 coins",
       "need": [],
       "now": [
         {
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "One night, and here are two coins for now. You get it back in the morning. If I can find it."
+        "text": "Here, two coins. You get it back in the morning. If I can find it in here."
       },
       "later": [
         {
@@ -71,7 +71,7 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "Your item? It's here, it's here. ...And this extra thing, is that yours too?"
+            "text": "Good morning! I found the item you lent me. I also found nine spoons. Are those yours?"
           }
         }
       ]
@@ -93,17 +93,17 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Done. See, now I have one more thing. It's awful. Hold on to that big one."
+        "text": "Deal! You get a big one, and I get a broken one. Wait. Did I just lose?"
       },
       "later": []
     },
     {
-      "text": "Turn and walk away",
+      "text": "Keep your item and go",
       "need": [],
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "No? ...Go ask Jar how it feels to be shut. But don't say I sent you."
+        "text": "No? Nobody ever says no to me. ...It's a new feeling. I'll keep it."
       },
       "later": [
         {
@@ -111,7 +111,7 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "My mouth still won't shut. It's awful. Please, take something with you today."
+            "text": "You didn't give me that broken item, and I couldn't sleep. So I counted my things. I'm still counting."
           }
         }
       ]

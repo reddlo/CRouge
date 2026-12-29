@@ -19,25 +19,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Stump holds a long rock that isn't its own and leans so far it may fall. It wants to know who lost the rock.",
+  "stage": "Stump, a short stump, holds a big rock that isn't its own.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "This rock isn't mine. I'm just holding it. ...Hey, don't tell anybody it's not mine."
+      "text": "This rock isn't mine. I'm just holding it for somebody. ...Please don't tell anybody it's not mine."
     },
     {
       "who": "拿着呢",
-      "text": "Since I got it, the neighbors are nicer to me. I say it's not mine, and they think I'm just being nice."
+      "text": "Since I got this rock, everybody says hello to me. Before that, everybody just sat on me."
     },
     {
       "who": "拿着呢",
-      "text": "Ask around if anybody at the Waterside lost a rock. But don't say I'm here."
+      "text": "Could you ask around who lost a rock? Ask quietly. So quietly that nobody hears you."
     }
   ],
   "choices": [
     {
-      "text": "Stand facing Sack's house",
+      "text": "Look over at Sack's house",
       "need": [],
       "now": [
         {
@@ -53,12 +53,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "Sack? It has everything. ...Take a coin and stop facing that way."
+        "text": "Why are you looking at Sack's house? ...Here's a coin. Look at the coin."
       },
       "later": []
     },
     {
-      "text": "Put your handle under it",
+      "text": "Help hold up the rock",
       "need": [],
       "now": [
         {
@@ -75,7 +75,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "You can't hold it. You're empty. ...Leave it. I'm used to it."
+        "text": "The rock isn't any lighter now. You weigh nothing. ...But it's nicer with two."
       },
       "later": []
     },
@@ -90,7 +90,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Sack says its house has everything. Then it looks at the spot next to where it sits."
+        "aside": "Sack says it has everything and lost nothing. Then it looks at the big hole next to its seat."
       },
       "later": [
         {
@@ -98,7 +98,7 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "You asked? What did you ask? ...Don't tell me. I'm holding it."
+            "text": "You asked Sack about my rock? What did it say? ...No, don't tell me. I'm busy holding."
           }
         }
       ]

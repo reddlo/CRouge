@@ -10,7 +10,7 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "I hear life is good at the Waterside. Take Little One over for some wet air."
+      "text": "Please take Little One to Stump, at the Waterside. Wet air is good for it. It can have fun. A little."
     }
   ],
   "carry": [
@@ -22,17 +22,17 @@
   "deliver": [
     {
       "who": null,
-      "text": "Stump sets Little One on its rock and holds both. It leans even more, and its white ring gets deeper."
+      "text": "Stump sets Little One on top of its rock and holds them both. Stump doesn't dare to move."
     },
     {
       "who": "拿着呢",
-      "text": "This little one? I'm holding it for somebody. It's not mine, so don't tell."
+      "text": "This kid isn't mine. I'm just holding it for somebody. ...It asked me whose rock this is. Twice."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "Not delivered? ...That's fine. I feel better when I hear it rolling around in me."
+      "text": "Little One didn't go to the Waterside? What a pity! ...Come here, Little One. Come here, come here!"
     }
   ],
   "on_deliver": [

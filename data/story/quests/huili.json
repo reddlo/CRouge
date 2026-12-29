@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "It's for Pole. I wrote on it: no need to pay me back. Take it. No, not that pot."
+      "text": "This pot is for Pole. It says \"no need to pay back\" on it. There's soup in it. And a spoon. And more soup."
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "Did Pole take it? If it did, don't tell me. If it didn't, don't tell me either."
+      "text": "Did Pole take the soup? If it said no, don't tell me. ...If it said yes, tell me three times."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Pole turns around three times with the pot and finds no place for it. So it ties it to its end, and the pot pulls it down."
+      "text": "Pole can't find a place for the pot. So Pole ties it on. The pot pulls Pole a little closer to the ground."
     },
     {
       "who": "晒两天",
-      "text": "From Sack? ...I'll take it. Back home we say thanks for a gift. Say thanks for me."
+      "text": "It's from Sack? ...I'll keep it. But only because it's heavy! Tell Sack thank you. Tell it quietly."
     }
   ],
   "expire": [
     {
       "who": "晒两天",
-      "text": "From Sack? Take it back. Say I'm soaking and it's not a good time."
+      "text": "That soup from Sack? It's cold now, and I'm leaving in two days. Take it back."
     }
   ],
   "on_deliver": [

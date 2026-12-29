@@ -28,25 +28,25 @@
     "step": 1
   },
   "weight": 3,
-  "stage": "Early in the morning, Bell, the big empty iron ring, rolls over. Half the Yard wakes up.",
+  "stage": "Bell is big, made of iron, and empty inside. This morning it rolled over, and half the Yard woke up.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "I just rolled over! I'm empty inside, so nothing stops the sound. One move and I ring! What can I do?"
+      "text": "SORRY! I only rolled over! I'm empty inside, so every time I move, it goes DONG!"
     },
     {
       "who": "响得很",
-      "text": "And now the whole Yard knows I didn't eat yet!"
+      "text": "And I'm so hungry! Can you hear how hungry I am? EVERYBODY can!"
     },
     {
       "who": "一肚子",
-      "text": "Who woke me up! ...Good! Great! I needed something to be mad about!"
+      "text": "Who woke me up? WHO? I'm so angry! ...And it's not even breakfast yet! What a great day!"
     }
   ],
   "choices": [
     {
-      "text": "Give Bell a bite to eat",
+      "text": "Buy Bell breakfast for 1 coin",
       "need": [
         {
           "money": 1
@@ -62,7 +62,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "I'm eating! ...Am I a bit quieter now when I talk? No?"
+        "text": "Breakfast! THANK YOU! Am I quieter now that I'm full? ...No? How about NOW?"
       },
       "later": []
     },
@@ -73,7 +73,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You lie down without one sound. The whole Yard turns to look at you."
+        "aside": "You lie down without a sound. The whole Yard looks at you, then at Bell, then at you."
       },
       "later": []
     },
@@ -87,13 +87,13 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "One more thing to be mad about! What a great day!"
+        "text": "My ROPE! First no sleep, and now this! You're my favorite neighbor!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Bell rolled over, and half the Yard woke up again.",
+    "stage": "Bell rolled over again, so half the Yard is awake and the other half is trying to sleep.",
     "lines": [],
     "keep_choices": true
   },
@@ -104,15 +104,15 @@
       "last": [
         0
       ],
-      "stage": "Early in the morning, Bell is hungry again. It rolls over and wakes up half the Yard.",
+      "stage": "It's early, and Bell is hungry again. It rolls over, and half the Yard wakes up.",
       "lines": [
         {
           "who": "响得很",
-          "text": "Who gave me food last time? Give me one more bite!"
+          "text": "It's YOU! You bought me breakfast last time! It was so good! Is there more?"
         },
         {
           "who": "一肚子",
-          "text": "Who woke me up! ...Good! I needed that!"
+          "text": "Who woke me up? Bell AGAIN? I'm so angry! I love mornings!"
         }
       ]
     },
@@ -121,15 +121,15 @@
         1,
         2
       ],
-      "stage": "Early in the morning, Bell is hungry again. It starts to roll over and stops halfway.",
+      "stage": "It's early, and Bell is hungry again. It wants to roll over, but it's trying very hard not to.",
       "lines": [
         {
           "who": "响得很",
-          "text": "Somebody did something next to me last time! ...I forgot what."
+          "text": "I remember you! Last time, you did something right next to me! What WAS it?"
         },
         {
           "who": "一肚子",
-          "text": "Was it stepping on my rope? If so, step again!"
+          "text": "Was it stepping on my rope? I hope it was stepping on my rope! Do it AGAIN!"
         }
       ]
     }

@@ -25,25 +25,25 @@
     ]
   },
   "weight": 3,
-  "stage": "A piece of Bell is locked up at Pawn's. Bell looks in at the little window, and for once it keeps quiet.",
+  "stage": "Bell, the big bell, has no ringer. Pawn keeps it locked in a cabinet.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "My ringer is in there. I'm not buying it back, I'm just looking. ...Was that quiet enough?"
+      "text": "There it is! That's my ringer! I can't pay for it yet, so I just come and visit."
     },
     {
       "who": "先押着",
-      "text": "It's here. Look, right here. If you can see it, it's not lost. But if I open the lock, it might run."
+      "text": "It's number 88 of my 312 things. Very safe. You can look, but I don't open the cabinet."
     },
     {
       "who": "响得很",
-      "text": "Without it I just rattle all the time. With it, I rang once, loud and clear."
+      "text": "I rang once with it, and it was BEAUTIFUL! Without it, I just talk and talk and TALK!"
     }
   ],
   "choices": [
     {
-      "text": "Pay Bell's fee to Pawn",
+      "text": "Pay Pawn 3 coins for Bell",
       "need": [
         {
           "money": 3
@@ -59,7 +59,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "The fee is paid. As for the ringer, let's keep it here for now."
+        "text": "Three coins, thank you. Bell can have it back soon. ...First, I need to say goodbye."
       },
       "later": [
         {
@@ -96,7 +96,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Something inside goes \"dong\". It's the ringer. Pawn goes quiet, and Bell shakes with joy."
+        "aside": "Something inside goes \"ding!\" Bell shakes with joy. Pawn doesn't, and raises its prices."
       },
       "later": []
     },
@@ -118,13 +118,13 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "You sit so quietly. Let me try. ...No. I can't do it."
+        "text": "You just sit there and say nothing? Is that fun? Let me try. ...NO! I can't do it!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Bell is down under Pawn's little window again.",
+    "stage": "Bell is at Pawn's window again, visiting its ringer.",
     "lines": [],
     "keep_choices": true
   },

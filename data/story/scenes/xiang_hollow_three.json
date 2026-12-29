@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Bell is a big empty iron ring with the loudest voice around. It knocks on your shelf items one by one.",
+  "stage": "Bell, the loudest neighbor on the street, loves to knock on things. Today it's knocking on your items.",
   "bind": {
     "e": {
       "pick": "choose",
@@ -43,16 +43,16 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "THIS ONE'S EMPTY! This one too! ...The whole Yard heard that. Sorry, I don't have a quiet voice."
+      "text": "This one is EMPTY! And this one is empty, TOO! ...Was that loud? It felt loud."
     },
     {
       "who": "响得很",
-      "text": "You can't hide being empty. If I roll over at night, somebody three planks away says, \"It didn't eat yet.\""
+      "text": "Don't be sad! I'm empty, too! When I get hungry at night, three houses wake up!"
     }
   ],
   "choices": [
     {
-      "text": "Lend it an empty item",
+      "text": "Lend Bell an empty item tonight",
       "need": [],
       "now": [
         {
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "For me? I'll knock on it all night! Let them hear I'm not the only empty one!"
+        "text": "For me? I'll knock on it all night! We'll make music! LOUD music!"
       },
       "later": [
         {
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "Cover Bell with your handle",
+      "text": "Cover Bell to keep it quiet",
       "need": [],
       "now": [
         {
@@ -95,12 +95,12 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "It's dark. ...It's so quiet in here. So I'll say this quietly: tomorrow night it's {next_foe}."
+        "text": "Oh, it's nice and quiet in here! Now I can whisper! ...Tomorrow you fight {next_foe}."
       },
       "later": []
     },
     {
-      "text": "Let it knock a level 3 item",
+      "text": "Let it knock on a level 3 item",
       "need": [
         {
           "has": {
@@ -120,13 +120,13 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "This one makes no sound! ...So full things are quiet. And now the whole Yard heard it be quiet!"
+        "text": "This one is FULL! It makes no sound at all! I'm so jealous! Low prices for you!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Bell knocks along your shelf again and stops for a bit at each empty item.",
+    "stage": "Bell is back, knocking on your items and telling everybody what it hears.",
     "lines": [],
     "keep_choices": true
   },

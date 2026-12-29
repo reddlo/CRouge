@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "拿着呢",
-      "text": "Hide it one night. Take it to Balloon. It would love a thing to hold it down. Don't say it's mine. It isn't anyway."
+      "text": "Take this rock to Balloon, just for one night. It isn't mine. But be careful with it. Very careful."
     }
   ],
   "carry": [
     {
       "who": "拿着呢",
-      "text": "It's so light under me. Is that item of yours hanging tight?"
+      "text": "It feels so light without the rock. I look up, and it's not there. ...Is it okay? Does it miss me?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Balloon takes the rock and sinks. Its rope end touches the ground for the first time, and it goes quiet."
+      "text": "Balloon takes the rock and sinks. For the first time ever, it touches the ground. It gets very quiet."
     },
     {
       "who": "一肚子",
-      "text": "It's holding me down! I feel so safe! ...I have nothing to yell about. Step on my rope so I can find it again."
+      "text": "I'm on the GROUND! It's so nice here! I'm not angry at all! ...Quick, step on my rope! This is scary!"
     }
   ],
   "expire": [
     {
       "who": "拿着呢",
-      "text": "Not delivered? Then you still have it. If you have it, it's not mine, right?"
+      "text": "Balloon never got the rock? ...Good. Give it back. I didn't miss it. I only thought about it all day."
     }
   ],
   "on_deliver": [

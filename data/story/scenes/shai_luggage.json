@@ -19,20 +19,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "A clothes pole in the Yard never unpacked its bags. It wants you to go look at the low side.",
+  "stage": "Pole is a tall clothes pole. It's going home soon, and it needs a favor.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "I'm not staying. Two more days, tops. Back home everything is heavy."
+      "text": "I'm not staying. Two more days and I'm gone. I only came up here to dry."
     },
     {
       "who": "晒两天",
-      "text": "If I don't unpack, I don't live here. These bags have been tied for over 2000 nights."
+      "text": "See? My bags are packed. They've been packed for over 2000 nights. That's what I call ready."
     },
     {
       "who": "晒两天",
-      "text": "I can't get away. Can you look for me? See if the water still runs to my old house."
+      "text": "Can you check something for me? Go to the low side and see if the water still runs to my old house."
     }
   ],
   "choices": [
@@ -50,7 +50,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Down low, the water sits on a flat plank. It doesn't reach Pole's old house."
+        "aside": "The plank down there is flat and never tips. The water can't get to Pole's old house."
       },
       "later": [
         {
@@ -58,7 +58,7 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "It's flat over there? ...Flat is good. If it's flat, I don't have to rush home."
+            "text": "So that plank is flat, and my old house is dry? ...No problem. I can wait two more days."
           }
         }
       ]
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Fine, unpack. I mean, just to dry them. Then we tie them back up."
+        "text": "Don't unpack! ...Okay, but only to dry them. And if somebody wants to buy one, fine."
       },
       "later": [
         {
@@ -86,7 +86,7 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "The bags are tied up again. I'm not leaving. It's just windy, and things could blow away."
+            "text": "You helped me unpack yesterday. That was nice. Then I packed it all again. I'm leaving in two days!"
           }
         }
       ]
@@ -101,7 +101,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "Sitting is good. It looks like we're waiting for a ride. ...Here's one coin for guarding."
+        "text": "Good. Now we look like two travelers. Here's a coin for the trip."
       },
       "later": []
     }

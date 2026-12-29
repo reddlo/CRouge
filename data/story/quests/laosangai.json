@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "Middle Box forgot its lid when it left. Take it over. You sleep better with a lid on."
+      "text": "Middle Box moved out and forgot its lid! Please take it down to the Bottom. It can't sleep without it."
     }
   ],
   "carry": [
     {
       "who": "小的",
-      "text": "The lid rattles in you."
+      "text": "I can hear the lid rattle in you. It sounds like Middle Box."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Jar doesn't lift its lid. A note slides out from under the edge, and the little lid is pulled in."
+      "text": "Jar doesn't open. A note comes out from under its lid: \"Leave it here.\" Then something pulls the small lid in."
     },
     {
       "who": "封口",
-      "text": "One lid, taken in. It has nothing to... It is taken in."
+      "text": "One lid, received. Nobody in here needed it. There is nobody in here. I am full."
     },
     {
       "who": null,
-      "text": "Jar's lid sat a little higher than usual that day."
+      "text": "Later, Jar's own lid sits a little higher than before, as if something inside had moved."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "Not delivered? That's fine. The door is so small there, the lid may not fit anyway."
+      "text": "Middle Box never got its lid? That's okay. It's big and strong now! It must have a bigger lid."
     }
   ],
   "on_deliver": [],

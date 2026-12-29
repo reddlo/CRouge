@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "晒两天",
-      "text": "It's from my old house. Just put it back on your way. Don't say who sent it."
+      "text": "It's from my old house. Just leave it at the lowest house. If somebody asks, you don't know me."
     }
   ],
   "carry": [
     {
       "who": "晒两天",
-      "text": "Do you still have that door sill? No rush. I'm in no rush either. I'm not staying here."
+      "text": "Do you still have my door sill? No rush. I'm not going anywhere. ...I mean, I am. In two days."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Now half a door sill sits at the edge of the flat plank by the door."
+      "text": "You leave the half door sill on the flat plank, right at Jar's door. It looks like it was always there."
     },
     {
       "who": "封口",
-      "text": "One old door sill, taken in. I do not ask where it came from."
+      "text": "One old door sill, received. I will not ask who sent it. Please do not tell me."
     }
   ],
   "expire": [
     {
       "who": "晒两天",
-      "text": "Not delivered? Then I'll hang on to it two more days."
+      "text": "My door sill didn't get there? Then give it back. I'll try again in two days."
     }
   ],
   "on_deliver": [],
@@ -52,7 +52,7 @@
       "until": "once",
       "say": {
         "who": null,
-        "text": "Somebody took in the door sill you delivered. Over in the Yard, Pole bends your way, like a thank-you."
+        "text": "Jar kept the door sill you delivered. Over in the Yard, Pole bends a little your way. It means \"thank you\"."
       }
     }
   ]

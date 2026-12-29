@@ -21,16 +21,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Sack cooked too much. A full pot is about to fall off its edge, so it wants help.",
+  "stage": "Sack, a big sack, cooked for ten. Nobody came, so now it's looking at you.",
   "bind": {},
   "lines": [
     {
       "who": "撑着",
-      "text": "Help me eat this. Don't call it leftovers. Just say I made too much."
+      "text": "Please help me eat this! They're not leftovers. It's just a dinner that nobody came to."
     },
     {
       "who": "撑着",
-      "text": "I make an extra pot every day, in case somebody comes for dinner. ...Nobody comes. It's awful. Sit down."
+      "text": "I cook an extra pot every day, in case somebody visits. ...Nobody ever does. Quick, sit down!"
     }
   ],
   "choices": [
@@ -44,12 +44,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "All gone, and nobody saw. Take two coins, and tell everybody I cook just the right amount."
+        "text": "An empty pot! I've never seen the bottom of it before. Here, take two coins."
       },
       "later": []
     },
     {
-      "text": "Carry it to Drip",
+      "text": "Carry the pot to Drip",
       "need": [
         {
           "belly_empty": 1
@@ -65,7 +65,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Get it there in two days and say I made too much. Drip's dish leaks, so carry it fast."
+        "text": "Good, Drip is always hungry. You have two days. After that, the soup gets strange."
       },
       "later": []
     },
@@ -80,7 +80,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Net catches the pot under the planks. It also tells you that tomorrow night it's {next_foe}."
+        "aside": "Net, under the planks, catches it all. It thanks you with news: tomorrow you fight {next_foe}."
       },
       "later": [
         {
@@ -88,14 +88,14 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "Sack's leftovers. They fell to me, so I found them. That's three days of food."
+            "text": "That soup you poured down the gap landed right on me. Dinner, and I didn't even have to move!"
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "There's another pot on Sack's edge, tipping out.",
+    "stage": "Sack cooked too much again, and another full pot is waiting for you.",
     "lines": [],
     "keep_choices": true
   },

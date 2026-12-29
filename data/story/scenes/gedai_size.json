@@ -20,12 +20,12 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Boxes tied three knots in a string, one for each kid's size. It's for Doc.",
+  "stage": "The Boxes, boxes inside boxes, have a string with three knots for Doc.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "Ask Doc how much they should weigh by now. In that low house, I'm sure they grew."
+      "text": "Each knot shows how big a kid was when it left home. Doc is a scale. It can tell us what they weigh now!"
     },
     {
       "who": "小的",
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "You have to leave empty. Then there's room to do well."
+      "text": "Of course they left empty! That way, they have more room to grow."
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes wait for Little One to answer back. Nothing.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -68,12 +68,12 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "When Doc works it out, don't look first. Bring it to me. ...Good or bad, bring it to me first."
+        "text": "If it's good news, hurry back to us. If it's bad news, take your time."
       },
       "later": []
     },
     {
-      "text": "Hold your handle up to it",
+      "text": "Measure yourself with it",
       "need": [],
       "now": [
         {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "Same size."
+        "text": "You're the right size for one of them."
       },
       "later": [],
       "when": {
@@ -101,7 +101,7 @@
       "now": [],
       "reply": {
         "who": "隔代",
-        "text": "You untied one? Then it's two. Two are still mine."
+        "text": "You untied our second kid! ...It's fine. We don't need a knot to remember. It's fine."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "Big one tied it back. At night."
+            "text": "They tied that knot again last night. They thought I was asleep."
           }
         }
       ]

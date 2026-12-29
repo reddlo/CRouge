@@ -19,20 +19,20 @@
     "history": null
   },
   "weight": 3,
-  "stage": "A balloon is tied down in the Yard. It stays big only by being mad, and it wants you to step on its rope.",
+  "stage": "Balloon is tied to a rope in the Yard. It has to be angry to stay big, but it forgot why.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "It forgot why it's mad, so somebody has to bother it."
+      "text": "It's getting smaller. Somebody should make it angry again, and fast."
     },
     {
       "who": "一肚子",
-      "text": "You stepped on my rope! ...You didn't? Then do it! I haven't been mad yet today!"
+      "text": "You stepped on my rope! ...You didn't? Then DO it! I haven't been angry all day!"
     },
     {
       "who": "一肚子",
-      "text": "I remember what I'm mad about! Look, it's right here! ...Where did it go? Well, I DO remember!"
+      "text": "I had a really good reason to be angry! It was right here! Where did it go?"
     }
   ],
   "choices": [
@@ -46,12 +46,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "That's it! That's fresh! I can stay mad for two days on that!"
+        "text": "That's IT! Oh, that's a good one! I can be angry about that for two days! Thank you!"
       },
       "later": []
     },
     {
-      "text": "Look for the thing it forgot",
+      "text": "Look for the lost reason",
       "need": [],
       "now": [
         {
@@ -64,7 +64,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "You look all around it. All you find is the mark of a bit of rope, with one coin stuck in it."
+        "aside": "You look all around Balloon. A piece of its rope is missing, and there's one coin in its place."
       },
       "later": [
         {
@@ -72,7 +72,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Balloon's bit of rope? I took it on loan. I pay back in order, and it's last in line. Not today."
+            "text": "That coin under Balloon was mine. I borrowed a piece of its rope. Balloon gets it back. It's last on my list."
           }
         }
       ]
@@ -83,7 +83,7 @@
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "You walked around it? That bothers me too! ...But not enough. It's not enough air."
+        "text": "You walked AROUND it? That's so polite! That's so... nice! Oh no, I'm getting smaller!"
       },
       "later": [
         {
@@ -91,7 +91,7 @@
           "until": "once",
           "say": {
             "who": "一肚子",
-            "text": "You walked around me yesterday! So step on it today! I had no air all night!"
+            "text": "You were so nice to my rope yesterday that I was calm all night! It was AWFUL! Step on it today!"
           }
         }
       ]

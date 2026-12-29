@@ -22,16 +22,16 @@
     ]
   },
   "weight": 3,
-  "stage": "The rock that Stump holds is really Sack's. Stump is afraid Sack will remember, and it wants you to keep watch.",
+  "stage": "Stump holds a rock that is really Sack's. Sack forgot all about it, and Stump wants it to stay that way.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "Did Sack remember anything today? ...No? Good."
+      "text": "Did Sack say anything about a rock today? ...No? Good. What rock?"
     },
     {
       "who": "拿着呢",
-      "text": "Remembering is bad for its health. I'm thinking of its health. Watch it for me."
+      "text": "Remembering is bad for Sack's health. I only think of its health. Could you watch it for me?"
     }
   ],
   "choices": [
@@ -45,7 +45,7 @@
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "A hole? I have everything at home, but this spot is empty. So empty that I keep looking at it."
+        "text": "Yes, that's the hole next to my seat. Something used to be in it. ...Soup? I think it was soup."
       },
       "later": [
         {
@@ -53,7 +53,7 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "Sack saw the hole? ...Then I'm not walking that way today."
+            "text": "You showed Sack the hole? And it said \"soup\"? ...Yes. It was soup. Tell everybody."
           }
         }
       ]
@@ -74,7 +74,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "It didn't come out? Good. But somebody passing by did say this: tomorrow night it's {next_foe}."
+        "text": "Sack just sat there all day? Good. I have news for you, too: tomorrow you fight {next_foe}."
       },
       "later": []
     },
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "A coin? Rocks don't take coins. ...Leave it there. The rock will hold it down."
+        "text": "The rock can't say thank you. It's a rock. So I'll say it. Be strong tonight."
       },
       "later": []
     }

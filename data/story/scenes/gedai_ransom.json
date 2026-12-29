@@ -31,7 +31,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "The Boxes once left something at Pawn's. They saved up a ticket and want it taken there.",
+  "stage": "The Boxes left something at Pawn's shop long ago. Now they want it back.",
   "bind": {
     "big": {
       "pick": "first",
@@ -45,11 +45,11 @@
   "lines": [
     {
       "who": "隔代",
-      "text": "I saved up for this ticket for many nights. Your item is roomy, so it will fit."
+      "text": "We saved up for this ticket for many nights. One of your big items can carry it."
     },
     {
       "who": "小的",
-      "text": "The handle.",
+      "text": "It's for the handle.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -58,11 +58,11 @@
     },
     {
       "who": "隔代",
-      "text": "...It's just a thing. I left it there when times were hard. Times are good now."
+      "text": "...It's just a handle. Back then, we needed the coins. Now we need the handle."
     },
     {
       "who": null,
-      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
+      "text": "The Boxes wait for Little One to say something. There's no answer.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -72,7 +72,7 @@
   ],
   "choices": [
     {
-      "text": "Take the ticket in {big}",
+      "text": "Carry the ticket in {big}",
       "need": [],
       "now": [
         {
@@ -84,7 +84,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "Put it in deep. Pawn will see the ticket and know it's from my house."
+        "text": "Push it in deep! The ticket is real. We checked it nine times."
       },
       "later": []
     },
@@ -110,12 +110,12 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "You paid for me? ...Still owing is fine too. If I owe, that thing is still sort of mine."
+        "text": "You paid for us? We raised you well! Wait, we didn't. Our shop is cheaper for you now."
       },
       "later": []
     },
     {
-      "text": "Try leaving {big} at Pawn's",
+      "text": "Leave {big} with Pawn for 4 coins",
       "need": [
         {
           "here": "先押着"
@@ -147,7 +147,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "Pawn locks your item in its cabinet, right next to the old handle at the bottom."
+        "aside": "Pawn locks your item in the cabinet, next to an old handle. Getting it back costs five coins."
       },
       "later": [
         {
@@ -155,7 +155,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "It's here. Look, right here. Take it back. It sat by that old handle all night, and they didn't fight."
+            "text": "Here's the item you left with me. It sat next to that old handle all night. I think they're friends now."
           }
         }
       ]

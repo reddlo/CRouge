@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "响得很",
-      "text": "What I yelled that night is cut into this wood chip. Take it to Mat. DON'T read it out loud!"
+      "text": "What I yelled that night is on this wood chip! Take it to Mat! And don't read it out LOUD!"
     }
   ],
   "carry": [
     {
       "who": "响得很",
-      "text": "Did you read it? You didn't, right? The whole Yard is asking me what I wrote!"
+      "text": "Did you read it? Did you? The whole Yard wants to know what it says! I only told them HALF of it!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "Mat reads the wood chip. Then it presses it into the dent in its back and never takes it out again."
+      "text": "Mat reads the wood chip twice. Then it pushes it into one of the holes in its back and leaves it there."
     },
     {
       "who": "垫子",
-      "text": "I read it. ...I didn't count that night."
+      "text": "It says there were 31 hits that night. ...I count everything here. I didn't count those."
     }
   ],
   "expire": [
     {
       "who": "响得很",
-      "text": "Not delivered? Then I'll yell it myself! ...No. I won't."
+      "text": "Mat never got my wood chip? Then I'll just YELL it! ...No. I tried that already. Nobody listened."
     }
   ],
   "on_deliver": [
@@ -54,7 +54,7 @@
       "until": "once",
       "say": {
         "who": null,
-        "text": "This morning Mat called its number a little later than usual."
+        "text": "You gave Mat a wood chip yesterday. This morning, Mat calls out its number a little late. It's never late."
       }
     }
   ]

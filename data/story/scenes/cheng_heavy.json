@@ -1,6 +1,6 @@
 {
   "id": "cheng_heavy",
-  "title": "Is It from My Place?",
+  "title": "Is That Mine?",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Sack stares at your level 4 item. It says the item came from Sack's place.",
+  "stage": "Sack, the rich sack at the Waterside, can't stop staring at your level 4 item.",
   "bind": {
     "heavy": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "Where is this heavy thing from? My place, right? All the good things flow out of my place."
+      "text": "What a beautiful, heavy item! It must be mine. All the good things here are mine."
     },
     {
       "who": "撑着",
-      "text": "No? ...Then let it sit with me a while. After that, it's half mine."
+      "text": "It's not? Are you sure? ...Then let it visit me. Just until it likes me better than you."
     }
   ],
   "choices": [
     {
-      "text": "Let {heavy} sit there a night",
+      "text": "Let {heavy} stay there tonight",
       "need": [],
       "now": [
         {
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "It sits so well! Better than me. ...Things that sit with me go home and stay put."
+        "text": "Come in! Sit down! Have some soup! ...Not you, handle. I'm talking to the item."
       },
       "later": [
         {
@@ -94,12 +94,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Done. Bad trade for you! Don't tell anybody. Say it was a gift from me."
+        "text": "You really want that trade? ...I mean, very smart! No trading back!"
       },
       "later": []
     },
     {
-      "text": "Say it's from the Yard",
+      "text": "Point toward the Yard",
       "need": [],
       "now": [
         {
@@ -113,7 +113,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "The Yard? The Yard has nothing this good. Even its pole is about to snap."
+        "text": "It's from the Yard? That dry place? I'm hurt. And when I'm hurt, my prices go up."
       },
       "later": []
     }

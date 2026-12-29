@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Sack at the Waterside sees you carrying two deliveries. It asks you to sit down and rest.",
+  "stage": "You walk past the Waterside with two deliveries. Sack, a big rich sack, sits there and wants company.",
   "bind": {
     "q": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "Everybody who carries for others sits at my place. It's low here, so sitting is easy."
+      "text": "Two deliveries? Put them down and sit! Sitting is the one thing I'm really good at."
     },
     {
       "who": "撑着",
-      "text": "I sat in for somebody once, too. Just for a little while. ...Sit! If you stand, it looks like I'm a bad host."
+      "text": "One evening, I sat down in a neighbor's seat, just for a little while. Best evening of my life. Come on, sit!"
     }
   ],
   "choices": [
     {
-      "text": "Leave {q} here overnight",
+      "text": "Leave {q} here tonight",
       "need": [],
       "now": [
         {
@@ -68,7 +68,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "It's safe here. Things that sit with me go home heavier. It's awful, they never want to go."
+        "text": "Good! Everything that sits with me gets heavier. I should know. Look at me."
       },
       "later": [
         {
@@ -88,7 +88,7 @@
       ]
     },
     {
-      "text": "Sit down for one step",
+      "text": "Sit down and rest a while",
       "need": [],
       "now": [
         {
@@ -105,12 +105,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "You sat down, and the plank didn't move at all. ...Good rest, though. You'll be quick tonight."
+        "text": "You sat down, and the plank didn't even move! Rest well. You'll be fast tonight."
       },
       "later": []
     },
     {
-      "text": "Walk toward Jar's place",
+      "text": "Walk on toward Jar's place",
       "need": [],
       "now": [
         {
@@ -119,7 +119,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "Don't go that way! The water might change its path. ...Take these two coins and go around."
+        "text": "Not that way! What if the water gets scared and leaves me? Here, two coins. Go around."
       },
       "later": []
     }

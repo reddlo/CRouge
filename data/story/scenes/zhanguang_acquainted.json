@@ -19,16 +19,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "A brush full of paste, covered in bits of other houses, slowly rubs its way over to you. It wants to get to know you.",
+  "stage": "Brush is full of sticky paste and covered in bits of other houses. It comes closer and closer. It wants a friend.",
   "bind": {},
   "lines": [
     {
       "who": "沾光",
-      "text": "This paint is from Jar's door frame, and this chip is from Sack's door. I'm close with the low houses."
+      "text": "See this paint? It's from Jar's door. And this chip is from Sack's house. We're all very close."
     },
     {
       "who": "沾光",
-      "text": "Lean on me. My paste is still wet. If anybody asks, say we came together. It won't be a lie."
+      "text": "Come here, lean on me! My paste is still wet. Give it one night, and we'll be friends forever!"
     }
   ],
   "choices": [
@@ -47,17 +47,17 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "Good. From now on, if anybody asks, say you're close with Brush. Say it loud."
+        "text": "Now we're best friends! And my best friends get one coin off the first item!"
       },
       "later": []
     },
     {
-      "text": "Look at its bare lower end",
+      "text": "Look at its bare wooden end",
       "need": [],
       "now": [],
       "reply": {
         "who": "沾光",
-        "text": "Don't look there! ...That part just didn't rub on anything yet. It wasn't always bare."
+        "text": "Don't look at that part! ...Nobody has leaned on it yet. It's still waiting."
       },
       "later": []
     },
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "You peeled it off? ...Then you're the go-between for me and Jar. Now we're even closer!"
+        "text": "You took it to Jar? So you two talked about me! What did Jar say? Did it say hi?"
       },
       "later": [
         {
@@ -86,7 +86,7 @@
           "until": "once",
           "say": {
             "who": "封口",
-            "text": "The door frame has nothing to do with me. The paint is back."
+            "text": "You returned the paint to my door. My door is complete. There is nothing more to say."
           }
         }
       ]

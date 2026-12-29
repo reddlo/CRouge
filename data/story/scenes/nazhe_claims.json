@@ -24,7 +24,7 @@
     ]
   },
   "weight": 3,
-  "stage": "Stump is keeping {kept} for you. After so long, it started telling neighbors it's Stump's.",
+  "stage": "Stump, a short stump, is keeping {kept} for you. After so many nights, it's starting to say \"mine\".",
   "bind": {
     "kept": {
       "pick": "away_item",
@@ -37,20 +37,20 @@
   "lines": [
     {
       "who": "拿着呢",
-      "text": "This? I'm holding it for the handle. ...Did I just say \"mine\"? It slips out after so long."
+      "text": "This is mine. ...No! It's yours. I'm only holding it. I practiced that all morning."
     },
     {
       "who": "撑着",
-      "text": "It's holding one more now. Stump holds the most at the Waterside, and I own the most."
+      "text": "Nice thing you have there. Whose is it? If nobody knows, it's mine."
     },
     {
       "who": "拿着呢",
-      "text": "Don't tell anybody it's not mine. And don't say it's mine, either."
+      "text": "It's not mine, and it's not yours, Sack. It's the handle's. There. I said it. That was hard."
     }
   ],
   "choices": [
     {
-      "text": "Take {kept} back right now",
+      "text": "Take {kept} back now",
       "need": [],
       "now": [
         {
@@ -59,7 +59,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "Take it. ...It got so light under me that I thought the plank was gone."
+        "text": "Yes. Take it. It's yours. ...I'm not sad. I'm just lighter, and I don't like it."
       },
       "later": []
     },
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "Then I'll... no, I'll still say it's not mine. If I say mine, I can't sleep."
+        "text": "I can say it's mine? ...Mine. Mine. No, I can't do it. But thank you."
       },
       "later": [
         {
@@ -81,13 +81,13 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "Somebody asked yesterday if it was mine. I said no. Then I didn't sleep well all night."
+            "text": "Somebody asked about your item, and I said \"mine\". Then I couldn't sleep. So I woke them up and said sorry."
           }
         }
       ]
     },
     {
-      "text": "Bring Sack over to check",
+      "text": "Let Sack take a closer look",
       "need": [
         {
           "here": "撑着"
@@ -96,13 +96,13 @@
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "This one isn't mine. But that rock... that's not mine either, is it? Let me sit and think."
+        "text": "No, this isn't mine. But that rock! I know that rock! It's... oh, look, lunch!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "Stump holds your item and nods at everybody who walks by.",
+    "stage": "Stump is still holding your item and nods at every neighbor, like a proud owner.",
     "lines": [],
     "keep_choices": true
   },
