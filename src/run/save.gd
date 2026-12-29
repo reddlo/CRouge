@@ -37,7 +37,7 @@ static func write_json(path: String, data: Dictionary) -> String:
 	if not DirAccess.dir_exists_absolute(dir):
 		var e := DirAccess.make_dir_recursive_absolute(dir)
 		if e != OK:
-			return "无法创建存档文件夹（错误代码 %d）" % e
+			return "Couldn't make the save folder (error %d)" % e
 	var tmp := path + ".tmp"
 	var text := JSON.stringify(data, " ", false)
 	var why := _write_tmp(tmp, text)
@@ -51,26 +51,26 @@ static func write_json(path: String, data: Dictionary) -> String:
 		var e1 := DirAccess.rename_absolute(path, bak)
 		if e1 != OK:
 			DirAccess.remove_absolute(tmp)
-			return "保存失败：无法保留上一份存档（错误代码 %d）。原来的存档没有改动。" % e1
+			return "Save failed: couldn't keep the last save (error %d). Your old save is unchanged." % e1
 	var e2 := DirAccess.rename_absolute(tmp, path)
 	if e2 != OK:
-		return "保存失败（错误代码 %d）。上一份存档还在，下次启动会自动读取。" % e2
+		return "Save failed (error %d). The last save is still there and loads next time." % e2
 	return ""
 
 
 static func _write_tmp(tmp: String, text: String) -> String:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		return "保存失败：无法写入存档文件（错误代码 %d）。原来的存档没有改动。" % FileAccess.get_open_error()
+		return "Save failed: couldn't write the save file (error %d). Your old save is unchanged." % FileAccess.get_open_error()
 	var stored := f.store_string(text) and test_fault != "store"
 	f.flush()
 	var io := f.get_error()
 	f.close()
 	if not stored or io != OK:
-		return "保存失败：磁盘可能已满，或文件被其他程序占用（错误代码 %d）。原来的存档没有改动。" % io
+		return "Save failed: the disk may be full or the file in use (error %d). Your old save is unchanged." % io
 	var back := FileAccess.get_file_as_string(tmp)
 	if test_fault == "reread" or back.length() != text.length() or JSON.parse_string(back) == null:
-		return "保存失败：写入的内容校验不通过。原来的存档没有改动。"
+		return "Save failed: the new file didn't check out. Your old save is unchanged."
 	return ""
 
 
@@ -85,14 +85,14 @@ static func read_json(path: String) -> Dictionary:
 		var moved := _move_aside(path, str(main.get("tag", "broken")))
 		if moved == "":
 			# 挪不动（磁盘满、被占着）：原档原地留着，不删，也不往下退，免得之后存盘把它盖掉
-			return {"ok": false, "data": {}, "error": "存档文件%s，也没能另外保存，原文件保持不动（%s）。" % [why, path.get_file()], "note": ""}
-		why = "存档文件%s，已另外保存为 %s。" % [why, moved.get_file()]
+			return {"ok": false, "data": {}, "error": "The save file %s and couldn't be set aside. It was left alone (%s)." % [why, path.get_file()], "note": ""}
+		why = "The save file %s. A copy was kept as %s." % [why, moved.get_file()]
 	for alt: String in [path + ".tmp", path + ".bak"]:
 		var r := _parse(alt)
 		if r.ok and not (r.data as Dictionary).is_empty():
-			r["note"] = "存档文件丢失或损坏，已读取上一次的备份。"
+			r["note"] = "The save file was lost or damaged. Loaded the last backup."
 			if why != "":
-				r["note"] += why
+				r["note"] += " " + why
 			return r
 	if why == "":
 		return {"ok": true, "data": {}, "error": "", "note": ""}
@@ -105,13 +105,13 @@ static func _parse(path: String) -> Dictionary:
 		return {"ok": false, "data": {}, "error": "", "note": ""}
 	var j := JSON.new()
 	if j.parse(FileAccess.get_file_as_string(path)) != OK:
-		return {"ok": false, "data": {}, "error": "已损坏（第 %d 行无法读取）" % j.get_error_line(), "note": "", "tag": "broken"}
+		return {"ok": false, "data": {}, "error": "is damaged (can't read line %d)" % j.get_error_line(), "note": "", "tag": "broken"}
 	var data: Variant = RunData._ints(j.data)
 	if not data is Dictionary:
-		return {"ok": false, "data": {}, "error": "格式不对", "note": "", "tag": "broken"}
+		return {"ok": false, "data": {}, "error": "has the wrong format", "note": "", "tag": "broken"}
 	var v := int(data.get("v", 0))
 	if v != V:
-		return {"ok": false, "data": {}, "error": "来自不兼容的版本（第 %d 版，当前只支持第 %d 版）" % [v, V], "note": "", "tag": "v%d" % v}
+		return {"ok": false, "data": {}, "error": "is from another version (%d, this game reads %d)" % [v, V], "note": "", "tag": "v%d" % v}
 	return {"ok": true, "data": data, "error": "", "note": ""}
 
 
@@ -159,23 +159,23 @@ const RUN_DICTS := ["now", "tonight", "rng", "meta_delta"]
 
 static func validate_run(s: Dictionary) -> String:
 	if not RunFlow.CAN.has(str(s.get("phase", ""))):
-		return "画面 %s 认不得" % s.get("phase", "（没有）")
+		return "unknown screen %s" % s.get("phase", "(none)")
 	for k: String in RUN_ARRAYS:
 		if not s.get(k) is Array:
-			return "少了 %s" % k
+			return "missing %s" % k
 	for k: String in RUN_DICTS:
 		if not s.get(k) is Dictionary:
-			return "少了 %s" % k
+			return "missing %s" % k
 	for k: String in ["seed", "day", "money", "high"]:
 		if not (s.get(k) is int or s.get(k) is float):
-			return "少了 %s" % k
+			return "missing %s" % k
 	for key: String in ["shelf", "bag"]:
 		for h: Variant in s[key]:
 			if not h is Dictionary:
-				return "%s 里有一件不是物品" % key
+				return "%s has something that isn't an item" % key
 			for f: String in ["id", "uid", "tier", "cell"]:
 				if not (h as Dictionary).has(f):
-					return "%s 里有一件少了 %s" % [key, f]
+					return "an item in %s is missing %s" % [key, f]
 	return ""
 
 
@@ -302,14 +302,14 @@ static func unlock_rows(meta: Dictionary, state: Dictionary = {}) -> Array:
 		if (meta.get("unlocked", []) as Array).has(str(h["id"])) or not need is Dictionary:
 			continue
 		var have := mini(int(t.get(str(need["key"]), 0)), int(need["n"]))
-		var left := str(need.get("left", "还差 {n}")).replace("{n}", str(int(need["n"]) - have))
+		var left := str(need.get("left", "{n} more to go")).replace("{n}", str(int(need["n"]) - have))
 		var row := {"id": str(h["id"]), "name": str(h["name"]), "have": have, "need": int(need["n"]), "left": left,
 			"part": float(have) / maxf(1.0, float(need["n"]))}
 		# 兜底：打完够多局也开（合成、双配件靠累计太慢时）。写成「还差 1 个配件，或者再打 3 局」
 		var cap := int(need.get("or_runs", 0))
 		if cap > 0:
 			row["runs_left"] = maxi(0, cap - runs)
-			row["left"] = "%s，或者再打 %d 局" % [left, int(row["runs_left"])]
+			row["left"] = "%s, or play %s" % [left, Plural.of(int(row["runs_left"]), "more run")]
 			row["part"] = maxf(float(row["part"]), float(mini(runs, cap)) / float(cap))
 		out.append(row)
 	out.sort_custom(func(a, b): return float(a["part"]) > float(b["part"]))

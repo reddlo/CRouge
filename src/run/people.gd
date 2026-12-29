@@ -26,6 +26,15 @@ const FALLBACK := [
 ## 摆摊的人（摊子去处的摊主），按住处挑。
 ## 剧情线 stalls.json 给了开口、场面会改摊价的都在这里（审查二 剧情 9：挨个儿、两片、响得很、一肚子、没拆、沾光补上）。
 ## 不在这一局名单里的照旧不摆（第一局没有掂掂，和剧情线「垫子背上」那段一致）。
+## 地点编号给玩家看的英文（22 号「地点」那段）。编号本身不动。
+const PLACE_SHOW := {"当中": "Main Street", "当中上头": "Above Main Street", "当中偏高的一边": "High Street", "晒场": "The Yard", "水口": "The Waterside",
+	"板缝": "Under the Planks", "板底下": "Under the Planks", "最低处": "The Bottom", "封口家门口": "The Bottom", "盖子上": "The Bottom"}
+
+
+static func place_show(place: String) -> String:
+	return str(PLACE_SHOW.get(place, place))
+
+
 const STALLS := ["浅浅", "倒倒", "一堆", "撑着", "漏网", "晒两天", "隔代", "掂掂", "先押着",
 	"挨个儿", "两片", "响得很", "一肚子", "没拆", "沾光"]
 

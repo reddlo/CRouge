@@ -29,7 +29,7 @@ static func item(id: String) -> Dictionary:
 		return {}
 	var it: Dictionary = items().get(id, {})
 	if it.is_empty():
-		_fail("物品表里没有 %s" % id)
+		_fail("No item %s in the data" % id)
 	return it
 
 
@@ -76,7 +76,7 @@ static func _load_items() -> Dictionary:
 	var out := {}
 	var dir := DirAccess.open(ITEMS_DIR)
 	if dir == null:
-		_fail("打不开 %s" % ITEMS_DIR)
+		_fail("Can't open %s" % ITEMS_DIR)
 		return out
 	var names := Array(dir.get_files())
 	names.sort()
@@ -89,17 +89,17 @@ static func _load_items() -> Dictionary:
 		var path: String = ITEMS_DIR + str(f)
 		var arr: Variant = read_json(path, [])
 		if not arr is Array:
-			_fail("%s 应该是数组" % path)
+			_fail("%s should be a list" % path)
 			continue
 		for k in (arr as Array).size():
 			var it: Dictionary = arr[k]
 			var why := _check_item(it)
 			if why != "":
-				_fail("%s 第 %d 条（%s）：%s" % [path, k + 1, it.get("id", "?"), why])
+				_fail("%s entry %d (%s): %s" % [path, k + 1, it.get("id", "?"), why])
 				continue
 			if out.has(it["id"]):
 				# 和规则引擎的物品表一致：后读到的盖过先读到的，免得两边格数对不上
-				_fail("%s 第 %d 条：编号 %s 重复，用这一条" % [path, k + 1, it["id"]])
+				_fail("%s entry %d: id %s is used twice, keeping this one" % [path, k + 1, it["id"]])
 			var copy := it.duplicate(true)
 			if tune.has(copy["id"]):
 				copy["tune"] = int(tune[copy["id"]])
@@ -110,14 +110,14 @@ static func _load_items() -> Dictionary:
 static func _check_item(it: Dictionary) -> String:
 	for key in ["id", "name", "cells", "secs", "abil"]:
 		if not it.has(key):
-			return "缺字段 %s" % key
+			return "missing field %s" % key
 	var cells := int(it["cells"])
 	if cells < 1 or cells > 3:
-		return "cells 要在 1–3，现在是 %d" % cells
+		return "cells must be 1-3, got %d" % cells
 	if int(it["secs"]) < 2 or int(it["secs"]) > 14:
-		return "secs 要在 2–14"
+		return "secs must be 2-14"
 	if str(it.get("fam", "")) != "" and not FAMS.has(str(it["fam"])):
-		return "不认识的族 %s" % it["fam"]
+		return "unknown fam"
 	return ""
 
 
@@ -131,13 +131,13 @@ static func _index_quests(arr: Variant) -> Dictionary:
 
 static func read_json(path: String, fallback: Variant) -> Variant:
 	if not FileAccess.file_exists(path):
-		_fail("找不到 %s" % path)
+		_fail("Can't find %s" % path)
 		return fallback
 	var text := FileAccess.get_file_as_string(path)
 	var json := JSON.new()
 	var err := json.parse(text)
 	if err != OK:
-		_fail("%s 第 %d 行解析不了：%s" % [path, json.get_error_line(), json.get_error_message()])
+		_fail("%s line %d can't be read: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return fallback
 	return _ints(json.data)
 

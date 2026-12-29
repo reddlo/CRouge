@@ -39,7 +39,7 @@ func show_view(data: Dictionary) -> void:
 	if not is_node_ready():
 		await ready
 	var body: Dictionary = data.get("body", {})
-	_label.text = "【%s】（这个画面还没做好，暂用简易界面）\n%s" % [data.get("phase", "?"), _summary(body)]
+	_label.text = "[%s] (This screen isn't ready. Here is a simple one.)\n%s" % [data.get("phase", "?"), _summary(body)]
 	_msg.text = ""
 	for b: Node in _buttons.get_children():
 		b.queue_free()
@@ -74,7 +74,7 @@ static func actions(data: Dictionary) -> Array:
 				out.append({"label": "%d. %s" % [i + 1, name], "action": {"do": verb, "i": i, "handle": o.get("id", "") if o is Dictionary else ""}})
 	for verb: String in ["fight", "next", "leave", "reroll"]:
 		if can.has(verb):
-			out.append({"label": {"fight": "开始战斗", "next": "继续", "leave": "离开", "reroll": "刷新"}[verb], "action": {"do": verb}})
+			out.append({"label": {"fight": "Fight", "next": "Next", "leave": "Leave", "reroll": "Reroll"}[verb], "action": {"do": verb}})
 	return out
 
 
@@ -83,7 +83,7 @@ func _summary(body: Dictionary) -> String:
 	for k: String in body:
 		var v: Variant = body[k]
 		var text := str(v) if not (v is Array or v is Dictionary) else JSON.stringify(v)
-		lines.append("%s：%s" % [k, text.left(160)])
+		lines.append("%s: %s" % [k, text.left(160)])
 	return "\n".join(lines.slice(0, 14))
 
 

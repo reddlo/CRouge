@@ -65,12 +65,12 @@ static func _has(h: Dictionary, kind: String) -> bool:
 static func acquaint(s: Dictionary, i: int) -> String:
 	var cs: Array = s["now"].get("acquaint", [])
 	if i < 0 or i >= cs.size():
-		return "没有这一对"
+		return "No such pair"
 	var c: Dictionary = cs[i]
 	var a := RunShelf.get_item(s, int(c["a"]))
 	var b := RunShelf.get_item(s, int(c["b"]))
 	if a.is_empty() or b.is_empty():
-		return "这两件已经不在架上了"  # 小结里卖掉了其中一件
+		return "Those two aren't both on the shelf"  # 小结里卖掉了其中一件
 	var ra := SysOps.add_dent(a, {"id": c["kind"], "with": str(b["id"])}, "", {}, RunSys.opts(s))
 	var rb := SysOps.add_dent(b, {"id": c["kind"], "with": str(a["id"])}, "", {}, RunSys.opts(s))
 	if not ra["ok"] and not rb["ok"]:
@@ -80,7 +80,7 @@ static func acquaint(s: Dictionary, i: int) -> String:
 	if rb["ok"]:
 		RunSys.put_back(s, rb["item"])
 	s["now"]["acquaint"] = []
-	s["notes"].append("%s和%s认了熟：「%s」" % [RunData.item(str(a["id"]))["name"], RunData.item(str(b["id"]))["name"], RunSys.dent_info(c["kind"])["name"]])
+	s["notes"].append("%s and %s got to know each other: %s" % [RunData.item(str(a["id"]))["name"], RunData.item(str(b["id"]))["name"], RunSys.dent_info(c["kind"])["name"]])
 	return ""
 
 
@@ -106,5 +106,5 @@ static func enter_dent_pick(s: Dictionary, uid: int, qid: String, rest: Array) -
 	opts.append("skip")
 	var q := RunQuests.by_id(qid, s)
 	s["phase"] = "pick"
-	s["now"] = {"kind": "pick", "ask": "%s的强化满了：交出%s会得到强化「%s」，挑一个换掉，或者不要" % [RunData.item(str(h["id"]))["name"], q.get("name", ""), RunSys.dent_info(str(q.get("dent", "")))["name"]],
+	s["now"] = {"kind": "pick", "ask": "%s has no room for a perk. Delivering %s gives %s. Pick one to replace, or skip." % [RunData.item(str(h["id"]))["name"], q.get("name", ""), RunSys.dent_info(str(q.get("dent", "")))["name"]],
 		"pick_kind": "dent", "options": opts, "skip": false, "then": {"do": "deliver_dent", "uid": uid, "quest": qid}, "after": rest}

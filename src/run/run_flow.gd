@@ -3,6 +3,7 @@ class_name RunFlow
 ## 界面、文字版入口、自动玩家三家只认 view 和 act。
 
 const V := 1
+const NOT_NOW := "You can't do that now"
 const ORGANIZE := ["move", "arrange", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
 const CAN := {
 	"handle": ["choose", "pick", "fam"],
@@ -98,7 +99,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		s["news"] = []  # 界面逐条看完以后发（契约四 2.3 top.news）
 		return {"ok": true, "error": "", "state": s, "events": []}
 	if not CAN.get(phase, []).has(what):
-		return _fail(state, "现在不能这样")
+		return _fail(state, NOT_NOW)
 	# kind=now 的只管这一次动作，下一次 act 就丢；later 的留到 news_read
 	s["news"] = s.get("news", []).filter(func(n): return str(n.get("kind", "later")) != "now")
 	s["_later"] = []
@@ -109,7 +110,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		RunEvents.rebind_delivery(s)  # 交货页里合成、套进去以后，按委托找现在装着它的那件（审查四 2）
 	var events: Array = s["notes"].duplicate()
 	for x in s["says"]:
-		events.append("%s：「%s」" % [x["who"], x["text"]] if _who(x) != "" else str(x["text"]))
+		events.append("%s: \"%s\"" % [RunWords.who_show(str(x["who"])), x["text"]] if _who(x) != "" else str(x["text"]))
 	_tidy_quests(s)
 	_keep_news(s)
 	_pin_next(s)
@@ -144,13 +145,12 @@ static func _who(x: Dictionary) -> String:
 
 
 ## 这次动作以后要告诉玩家的话（契约四 2.3 top.news）：notes 和 says 每次 act 都清，news 存到看过为止。
-## 文字版的提示（带命令行用语的）不进 news。
+## 文字版的提示（带命令行用语的，整句用圆括号包着）不进 news。
 static func _keep_news(s: Dictionary) -> void:
 	var news: Array = s.get("news", [])
-	var cmd := RegEx.create_from_string("[A-Za-z]")
 	for i in s["notes"].size():
 		var text := str(s["notes"][i])
-		if text != "" and cmd.search(text) == null and not text.begins_with("（"):
+		if text != "" and not text.begins_with("("):
 			news.append({"who": "", "text": text, "kind": "later" if _in_later(s, "n", i) else "now"})
 	for i in s["says"].size():
 		var x: Dictionary = s["says"][i]
@@ -195,7 +195,7 @@ static func _dispatch(s: Dictionary, phase: String, what: String, a: Dictionary)
 			return RunNight.next_day(s)
 		"end":
 			return RunNight.end_act(s, what, a)
-	return "现在不能这样"
+	return NOT_NOW
 
 
 ## 一天开始：格子长一格，换今晚的对手，第 2、4、6 天先铺板材。
@@ -245,9 +245,9 @@ static func _morning_body(s: Dictionary) -> void:
 	for where in ["shelf", "bag"]:
 		for h in s[where]:
 			if bool(h.get("tonight_only", false)):
-				s["notes"].append("%s还回去了" % RunData.item(str(h["id"])).get("name", ""))
+				s["notes"].append("%s went back" % RunData.item(str(h["id"])).get("name", ""))
 			elif h.get("inner") is Dictionary and bool(h["inner"].get("tonight_only", false)):
-				s["notes"].append("%s里面的%s还回去了" % [RunData.item(str(h["id"])).get("name", ""), RunData.item(str(h["inner"]["id"])).get("name", "")])
+				s["notes"].append("%s, from inside %s, went back" % [RunData.item(str(h["inner"]["id"])).get("name", ""), RunData.item(str(h["id"])).get("name", "")])
 				h["inner"] = null  # 借来的东西套在肚里也一起收走
 		s[where] = s[where].filter(func(h): return not bool(h.get("tonight_only", false)))
 	s["switches"] = s["switches"].filter(func(w): return str(w["span"]) != "tonight")
@@ -277,7 +277,7 @@ static func end_step(s: Dictionary) -> void:
 	if bool(s.get("skip_next", false)):
 		s["skip_next"] = false
 		s["step"] = int(s["step"]) + 1
-		s["notes"].append("这一步去不成，算走过了")
+		s["notes"].append("Couldn't go there. That stop is used up.")
 	if int(s["step"]) > int(RunEconomy.e("steps")):
 		if RunPeddler.due(s):
 			RunPeddler.enter(s)  # 这天一次摊都没进：傍晚前货郎路过，买完（或走开）再到傍晚前
