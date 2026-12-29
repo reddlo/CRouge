@@ -1,6 +1,6 @@
 {
   "id": "fengkou_terms",
-  "title": "封口坛想谈条件",
+  "title": "Jar's Offer",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -25,21 +25,21 @@
     "pick_lines": 2
   },
   "weight": 10,
-  "stage": "明晚你要跟封口坛比。它想送你东西，换你别来。一路上站着的住户，个个说是路过。",
+  "stage": "Jar wants to pay you to skip tomorrow night's fight. The neighbors on the road are all \"just passing by\".",
   "bind": {},
   "lines": [
     {
       "who": "封口",
-      "text": "明晚你跟本户比。本户送你一件 4 级的物品，你当没来过。"
+      "text": "You fight me tomorrow night. Take a level 4 item, and you were never here."
     },
     {
       "who": "封口",
-      "text": "两千多晚，没有谁敢来跟本户比。来的是只提手，本户没料到。"
+      "text": "In over 2000 nights nobody dared to fight me. I did not plan for a handle."
     }
   ],
   "choices": [
     {
-      "text": "收下 4 级物品，答应条件",
+      "text": "Take the item and agree",
       "need": [
         {
           "free_cell": 1
@@ -59,26 +59,26 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "收讫。本户没见过你。"
+        "text": "Good. I have never seen you."
       },
       "later": [
         {
           "after": "night8",
           "say": {
             "who": "封口",
-            "text": "收了东西的那位，照样来了。条件作废，东西不必还。今晚照旧。"
+            "text": "You took the item and you came anyway. The deal is off, but keep the item. Same as ever."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "不收，转身走",
+      "text": "Say no and walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "条件过期。明晚照旧。"
+        "text": "No deal, then. Tomorrow night, same as ever."
       },
       "later": [
         {
@@ -86,13 +86,13 @@
           "until": "once",
           "say": {
             "who": "封口",
-            "text": "昨日没谈成。今晚照旧。"
+            "text": "We made no deal yesterday. Tonight, same as ever."
           }
         }
       ]
     },
     {
-      "text": "凑近量一量它的盖子",
+      "text": "Measure its lid up close",
       "need": [],
       "now": [
         {
@@ -101,8 +101,8 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "请勿量。",
-        "aside": "盖沿压着一张条，写着它明晚的打法：「{next_trick}」"
+        "text": "Please do not measure.",
+        "aside": "A note under the lid says what Jar will do tomorrow: \"{next_trick}\""
       },
       "later": []
     }
@@ -120,23 +120,23 @@
   "pleas": [
     {
       "who": "撑着",
-      "text": "我就是路过。那块板要是动了，水就不往我家流了，你让我往哪儿坐。"
+      "text": "Just passing by. If that plank moves, the water stops coming to my place."
     },
     {
       "who": "沾光",
-      "text": "路过，路过。它家的漆还在我身上呢，它要是挪了，这块漆算谁家的？"
+      "text": "Just passing by! Jar's paint is on me. If Jar goes, whose paint is it?"
     },
     {
       "who": "掂掂",
-      "text": "路过。它门口那块「满了」是我刻的。别改字，别重刻，别当街称它。"
+      "text": "Passing by. I made its \"FULL\" sign, so please don't weigh Jar in the street."
     },
     {
       "who": "隔代",
-      "text": "我路过。那家门窄，我家三个孩子在里头。板一动，挤着它们。"
+      "text": "Just passing by. Our three kids are in there, and a moving plank would squeeze them."
     },
     {
       "who": "一堆",
-      "text": "路过。——别动它。——{vote:22}，别动它。——那十八票呢？——不敢说。"
+      "text": "Passing by. We voted, and it's {vote:22} for don't move it. The rest won't say why."
     }
   ],
   "again": [
@@ -144,15 +144,15 @@
       "last": [
         0
       ],
-      "stage": "明晚第八晚，你又要跟封口坛比。它又想跟你谈条件，让你别来。",
+      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants to make a deal again so you stay home.",
       "lines": [
         {
           "who": "封口",
-          "text": "明晚你跟本户比。本户有个条件。"
+          "text": "You fight me tomorrow night. I have an offer."
         },
         {
           "who": "封口",
-          "text": "本户送你一件 4 级的物品。上回收过的，照样收。"
+          "text": "I'll give you a level 4 item. You took it last time, and you can take it again."
         }
       ]
     },
@@ -161,15 +161,15 @@
         1,
         2
       ],
-      "stage": "明晚第八晚，你又要跟封口坛比。它又想跟你谈条件，门口的牌子字又小了一号。",
+      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants a deal again, and the words on its sign got smaller.",
       "lines": [
         {
           "who": "封口",
-          "text": "明晚你跟本户比。本户有个条件。"
+          "text": "You fight me tomorrow night. I have an offer."
         },
         {
           "who": "封口",
-          "text": "本户送你一件 4 级的物品。上回没谈成，本户不记得了。"
+          "text": "I'll give you a level 4 item. We made no deal last time, but I don't remember that."
         }
       ]
     }

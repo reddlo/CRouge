@@ -65,5 +65,5 @@ func _draw() -> void:
 		shape([677,24,712,46,678,62],INK,pos)
 	else:
 		shape([-14,0,21,0,0,-20 if below else 20],INK,arrow)
-	words(Rect2(pos+Vector2(14,3),Vector2(462,77)),caption,30,INK,false,1)
-	words(Rect2(pos+Vector2(486,4),Vector2(193,74)),"跳过引导",25,PAPER,true,1)
+	words(Rect2(pos+Vector2(14,3),Vector2(462,77)),caption,30,INK,false,1,2)
+	words(Rect2(pos+Vector2(486,4),Vector2(193,74)),"Skip",25,PAPER,true,1)

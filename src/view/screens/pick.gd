@@ -68,7 +68,7 @@ func paint() -> void:
 	header()
 	words(Rect2(62,114,1484,108),body.ask,53,INK,true,0,2)
 	if body.skip:
-		button("skip",Rect2(1592,129,271,86),"不拿，离开",{"do":"leave"},chosen == -1)
+		button("skip",Rect2(1592,129,271,86),"Skip",{"do":"leave"},chosen == -1)
 	beam(Rect2(-margin.x,233,size.x,21),-12)
 	var count: int = mini(body.options.size()-offset,4)
 	for i: int in count:
@@ -106,7 +106,7 @@ func draw_pick(i: int, x: float) -> void:
 	if ok and told.get("text","") != "":
 		desc = told.text
 	if desc == "" and not card.is_empty():
-		desc = "%d 格 · %s" % [card.cells,TIERS[int(card.tier)]]
+		desc = "%d slots · %s" % [card.cells,TIERS[int(card.tier)]]
 	# 说明写几行就给几行高（物品说明变长了，不截断）
 	var px: int = 30 if large else 24
 	var rows: int = clampi(wrap_text(_body,desc,px,362).size(),1,6)
@@ -122,7 +122,7 @@ func draw_dent(i: int, op: Dictionary, r: Rect2, id: String) -> void:
 	var x: float = r.get_center().x
 	var active: bool = chosen == i and primary(id)
 	var pass_on: bool = op.id == "skip"
-	var label: String = "不留这道" if pass_on else "换掉「%s」" % op.name
+	var label: String = "Skip" if pass_on else "Replace \"%s\"" % op.name
 	slab(r,PAPER,-4)
 	draw_line(Vector2(x,238),Vector2(x,271),INK,8)
 	if pass_on:
@@ -136,7 +136,7 @@ func draw_dent(i: int, op: Dictionary, r: Rect2, id: String) -> void:
 				if old.id == op.id:
 					desc = str(old.get("text",""))
 	if pass_on:
-		desc = "原来的痕都留着。"
+		desc = "Keep all current perks."
 	words(Rect2(x-176,360,352,168),desc,25,PLUM,false,1,4)
 	slab(Rect2(x-187,540,374,84),LIVE if active else INK,-3)
 	words(Rect2(x-181,540,362,84),label,33,INK if active else PAPER,true,1)
@@ -157,7 +157,7 @@ func put_in(i: int) -> Dictionary:
 	if result.is_empty():
 		pass
 	elif not result.get("ok",true):
-		out.why = str(result.get("error","塞不进去"))
+		out.why = str(result.get("error","No room inside."))
 	else:
 		var card: Dictionary = option_card(i)
 		for entry: Dictionary in result.get("cards",[]):
@@ -167,11 +167,11 @@ func put_in(i: int) -> Dictionary:
 			var after: Array = entry.after.get("lines",[])
 			for k: int in after.size():
 				if k >= before.size() or after[k] != before[k]:
-					out.text = "放进去："+Copy.line(after,k).strip_edges()
+					out.text = "Inside: "+Copy.line(after,k).strip_edges()
 					break
 			if out.text != "":
 				break
 		if out.text == "":
-			out.text = "放进去：这件的数不变"
+			out.text = "Inside: no change."
 	_told[key] = out
 	return out

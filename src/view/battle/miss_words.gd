@@ -4,34 +4,34 @@ extends RefCounted
 ## 不在表里的照原句出。
 
 const WORDS := {
-	"没有能削的块": "{opp}那边空着，没削到",
-	"没有能推的块": "{opp}那边空着，没推到",
-	"推到中心，推不动了": "{me}推{opp}的块，已经推到底了",
-	"块被固定，推不动": "块被钉住了，推不动",
-	"没有能吃的块": "板上没有能吃的块",
-	"没有能交换的块": "板上没有能交换的块",
-	"没有能变的块": "板上没有能变的块",
-	"没有能合并的块": "板上没有能合并的块",
-	"没有能固定的块": "板上没有能钉住的块",
-	"没有能拆的块": "板上没有能拆的块",
-	"没有能搬的块": "板上没有能搬的块",
-	"没有圆球": "板上没有圆球",
-	"没有气泡": "板上没有气泡",
-	"没有存的东西": "肚里没存东西，放不出来",
-	"装着物品，存不了": "里面装着物品，存不了块",
-	"已经吃饱了": "肚里已经满了",
-	"多装已到上限": "多装的已经到上限",
-	"不能复制复制效果": "复制来的效果不能再复制",
-	"它不能被复制": "那件不能被复制",
-	"先记着，下次补上": "这次先记着，下次补上",
-	"第一次不生效": "第一次不算",
-	"刚恢复，减不了速": "那件刚恢复，这会儿减不了速",
-	"刚解封，封不住": "那件刚解封，这会儿封不住",
-	"没有被减速": "那件没被减速",
-	"放的重量是零": "这次放的重量是 0",
-	"没有能做的事": "这次没事可做",
-	"对方计时是空的": "{opp}的计时是空的",
-	"自己的计时是空的": "{me}的计时是空的",
+	"没有能削的块": "{opp}: nothing to cut.",
+	"没有能推的块": "{opp}: nothing to push.",
+	"推到中心，推不动了": "Can't push it past the middle.",
+	"块被固定，推不动": "Pinned. Can't push it.",
+	"没有能吃的块": "Nothing to eat.",
+	"没有能交换的块": "Nothing to swap.",
+	"没有能变的块": "Nothing to change.",
+	"没有能合并的块": "Nothing to pull together.",
+	"没有能固定的块": "Nothing to pin.",
+	"没有能拆的块": "Nothing to split.",
+	"没有能搬的块": "Nothing to move.",
+	"没有圆球": "No balls.",
+	"没有气泡": "No bubbles.",
+	"没有存的东西": "Nothing saved.",
+	"装着物品，存不了": "Item inside. No room.",
+	"已经吃饱了": "Already full.",
+	"多装已到上限": "Already at the limit.",
+	"不能复制复制效果": "Can't copy a copy.",
+	"它不能被复制": "Can't copy that item.",
+	"先记着，下次补上": "Saved for next time.",
+	"第一次不生效": "First time doesn't count.",
+	"刚恢复，减不了速": "Too soon to slow it again.",
+	"刚解封，封不住": "Too soon to freeze it again.",
+	"没有被减速": "It isn't slow.",
+	"放的重量是零": "Dropped 0 weight.",
+	"没有能做的事": "Nothing to do.",
+	"对方计时是空的": "{opp}: timer empty.",
+	"自己的计时是空的": "{me}: timer empty.",
 }
 
 
@@ -60,11 +60,11 @@ static func line_of(game: Object, e: Dictionary) -> String:
 	var rows: Array = preload("res://src/view/common/card_copy.gd").rows(card) if not card.is_empty() else []
 	var why := str(e.get("x",{}).get("why",""))
 	var who := speaker(why,str(game.label(ref)),rows,card.get("belly"))
-	return "%s：%s" % [who,plain(why,int(game.actor_side(ref)))]
+	return "%s: %s" % [who,plain(why,int(game.actor_side(ref)))]
 
 ## side 是动手那件的一方（0 我方、1 对方，不知道给 -1）。
 static func plain(why: String, side: int) -> String:
 	var line: String = str(WORDS.get(why, why))
-	var me := "我方" if side != 1 else "对方"
-	var opp := "对方" if side != 1 else "我方"
+	var me := "You" if side != 1 else "Rival"
+	var opp := "Rival" if side != 1 else "You"
 	return line.replace("{me}", me).replace("{opp}", opp)

@@ -27,7 +27,7 @@ def _check_deliver(q, where, rep):
         rep.errs.append(f"{where}: 少 gain（交到时说清拿到什么）")
 
 
-NEXT_DAY = re.compile(r"第二天|那天夜里|那天早上|那晚")
+NEXT_DAY = re.compile(r"\b(the next day|next morning|the day after|later that night)\b", re.I)
 
 
 def _check_deliver_time(q, where, rep):
@@ -41,7 +41,7 @@ def _check_deliver_time(q, where, rep):
             rep.errs.append(f"{where}.later[{i}]: 交到以后的下文写 after next_morning 加 say")
             continue
         say = e["say"]
-        if len(gate.render(say.get("text", ""))) > LIMITS["quest_line"]:
+        if gate.elen(say.get("text", "")) > LIMITS["quest_line"]:
             rep.errs.append(f"{where}.later[{i}]: 超过 {LIMITS['quest_line']} 字")
         gate.check_text(say.get("text", ""), say.get("who"), f"{where}.later[{i}]", rep.errs, rep.warns)
 
@@ -64,7 +64,7 @@ def _check_to_else(q, where, rep):
             who, text = ln.get("who"), ln.get("text", "")
             if who is not None and who not in SPEAKERS:
                 rep.errs.append(f"{w}.deliver[{j}]: 人不认得：{who}")
-            if len(gate.render(text)) > LIMITS["quest_line"]:
+            if gate.elen(text) > LIMITS["quest_line"]:
                 rep.errs.append(f"{w}.deliver[{j}]: {len(text)} 字，上限 {LIMITS['quest_line']}")
             gate.check_text(text, who, f"{w}.deliver[{j}]", rep.errs, rep.warns)
 
@@ -108,7 +108,7 @@ def check_quests(story, verbs, rep, load):
                 who, text = ln.get("who"), ln.get("text", "")
                 if who is not None and who not in SPEAKERS:
                     rep.errs.append(f"{where}.{m}[{i}]: 人不认得：{who}")
-                if len(gate.render(text)) > LIMITS["quest_line"]:
+                if gate.elen(text) > LIMITS["quest_line"]:
                     rep.errs.append(f"{where}.{m}[{i}]: {len(text)} 字，上限 {LIMITS['quest_line']}")
                 gate.check_text(text, who, f"{where}.{m}[{i}]", rep.errs, rep.warns)
                 if ln.get("who") == "一堆":
@@ -147,8 +147,8 @@ def check_barks(story, verbs, rep, load):
                 where = f"barks.{who}.{kind}[{i}]"
                 text = it.get("text", "") if isinstance(it, dict) else ""
                 spk = it.get("who", who) if isinstance(it, dict) else who
-                if len(gate.render(text)) > lim:
-                    rep.errs.append(f"{where}: {len(gate.render(text))} 字，上限 {lim}：{text}")
+                if gate.elen(text) > lim:
+                    rep.errs.append(f"{where}: {gate.elen(text)} 字，上限 {lim}：{text}")
                 gate.check_text(text, spk if spk in SPEAKERS else who, where, rep.errs, rep.warns)
                 w = it.get("when") or {}
                 for k in w:
@@ -200,7 +200,7 @@ def check_guide(story, verbs, rep, load):
             rep.errs.append(f"{where}: id 重复")
         ids.add(it.get("id"))
         t = it.get("text", "")
-        if len(t) > LIMITS["guide"]:
+        if gate.elen(t) > LIMITS["guide"]:
             rep.errs.append(f"{where}: {len(t)} 字，上限 {LIMITS['guide']}：{t}")
         if it.get("day") not in range(1, 9):
             rep.errs.append(f"{where}: day 要是 1 到 8")
@@ -223,9 +223,9 @@ def check_glossary(story, verbs, rep, load):
         who = it.get("who") if isinstance(it, dict) else None
         if not t:
             rep.errs.append(f"{where}: 空的")
-        if len(gate.sentences(t)) > 1:
-            rep.errs.append(f"{where}: 每条一句：{t}")
-        if len(t) > LIMITS["gloss"]:
+        if len(gate.sentences(t)) > 2:
+            rep.errs.append(f"{where}: 每条至多两句：{t}")
+        if gate.elen(t) > LIMITS["gloss"]:
             rep.errs.append(f"{where}: {len(t)} 字，上限 {LIMITS['gloss']}")
         if who and who not in SPEAKERS:
             rep.errs.append(f"{where}: 人不认得：{who}")
@@ -300,7 +300,7 @@ def check_item_refs(root, story, rep, load):
             continue
         text = json.dumps({k: s.get(k) for k in ("stage", "lines", "choices", "seen_again")}, ensure_ascii=False)
         for n, i in names.items():
-            if n in text and n not in s.get("not_items", []):
+            if re.search(r"(?<![A-Za-z])" + re.escape(n) + r"(?![A-Za-z])", text) and n not in s.get("not_items", []):
                 rep.errs.append(f"{where}: 文字里写死了物品名“{n}”（{i}）。真是写死的就在 when.shelf 里写 id；不是指物品就加进 not_items")
     g = load(os.path.join(story, "guide.json"), rep) or {}
     for st in g.get("steps", []):
@@ -328,8 +328,8 @@ def check_flaws(story, rep, load):
         text = line.get("text", "")
         if r.get("nick", "") not in text:
             rep.errs.append(f"{where}: 倒倒那句要用诨名“{r.get('nick')}”说")
-        if len(text) > LIMITS["quest_line"]:
-            rep.errs.append(f"{where}: {len(text)} 字，上限 {LIMITS['quest_line']}")
+        if gate.elen(text) > LIMITS["quest_line"]:
+            rep.errs.append(f"{where}: {gate.elen(text)} 字，上限 {LIMITS['quest_line']}")
         gate.check_text(text, "倒倒", where, rep.errs, rep.warns)
 
 
@@ -351,15 +351,15 @@ def check_stalls(story, rep, load):
             if len(arr) < 3:
                 rep.errs.append(f"stalls.{who}.open: 至少三句")
             for it in arr:
-                if re.search(r"[一两三四五六七八九十贵便宜多]块(?!儿)|一口一块", it.get("text", "")):
-                    rep.errs.append(f"stalls.{who}.open: 钱写「金币」，不写「块」：{it.get('text')}")
+                if re.search(r"\b(bucks?|dollars?|gold|cash|money|pieces)\b", it.get("text", ""), re.I):
+                    rep.errs.append(f"stalls.{who}.open: 钱只叫 coin：{it.get('text')}")
             for i, it in enumerate(arr):
                 where = f"stalls.{who}.{kind}[{i}]"
                 text = it.get("text", "")
                 spk = it.get("who", who)
-                if len(gate.render(text)) > LIMITS["stall"]:
+                if gate.elen(text) > LIMITS["stall"]:
                     rep.errs.append(f"{where}: {len(text)} 字，上限 {LIMITS['stall']}：{text}")
-                if "随便看" in text or "今早漂过来的几样" in text:
+                if re.search(r"\b(take|have) a look( around)?\b|\blook around\b", text, re.I):
                     rep.errs.append(f"{where}: 这句是几位共用的，换掉：{text}")
                 if text in seen:
                     rep.errs.append(f"{where}: 和 {seen[text]} 一字不差")
@@ -391,7 +391,7 @@ def check_endings_lines(root, story, rep, load):
                 if kind == "by_fam" and key not in FAMS:
                     rep.errs.append(f"{w}: 族不认得")
                 full = e.get("prefix", "") + text
-                if len(gate.render(full)) > LIMITS["quest_line"] + 15:
+                if gate.elen(full) > LIMITS["ending_line"]:
                     rep.errs.append(f"{w}: 太长：{full}")
                 gate.check_text(full, None, w, rep.errs, rep.warns)
         if len(e.get("by_size", {})) != 3:
@@ -411,57 +411,18 @@ def check_opening(story, rep, load):
         gate.check_text(t, None, f"opening[{i}]", rep.errs, rep.warns)
 
 
-_CN = "零一二三四五六七八九"
-
-
-def _cn(n):
-    """0..99 的中文，返回可接受的几种写法（二和两都认）。"""
-    if n < 10:
-        s = _CN[n]
-    else:
-        tens, ones = divmod(n, 10)
-        s = ("" if tens == 1 else _CN[tens]) + "十" + (_CN[ones] if ones else "")
-    out = {s}
-    if s.startswith("二"):
-        out.add("两" + s[1:])
-    return out
-
-
 def _say(v, unit):
-    """规则里的数按单位换成词表的说法，返回几种都算对的写法（中文数字和阿拉伯数字都认）。"""
-    out = _say_cn(v, unit)
+    """规则里的数按单位换成英文卡片上的写法（22-english 第 2 节：x3、8s、50%），返回几种都算对的。"""
     if unit == "数":
-        out |= {str(v)}
-    elif unit == "倍":
-        out |= {f"×{v}", f"{v} 倍", f"{v}倍"}
-    elif unit == "秒" and v % 10 == 0:
-        out |= {f"{v // 10} 秒", f"{v // 10}秒"}
-    elif unit in ("成", "多出"):
-        out |= {f"{v}%"}
-    elif unit == "倍百":
-        out |= {f"{v / 100:g} 倍", f"×{v / 100:g}"}
-    return out
-
-
-def _say_cn(v, unit):
-    if unit == "数":
-        return _cn(v)
+        return {str(v)}
     if unit == "倍":
-        return {c + "倍" for c in _cn(v)}
+        return {f"x{v}", f"{v}x", f"{v} times"}
     if unit == "秒":
-        return _cn(v // 10) if v % 10 == 0 else set()
-    if unit in ("成", "倍百", "多出"):
-        if unit == "倍百":
-            whole, rest = divmod(v, 100)
-            return {c + "倍" + ("半" if rest == 50 else "") for c in _cn(whole)} if rest in (0, 50) else set()
-        if unit == "多出" and v in (50, 100):
-            return {"一半"} if v == 50 else {"一倍"}
-        whole, rest = divmod(v, 10)
-        if rest not in (0, 5):
-            return set()
-        if whole == 0:
-            return {"半成"}
-        return {c + "成" + ("半" if rest else "") for c in _cn(whole)}
+        return {f"{v / 10:g}s", f"{v / 10:g} s"}
+    if unit in ("成", "多出"):
+        return {f"{v}%"}
+    if unit == "倍百":
+        return {f"x{v / 100:g}", f"{v / 100:g}x", f"{v}%"}
     return set()
 
 
@@ -501,10 +462,8 @@ def check_teach_handover(story, rep, load):
         if "who" in v:
             rep.errs.append(f"{w}: 清早教学规则直说，前面不写谁说的（统筹 12-27）")
         lim = LIMITS["line"]
-        if len(gate.render(v.get("text", ""))) > lim:
+        if gate.elen(v.get("text", "")) > lim:
             rep.errs.append(f"{w}: 超过 {lim} 字")
-        if "——" in v.get("text", "") or "您" in v.get("text", ""):
-            rep.errs.append(f"{w}: 不用角色腔调：{v.get('text')}")
         for key in ("text", "try"):
             gate.check_text(v.get(key, ""), None, f"{w}.{key}", rep.errs, rep.warns)
         if not v.get("pic") or not v.get("try"):
@@ -521,8 +480,8 @@ def check_teach_handover(story, rep, load):
             continue
         if ln.get("who") not in SPEAKERS or SPEAKER_OWNER_OF(ln.get("who")) != who:
             rep.errs.append(f"handover.{who}: 说话的要是它自己：{ln.get('who')}")
-        if len(gate.render(ln.get("text", ""))) > 24:
-            rep.errs.append(f"handover.{who}: 超过 24 字")
+        if gate.elen(ln.get("text", "")) > LIMITS["handover"]:
+            rep.errs.append(f"handover.{who}: 超过 {LIMITS['handover']} 字")
         gate.check_text(ln.get("text", ""), ln.get("who"), f"handover.{who}", rep.errs, rep.warns)
 
 
@@ -540,11 +499,11 @@ def check_terms(story, rep, load):
     terms = (load(p, rep) or {}).get("terms", {})
     for k, v in terms.items():
         t = v.get("text", "")
-        if not t or len(t) > 40:     # 统筹 12-27：名词写成通顺的一句，不压成电报
-            rep.errs.append(f"terms.{k}: 要一句、40 字以内（15-plain-text 第二节）：{t}")
-        if len(gate.sentences(t)) > 1:
-            rep.errs.append(f"terms.{k}: 只许一句：{t}")
-        gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
+        if not t or gate.elen(t) > LIMITS["term"]:
+            rep.errs.append(f"terms.{k}: 要有字、{LIMITS['term']} 个字符以内（22-english 第 2 节）：{t}")
+        if len(gate.sentences(t)) > 2:
+            rep.errs.append(f"terms.{k}: 至多两句：{t}")
+        gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns, digits=True)
     rules = load(os.path.join(story, "..", "rules.json"), rep) or {}
     check_term_numbers(terms, rules, rep)
     on_cards = [k for k, v in terms.items() if v.get("list", "物品说明") == "物品说明"]

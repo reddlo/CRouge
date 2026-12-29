@@ -35,7 +35,7 @@ func _init() -> void:
 				row["star"] = str(Star.star_line(id, 0).get("text", ""))
 			rows.append(row)
 			if show:
-				print("%s %d级：%s" % [it["name"], tier + 1, " ".join(row["card"])])
+				print("%s L%d: %s" % [it["name"], tier + 1, " ".join(row["card"])])
 	var planks: Variant = IO.load_json("res://data/systems/planks.json")
 	for p in (planks if planks is Array else []):
 		var def := {"id": p["id"], "name": p["name"], "cells": 1, "secs": 6, "rain": "none", "tags": p.get("tags", ""),

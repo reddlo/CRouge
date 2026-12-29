@@ -14,14 +14,14 @@ const ROW_GAP := 6.0    # 两行标签之间，也是标签行和下面正文之
 static func head(card: Dictionary, with_tier: bool = false) -> String:
 	var meta := PackedStringArray()
 	if int(card.get("cells",1)) > 0:
-		meta.append("占 %d 格" % int(card.get("cells",1)))
+		meta.append("Slots: %d" % int(card.get("cells",1)))
 	if str(card.get("fam","")) != "":
 		meta.append(Copy.family_name(str(card.fam)))
 	if card.has("every"):
 		if str(card.every) != "":
 			meta.append(str(card.every))
 	elif float(card.get("secs",0)) > 0:
-		meta.append("每 %s 秒" % str(float(card.secs)).trim_suffix(".0"))
+		meta.append("Every %ss" % str(float(card.secs)).trim_suffix(".0"))
 	if with_tier:
 		meta.append(Cut.TIERS[clampi(int(card.get("tier",0)),0,3)])
 	return " · ".join(meta)
