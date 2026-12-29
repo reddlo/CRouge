@@ -19,7 +19,8 @@ static func fresh(from_day: int, learned: Array = []) -> Dictionary:
 		if not done.has(str(id)):
 			done.append(str(id))
 	for st: Variant in Text.steps():
-		if st is Dictionary and int(st.get("last", st.get("day", 1))) < from_day and not done.has(str(st.id)):
+		# 哪天开始教的算哪天的：第 2 天教的合成，在第 4 天接上的旧存档里算学过，不再冒出来
+		if st is Dictionary and int(st.get("day", 1)) < from_day and not done.has(str(st.id)):
 			done.append(str(st.id))
 	return {"v": V, "done": done, "how": {}}
 
