@@ -1,6 +1,6 @@
 {
   "id": "cheng_flaw",
-  "title": "多一样不多",
+  "title": "One More Is Fine",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口的大口袋看中你那件带缺陷的物品，想要过去。",
+  "stage": "Sack at the Waterside likes your item with a flaw, and it wants it.",
   "bind": {
     "f": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "带缺陷的？给我给我。你看我这口，合不上，也是缺陷。我都不嫌，你嫌什么。"
+      "text": "It has a flaw? Give it to me! Look at my mouth. It won't shut. That's a flaw too, and I don't mind."
     },
     {
       "who": "撑着",
-      "text": "多一样不多。……愁死了，又多一样。"
+      "text": "One more thing is no trouble. ...Oh, it's awful, one more thing."
     }
   ],
   "choices": [
     {
-      "text": "把{f}押它这儿一晚",
+      "text": "Leave {f} with Sack tonight",
       "need": [],
       "now": [
         {
@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "押一晚，两个金币押金你拿着。明早还你。应该找得着。"
+        "text": "One night, and here are two coins for now. You get it back in the morning. If I can find it."
       },
       "later": [
         {
@@ -71,13 +71,13 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "你那件？在呢在呢。……这儿多出来的这样，是你的吧？"
+            "text": "Your item? It's here, it's here. ...And this extra thing, is that yours too?"
           }
         }
       ]
     },
     {
-      "text": "拿{f}换它一件两格的物品",
+      "text": "Trade {f} for a 2-slot item",
       "need": [],
       "now": [
         {
@@ -93,17 +93,17 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "换了。你看，我又多了一样。愁死了。你那件大的拿好。"
+        "text": "Done. See, now I have one more thing. It's awful. Hold on to that big one."
       },
       "later": []
     },
     {
-      "text": "转身走开",
+      "text": "Turn and walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "不给？……合上是什么滋味，你去问封口坛。别说是我让问的。"
+        "text": "No? ...Go ask Jar how it feels to be shut. But don't say I sent you."
       },
       "later": [
         {
@@ -111,7 +111,7 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "昨天你等我把口合上，等到天黑。合不上的，愁死了，你拿点走吧。"
+            "text": "You waited all day yesterday for my mouth to shut. It won't. It's awful. Please take something."
           }
         }
       ]

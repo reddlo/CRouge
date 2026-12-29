@@ -1,6 +1,6 @@
 {
   "id": "qianqian_overnight_rain",
-  "title": "隔了夜的",
+  "title": "Kept Overnight",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,7 +23,7 @@
     ]
   },
   "weight": 3,
-  "stage": "浅盘浅浅捧着一碗雨水，想托你送给晒场的晾衣杆。",
+  "stage": "Drip holds a bowl of rain and wants you to take it to Pole in the Yard.",
   "bind": {
     "empty": {
       "pick": "choose",
@@ -36,16 +36,16 @@
   "lines": [
     {
       "who": "浅浅",
-      "text": "这碗是隔了夜的！真隔了夜！……在别家隔的，我这儿留不住。"
+      "text": "This rain is a night old! Really! ...It spent the night at somebody else's place. I can't keep anything."
     },
     {
       "who": "浅浅",
-      "text": "给晾衣杆。它那块布干得跟纸一样响，让它再泡一回。快，趁碗还没漏。"
+      "text": "It's for Pole. Its cloth is as dry as paper, so let it soak one more time. Quick, before the bowl leaks."
     }
   ],
   "choices": [
     {
-      "text": "接下这碗雨水，送给晾衣杆",
+      "text": "Take the Bowl of Old Rain",
       "need": [
         {
           "belly_empty": 1
@@ -64,22 +64,22 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "端走端走！别洒，洒了就成我漏的了！"
+        "text": "Take it, take it! Don't spill, or they'll say I leaked it!"
       },
       "later": []
     },
     {
-      "text": "让它自己端过去",
+      "text": "Tell Drip to carry it",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "我端过去？端到那儿就剩个空碗了。空碗它不收。"
+        "text": "Me? It'd be an empty bowl when I got there. Pole won't take an empty bowl."
       },
       "later": []
     },
     {
-      "text": "把雨倒进空物品里",
+      "text": "Pour it into an empty item",
       "need": [
         {
           "has": {
@@ -99,7 +99,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "倒你那儿也行。今晚那件一开场就是满的。"
+        "text": "That works too. Tonight that item starts the fight already full."
       },
       "later": [
         {
@@ -107,14 +107,14 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "隔了一夜，还在你那儿！算你留的。……也算我的一点。"
+            "text": "It's still with you after a whole night! You kept it. ...Well, I helped a little."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "浅浅又捧着一碗雨水，碗底挡着自己的盘底。",
+    "stage": "Drip holds another bowl of rain, and hides its own bottom behind the bowl.",
     "lines": [],
     "keep_choices": true
   },

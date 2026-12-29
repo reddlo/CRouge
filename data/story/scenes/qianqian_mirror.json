@@ -1,6 +1,6 @@
 {
   "id": "qianqian_mirror",
-  "title": "照得见人",
+  "title": "A Puddle to Look In",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,7 +20,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "浅盘浅浅端着一洼平平的水，想托你送上去给倒倒照一照。",
+  "stage": "Drip holds a flat little puddle. It wants you to carry it up so Flip can look in it.",
   "bind": {
     "empty": {
       "pick": "choose",
@@ -33,20 +33,20 @@
   "lines": [
     {
       "who": null,
-      "text": "修理匠倒倒就吊在它头顶的绳上，从来不往下看。"
+      "text": "Flip the fixer hangs on its rope right above Drip. It never looks down."
     },
     {
       "who": "浅浅",
-      "text": "它老疑心自己兜里是空的。有东西！我天天在底下，照得见！"
+      "text": "Flip always thinks its bag is empty. It's not! I'm under it every day, and I can see in my water!"
     },
     {
       "who": "浅浅",
-      "text": "你替我端上去让它照照。别说是什么，让它自己看。快，水要走了。"
+      "text": "Take this up and let it look. Don't say what's in there. Let it see. Quick, the water is leaving!"
     }
   ],
   "choices": [
     {
-      "text": "接下这洼水，端上去送给倒倒",
+      "text": "Carry the puddle up to Flip",
       "need": [
         {
           "belly_empty": 1
@@ -65,17 +65,17 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "端平啊！一歪，就照不见了。"
+        "text": "Keep it level! If it tips, there's nothing to see."
       },
       "later": []
     },
     {
-      "text": "让它自己端上去",
+      "text": "Tell Drip to carry it up",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "我够不着，它也不下来。……行，那就这样吧。"
+        "text": "I can't reach, and it won't come down. ...Okay. Then that's that."
       },
       "later": [
         {
@@ -83,13 +83,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "我端上去了！到半路洒了。它没低头，可我照见它了。"
+            "text": "I carried it up! It spilled halfway. Flip didn't look down, but I saw Flip in it."
           }
         }
       ]
     },
     {
-      "text": "把水倒进一件空物品",
+      "text": "Pour it into an empty item",
       "need": [
         {
           "has": {
@@ -109,13 +109,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "也行。在你那儿过一夜，也算过了夜。算我的。"
+        "text": "That works too. If it stays a night with you, it still stayed a night. I'm counting that."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "浅浅又端着一洼平平的水，冲上面努嘴。",
+    "stage": "Drip holds a flat little puddle again and nods toward Flip up above.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "daodao_first_swap",
-  "title": "您往前挪",
+  "title": "Take a Step",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "修理匠倒倒吊在绳上，垂下来就是不沾板。它想替你换配件，又不想显得是它求你。",
+  "stage": "Flip the fixer hangs on a rope and never touches a plank. It wants to swap your parts, but it won't be the one to ask.",
   "bind": {
     "fl": {
       "pick": "first",
@@ -32,16 +32,16 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "换一个配件三个金币。您往前挪一步，我就当是您要换的，不是我手痒。"
+      "text": "It's three coins to swap a part. Take one step forward. Then it's your idea, and I'm not just itching to fix things."
     },
     {
       "who": "倒倒",
-      "text": "我不下来。不是瞧不上您这块板，是我……您是想说够不着吧？对，够不着。"
+      "text": "I'm not coming down. Your plank is fine! It's just... You want to say I can't reach, right? Yes. That's it."
     }
   ],
   "choices": [
     {
-      "text": "往前挪一挪",
+      "text": "Take a step forward",
       "need": [],
       "now": [
         {
@@ -50,17 +50,17 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "您挪的。那就是您要换。这两天算您便宜点，也是您挪出来的。"
+        "text": "You stepped up, so you want a swap! It's cheaper for two days. Your step did that, too."
       },
       "later": []
     },
     {
-      "text": "退后一步，不换了",
+      "text": "Step back, no swap",
       "need": [],
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "您退了。我就当您没来过，我也没垂下来过。"
+        "text": "You stepped back. Then you were never here, and I never came down."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           "until": "once",
           "say": {
             "who": "倒倒",
-            "text": "上回您退了一步。这回您站着不动，我就当您往前挪了。"
+            "text": "You stepped back last time. If you stand still this time, I'll call that a step forward."
           }
         }
       ]
     },
     {
-      "text": "把带缺陷的{fl}举起来给它看",
+      "text": "Hold up {fl} and its flaw",
       "need": [
         {
           "has": {
@@ -92,13 +92,13 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "{fl}的缺陷「{flaw_nick}」我认得。明晚那家也带着一样的：{next_trick}"
+        "text": "I know that flaw on {fl}. It's \"{flaw_nick}\". Your rival tomorrow has the same one: {next_trick}"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "倒倒又垂下来，离你架子顶只剩一巴掌高。",
+    "stage": "Flip hangs down again, just a little above the top of your shelf.",
     "lines": [],
     "keep_choices": true
   },

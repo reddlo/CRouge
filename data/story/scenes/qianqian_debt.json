@@ -1,6 +1,6 @@
 {
   "id": "qianqian_debt",
-  "title": "还账",
+  "title": "Paying Hoop Back",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,25 +23,25 @@
     ]
   },
   "weight": 3,
-  "stage": "浅盘浅浅凑够了还账的钱，想请你替它送给记账的。",
+  "stage": "Drip finally has enough coins to pay Hoop back, and it wants you to carry them.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "凑齐了！十回里才有一回！你快替我送去，趁它还齐着！"
+      "text": "I have it all! That almost never happens! Quick, take it to Hoop while it's all here!"
     },
     {
       "who": "挨个儿",
-      "text": "浅浅昨天也说要还。昨天那句，压在前天那句底下。我不催。"
+      "text": "Drip said it would pay yesterday too. That promise is still on a tag. I'm not pushing."
     },
     {
       "who": "浅浅",
-      "text": "这回是真的！你看，满的！……刚才更满。"
+      "text": "It's true this time! Look, it's full! ...It was fuller before."
     }
   ],
   "choices": [
     {
-      "text": "接下钱，马上送去记账的那儿",
+      "text": "Carry the coins to Hoop",
       "need": [
         {
           "belly_empty": 1
@@ -60,12 +60,12 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "快快快！别回头看我，你一回头它就想回来！"
+        "text": "Go, go, go! Don't look back at me. If you look back, the coins want to come back!"
       },
       "later": []
     },
     {
-      "text": "替它数够不够",
+      "text": "Count the coins for Drip",
       "need": [],
       "now": [
         {
@@ -81,17 +81,17 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "够！还多一个！……多的给你。你数得太慢，我不好意思往回要。"
+        "text": "It's enough! One extra, even! ...Keep it. You counted so slowly that I can't ask for it back."
       },
       "later": []
     },
     {
-      "text": "让它自己送去",
+      "text": "Tell Drip to take them",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "我自己送？走到半路它就没了。……没了，就算我大方。"
+        "text": "Me? They'd be gone before I got halfway. ...Then I was just being kind."
       },
       "later": [
         {
@@ -99,14 +99,14 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "浅浅说要还账。还在路上。它那条路挺长。"
+            "text": "Drip says it's paying me back. It's on its way. That's a long road for Drip."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "浅浅盘里那洼水又满到边上，它不敢动。",
+    "stage": "The puddle in Drip's dish is full to the edge again, and Drip doesn't dare move.",
     "lines": [],
     "keep_choices": true
   },
@@ -117,15 +117,15 @@
       "last": [
         0
       ],
-      "stage": "浅盘浅浅又攒够了还账的钱，想请你赶紧替它送去记账的那儿。",
+      "stage": "Drip saved up enough to pay Hoop again, and it wants you to rush the coins over.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "又凑齐了！上回你送到了没有？……别说，快走！"
+          "text": "I have it all again! Did you make it last time? ...Don't tell me. Just go!"
         },
         {
           "who": "挨个儿",
-          "text": "浅浅又说要还账。上回那笔，排在这回前头。"
+          "text": "Drip says it's paying again. Last time's payment comes before this one on the tags."
         }
       ]
     },
@@ -134,15 +134,15 @@
         1,
         2
       ],
-      "stage": "浅盘浅浅又攒够了还账的钱，满到边上，一步都不敢走，想请你替它送去。",
+      "stage": "Drip saved up enough to pay Hoop again. It's full to the edge and scared to take a step, so it wants you to go.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "凑齐了！上回没送成，这回你帮我，快！"
+          "text": "I have it all! It didn't work last time, so help me this time. Quick!"
         },
         {
           "who": "挨个儿",
-          "text": "浅浅又说要还账。上回那笔，压在这回底下。"
+          "text": "Drip says it's paying again. Last time's payment is still under this one."
         }
       ]
     }

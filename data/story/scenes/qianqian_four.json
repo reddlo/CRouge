@@ -1,6 +1,6 @@
 {
   "id": "qianqian_four",
-  "title": "反正不是四根",
+  "title": "Not Four of Them",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -21,31 +21,31 @@
     "history": null
   },
   "weight": 3,
-  "stage": "浅盘浅浅把你拦住了。封口坛托你送去水口的那包东西，它急着说自己没见过。",
+  "stage": "Drip stops you. It wants you to know it never saw that bag Jar gave you for the Waterside.",
   "bind": {},
   "lines": [
     {
       "who": "浅浅",
-      "text": "封口坛家那包东西，我可没见过！谁要是问起，你替我说一声。"
+      "text": "That bag from Jar? I never saw it! If anybody asks, you tell them that for me."
     },
     {
       "who": "浅浅",
-      "text": "多长我不知道，在谁那儿放过一夜我也不知道。反正不是四根。"
+      "text": "I don't know how long they were. I don't know who kept them overnight. And it was not four of them."
     }
   ],
   "choices": [
     {
-      "text": "绕到它底下看一眼",
+      "text": "Look under Drip",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "别看我底下！……印子？哪有印子。反正不是四道。"
+        "text": "Don't look under me! ...Marks? What marks? And there are not four of them."
       },
       "later": []
     },
     {
-      "text": "点头，信它吹牛",
+      "text": "Nod like it's just bragging",
       "need": [],
       "now": [
         {
@@ -54,7 +54,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "你信了？……你别信。也别不信。"
+        "text": "You believe me? ...Don't. But don't not believe me, either."
       },
       "later": [
         {
@@ -62,13 +62,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "昨天你信了没有？……别答。我这辈子真留住过一样东西，就一夜。"
+            "text": "Did you believe me yesterday? ...Don't answer. I really did keep one thing once. For one night."
           }
         }
       ]
     },
     {
-      "text": "把封口坛那包长钉亮给它看",
+      "text": "Show Drip the long nails",
       "need": [
         {
           "has": {
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "四根！……我是说，看着像四根。我不认识它们。"
+        "text": "Four! ...I mean, it looks like four. I don't know them."
       },
       "later": []
     }

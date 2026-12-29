@@ -1,6 +1,6 @@
 {
   "id": "qianqian_two_nights",
-  "title": "都过夜了",
+  "title": "Still There",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "浅盘浅浅凑到你架子跟前。你带着的两件委托都过了夜还在，它想看看你是怎么留住的。",
+  "stage": "Drip comes up to your shelf. You kept two deliveries overnight, and it wants to see how you do it.",
   "bind": {
     "held": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "浅浅",
-      "text": "两样！都还在！过了夜的！你是怎么留住的？"
+      "text": "Two of them! Both still here! After a whole night! How do you keep them?"
     },
     {
       "who": "浅浅",
-      "text": "别教我，教了我也留不住。我就挨着看看，沾点留得住的味儿。"
+      "text": "Don't teach me. I still couldn't do it. I'll just stay close and hope a little of it rubs off."
     }
   ],
   "choices": [
     {
-      "text": "让它挨着{held}待一晚",
+      "text": "Let Drip stay by {held}",
       "need": [],
       "now": [
         {
@@ -68,22 +68,22 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "我就挨着，不碰。……它没走！一晚上了它没走！"
+        "text": "I'm just near it. I'm not touching. ...It didn't go! A whole night and it didn't go!"
       },
       "later": []
     },
     {
-      "text": "把{held}挂到它够不着的地方",
+      "text": "Hang {held} out of its reach",
       "need": [],
       "now": [],
       "reply": {
         "who": "浅浅",
-        "text": "挂高点也对。挨着我，它会学坏的。"
+        "text": "Higher up is right. If it stays near me, it'll learn bad habits."
       },
       "later": []
     },
     {
-      "text": "分浅浅一个金币",
+      "text": "Give Drip 1 coin",
       "need": [
         {
           "money": 1
@@ -104,13 +104,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "一个金币？……好，它走了。这回是我让它走的，你看见了。"
+        "text": "One coin? ...Okay, it's gone. But I let it go this time. You saw that."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "浅浅又凑到你那几件装着委托的物品跟前。",
+    "stage": "Drip comes up close to your items that hold deliveries again.",
     "lines": [],
     "keep_choices": true
   },
