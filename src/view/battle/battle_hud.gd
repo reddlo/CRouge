@@ -396,7 +396,7 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 			Cut.text(c,why,OUTCOME_WHY,Cut.px(28),tint,true)
 		else:
 			# 一行放不下：折两行，字小一号，占原来那一行上下各让出的一点地方
-			rows = Cut.wrap(Cut.title(),why,Cut.px(24),OUTCOME_WHY.size.x)
+			rows = load("res://src/view/screens/guide_plate.gd").rows_of(Cut.title(),why,Cut.px(24),OUTCOME_WHY.size.x)   # 第二行不留孤零零一个词
 			var step := (OUTCOME_WHY.size.y+16.0)/2.0
 			for i: int in mini(rows.size(),2):
 				Cut.text(c,rows[i],Rect2(OUTCOME_WHY.position.x,OUTCOME_WHY.position.y-10+step*i,OUTCOME_WHY.size.x,step),Cut.px(24),tint,true)
