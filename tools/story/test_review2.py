@@ -491,8 +491,8 @@ def p3_foes_real_data_clean():
         with open(f, encoding="utf-8") as fh:
             rows += json.load(fh)
     rep = _foe_rep(rows)
-    # trick 归卡片线写；它们还是中文的时候这里只看剧情线的 line
-    errs = [e for e in rep.errs if not (".trick" in e and re.search(r"[\u4e00-\u9fff]", e.split("：", 1)[-1]))]
+    # trick 归卡片线写（check.py --others 单列），这里只看 line
+    errs = [e for e in rep.errs if ".trick" not in e]
     assert not errs, "\n".join(errs[:10])
 
 
