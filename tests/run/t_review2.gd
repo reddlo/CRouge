@@ -533,7 +533,7 @@ func r_dianzi_rest_gap() -> void:
 	var s5 := _rest_state(m2, 125)
 	ok(RunScenesData._ok(s5, sc), "垫子歇晚 到过结局四，第三局起能遇到")
 	var v := RunScenesData.version(s5, sc)
-	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("I rested last time"), "垫子歇晚 再提只说那一句")
+	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("I had a night off last time"), "垫子歇晚 再提只说那一句")
 
 
 ## {report}、{report_item}、{handle_nights} 存上了数据，不再整句不出。

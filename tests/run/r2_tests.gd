@@ -298,7 +298,7 @@ func t_pawn_back() -> void:
 	RunAway.morning(s)
 	ok.call(int(s["money"]) == m + 5 - 6, "回来时扣 6 块")
 	ok.call(not RunShelf.get_item(s, int(a["item"]["uid"])).is_empty(), "东西回来了")
-	ok.call(_says_has(s, "right here"), "回来那天先押着说话")
+	ok.call(_says_has(s, "The three nights are ove"), "回来那天先押着说话")
 
 
 ## 骨架 2：扣不起就不回来，归先押着，设 flag。
