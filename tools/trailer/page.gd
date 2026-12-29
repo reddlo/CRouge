@@ -52,23 +52,26 @@ func pose(t: float):
 	if pair.is_empty():
 		return
 	var merge: bool = shot.take == "merge"
-	var level := mini(3,floori((sec+.00001)*2)) if merge else (4 if sec < 1.0 else 5)
+	var local := sec*1.25 if merge else sec*1.35
+	var level := mini(3,floori((local+.00001)*2)) if merge else (4 if local < 1.0 else 5)
 	var moving := level < 3 or level == 4
 	if last != level:
+		for card in cards:
+			card.hide_tier = not merge
 		pair[0].setup(cards[level],"large")
 		pair[1].setup(cards[mini(3,level)],"large")
 		pair[1].visible = moving
 		if last >= 0:
 			cue = shot.take
 		last = level
-	var f := fmod(sec,0.5)*2 if merge else sec
+	var f := fmod(local,0.5)*2 if merge else local
 	var u := smoothstep(.4,1.0,f)
 	var anchor := Vector2(1220,551)
 	for j in 2:
 		var item := pair[j]
-		var p := anchor if not j else Vector2(678,551).lerp(anchor,u)-Vector2(0,116*sin(u*PI))
+		var p := anchor if not j else Vector2(678,551).lerp(anchor,u)-Vector2(0,75*sin(u*PI))
 		item.position = p-item.pivot_offset
-		item.scale = Vector2.ONE*(2.55 if merge or not j else lerpf(1.85,.53,u))
+		item.scale = Vector2.ONE*(2.38 if merge or not j else lerpf(1.85,.53,u))
 
 func _draw():
 	if not shot:
@@ -76,8 +79,22 @@ func _draw():
 	paper()
 	match shot.take:
 		"title":
-			world.paint(self,margin,1.0)
-			new_title()
+			end_title()
+		"card":
+			var bg := Color(shot.color)
+			paper(bg)
+			var dark := bg in [PLUM,GREEN]
+			var pt := 390 if shot.text.length()<8 else 276
+			var box := Rect2(76,180,1768,684)
+			draw_set_transform(Vector2(960,540),-.056)
+			Cut.text(self,shot.text,Rect2(box.position-Vector2(960,540),box.size),pt,PAPER if dark else INK,true)
+		"portrait":
+			sky(.5)
+			world.new_water(self,margin,89)
+			UI.draw(self,"night-stage",Rect2(0,846,1080,96))
+			_tight(portrait(shot.who,"idle" if sec<1.25 else "idle",true),Rect2(87,87,815,784))
+			Cut.text(self,"This side",Rect2(974,295,854,175),163,INK,true)
+			Cut.text(self,"never moves.",Rect2(960,473,903,189),159,PLUM,true)
 		"neighbor":
 			sky(.5)
 			world.new_water(self,margin,102)
@@ -89,11 +106,11 @@ func _draw():
 			draw_set_transform(p-Vector2(0,bump),.024*sin(3*sec))
 			_tight(portrait(shot.who,mood_now,true),Rect2(-359,-765,718,765))
 			draw_set_transform(Vector2.ZERO)
-			UI.draw(self,"shop-dialog",Rect2(810,260,1056,516))
+			UI.draw(self,"shop-dialog",Rect2(777,221,1082,574))
 			var lines: Array = shot.say
 			for i in lines.size():
-				var y := 509+(i-(lines.size()-1)*.5)*108
-				Cut.text(self,lines[i],Rect2(909,y-54,886,108),80,PLUM if i==lines.size()-1 else INK,true)
+				var y := 500+(i-(lines.size()-1)*.5)*118
+				Cut.text(self,lines[i],Rect2(856,y-61,960,122),107,PLUM if i==lines.size()-1 else INK,true)
 		"wall":
 			for i in wall.size():
 				var x := 114+(i%16)*226-sec*740
@@ -104,3 +121,29 @@ func _draw():
 			sky(.5)
 			UI.draw(self,"book-shelf",Rect2(268,843,1384,74))
 			world.new_water(self,margin,148)
+
+
+func end_title():
+	var impact := sec-.5
+	var settle := maxf(0,impact)
+	var fall := pow(clampf(sec*2,0,1),2)
+	var bounce := sin(12*settle)*exp(-3.3*settle)
+	var angle := -.14*(1-fall)+.055*bounce
+	var water := 22*sin(8*settle)*exp(-1.4*settle)
+	var pivot := Vector2(950,606)
+	world.new_water(self,margin,water)
+	draw_texture_rect(world.layer(2),Rect2(0,0,1920,1080),false)
+	draw_set_transform(pivot,angle)
+	draw_texture_rect(Art.scene(V3+"title-plank.png"),Rect2(-pivot,Vector2(1920,1080)),false)
+	draw_set_transform(Vector2.ZERO)
+	var level := world.waterline()+water
+	draw_rect(Rect2(0,level,1920,1080-level),Color(WATER,.72))
+	draw_rect(Rect2(0,level-3,1920,6),Color("#e3faff"))
+	var rise := -450*(1-fall)-48*bounce
+	draw_texture_rect_region(Art.scene(V3+"title-logo.png"),Rect2(404,38+rise,890,320),Rect2(141,126,1453,522))
+	if sec > 2.2:
+		var u := clampf((sec-2.2)/1.7,0,1)
+		var p := Vector2(109+u*u*1820,302+u*u*509)
+		if p.x > 1710:
+			p.y += pow((p.x-1710)/175,2)*239
+		BlockPrint.stamp(self,"圆",p,Vector2(79,79),6,p.x/27,false,false,0)

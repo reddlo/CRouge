@@ -15,7 +15,7 @@ func _initialize():
 		for e in m.log:
 			if e.k in ["水","压","开场","响","涨"]:
 				continue
-			rows.append([snappedf(score.hits[e.i],.001),e.k,e.s,e.o,e.n,e.get("d",0),e.get("x",{}).get("how",""),snappedf(score.starts[e.i],.001)])
+			rows.append([snappedf(score.hits[e.i],.001),e.k,e.s,e.o,e.n,e.get("d",0),e.get("x",{}).get("how",""),snappedf(score.starts[e.i],.001),e.get("x",{}).get("to","")])
 		out[key] = rows
 	FileAccess.open(OS.get_cmdline_user_args()[2]+"/events.json",FileAccess.WRITE).store_string(JSON.stringify(out))
 	print("PV_OK")

@@ -1,6 +1,7 @@
 extends SceneTree
 const Lineups = preload("res://tools/trailer/lineups.gd")
 const Live = preload("res://tools/trailer/battle_take.gd")
+const Day = preload("res://tools/trailer/day.gd")
 const Page = preload("res://tools/trailer/page.gd")
 const Sound = preload("res://src/audio/audio.gd")
 const Cut = preload("res://src/view/common/cut_theme.gd")
@@ -28,6 +29,7 @@ func _initialize():
 	print("PV ",AudioServer.get_driver_name()," ",AudioServer.get_mix_rate()," ",root.size)
 	root.add_child(sound)
 	sound.set_volume("music",0.0)
+	sound._mix._rng.seed = 4128
 	root.add_child(overlay)
 	overlay.z_index = 100
 	overlay.draw.connect(caption)
@@ -64,7 +66,7 @@ func _process(_delta):
 				if not scene.setup(b.me,b.foe,b.log,table.catalog.items,b.opts):
 					return true
 			else:
-				scene = Page.new()
+				scene = Day.new() if shot.take in ["map","shop","shift"] else Page.new()
 				scene.size = Cut.BASE
 				root.add_child(scene)
 				scene.start(shot,table.catalog)
@@ -72,14 +74,22 @@ func _process(_delta):
 					sound.speak(shot.who," ".join(shot.say))
 				elif shot.take=="wall":
 					sound.ui_event("page")
-				elif shot.take=="title":
-					sound.finish_ending(true)
+				elif shot.take=="portrait":
+					sound.speak(shot.who,shot.text)
 		current = idx
+	if shot.take=="title" and absf(time-57.5)<.0001:
+		sound.finish_ending(true)
+	if absf(time-59.5)<.0001:
+		sound._mix.fire("roll",0,.89)
 	var age: float = time-shot.at
 	if source:
 		var clock := sample_clock()
 		var live: Live = scene
 		live.replay.banner_ok.clear()
+		live.replay.hurried.clear()
+		live.leverage = shot.get("leverage",false)
+		for view in live._items.values():
+			view.card.hide_tier = true
 		live.show_buckets = not shot.get("hide_buckets",false)
 		var prev := live.clock
 		live.seek_seconds(clock)
@@ -91,7 +101,7 @@ func _process(_delta):
 		while audible+1 < live.replay.score.hits.size() and live.replay.score.hits[audible+1]<=clock+.0005:
 			audible += 1
 			var e: Dictionary = live.replay.score.events[audible]
-			if (time >= 37.3 and time < 38) or (time < 4 and e.k != "落"):
+			if (time >= 36.7 and time < 37) or (time < 4 and e.k != "落"):
 				continue
 			sound.battle_event(e)
 			if e.k in ["落","声","崩","沾"]:
@@ -102,6 +112,10 @@ func _process(_delta):
 		scene.position = Cut.BASE*.5-Vector2(z.x,z.y)*z.z
 	else:
 		scene.pose(age)
+		if shot.has("cam"):
+			var z := camera(shot.cam)
+			scene.scale = Vector2.ONE*z.z
+			scene.position = Cut.BASE*.5-Vector2(z.x,z.y)*z.z
 		if scene.cue:
 			sound.ui_event(scene.cue)
 			scene.cue = ""
@@ -121,22 +135,28 @@ func sample_clock() -> float:
 	return source[-1][1]
 
 func caption():
-	if not shot.has("text") or shot.take=="title":
+	if not shot.has("text") or shot.take in ["title","portrait","card"]:
 		return
 	var text: String = shot.text
-	var pt := 89 if text=="BE HEAVIER." else 78
-	var w := Cut.title().get_string_size(text,0,-1,pt).x+86
-	var c := Vector2(960,51)
-	if shot.take=="wall":
-		c = Vector2(960,540)
-		pt = 154
-		w = 820
-	elif time >= 8 and time < 11.5:
-		c = Vector2(1390,788)
-	elif shot.take=="jar":
-		c = Vector2(1230,143)
+	var c := Vector2(960,448)
+	var pt := 100
+	var color := Cut.INK
+	if time >= 11 and time < 14:
+		c = Vector2(539,928)
+	elif shot.take in ["map","shop"]:
+		overlay.draw_rect(Rect2(1276,0,644,1080),Cut.FOE)
+		overlay.draw_rect(Rect2(0,1003,1277,77),Cut.FOE)
+		Cut.text(overlay,"By day,",Rect2(1292,305,607,186),153,Cut.PAPER,true)
+		Cut.text(overlay,"shop.",Rect2(1292,491,607,218),201,Cut.PAPER,true)
+		return
+	elif shot.take=="shift":
+		c = Vector2(960,271)
+		pt = 127
+	elif shot.take=="night":
+		c = Vector2(960,66)
+		pt = 85
 	elif shot.take in ["nest","merge"]:
-		c.y = 132
-	var r := Rect2(c-Vector2(w,pt*1.26)*.5,Vector2(w,pt*1.26))
-	Cut.slab(overlay,r,Cut.INK)
-	Cut.text(overlay,text,r,pt,Cut.PAPER,true)
+		c = Vector2(960,142)
+		pt = 133
+	var w := Cut.title().get_string_size(text,0,-1,pt).x+8
+	Cut.text(overlay,text,Rect2(c-Vector2(w,pt*1.3)*.5,Vector2(w,pt*1.3)),pt,color,true)

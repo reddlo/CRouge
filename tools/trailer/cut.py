@@ -41,7 +41,7 @@ def overview(movie):
         frame = Image.frombytes("RGB",(w,h),frames[i*w*h*3:(i+1)*w*h*3])
         sheet.paste(frame,(x,y))
         shot = [s for s in shots if s["at"] <= i+.48][-1]
-        label = shot.get("text") or " ".join(shot.get("say",[])) or shot["take"]
+        label = shot.get("text") or " ".join(shot.get("say",[])) or "–"
         if font.getlength(label)>370:
             k = label.rfind(" ",0,35)
             label = label[:k]+"\n"+label[k+1:]
@@ -68,16 +68,21 @@ def temp():
             band.add(b,8,"pluck",root+12,.67,3)
     y = band.mix()[3120:]
     y = np.pad(y,((0,3120),(0,0)))
-    y[37*48000:38*48000]=0
-    y[round(56.5*48000):57*48000]=0
+    y[round(36.68*48000):40*48000]=0
+    for t in (50.,52.5,54.5,56.,57.5):
+        b = Band("guide",2,2.,0)
+        b.add(0,0,"heel",0,1,4)
+        j = round((t-.065)*48000)
+        y[j:j+48000]+=b.mix()[:48000]
+    y[round(56.15*48000):round(57.48*48000)]=0
     return y*10**((-19-meter(y)[0])/20)
 
 def rough(folder):
     movie = record(folder,"reel",0,1860)
     score = folder/"guide.wav"
     sf.write(score,temp(),48000)
-    output = folder/"Heavy-End-rough.mp4"
-    ff("-i",movie,"-i",score,"-filter_complex","[0:a][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.8:level=0[a]",
+    output = folder/"Heavy-End-v2.mp4"
+    ff("-i",movie,"-i",score,"-vf","scale=in_range=full:out_range=limited,format=yuv420p","-filter_complex","[0:a][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.8:level=0[a]",
        "-map","0:v","-map","[a]","-t","62","-c:v","libx264","-threads","3","-preset","veryfast","-crf","15",
        "-pix_fmt","yuv420p","-c:a","aac","-b:a","256k","-ar","48000","-movflags","+faststart",output)
     overview(output)
@@ -90,4 +95,4 @@ if __name__ == "__main__":
     if not a.reuse_import:
         prepare()
     if a.rough:
-        rough(OUT/"rough")
+        rough(OUT/"rough2")
