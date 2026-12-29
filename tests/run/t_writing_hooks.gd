@@ -270,7 +270,7 @@ func _no_shop_barks() -> void:
 	RunEvents.start_scene(s, sc)
 	var body := RunEvents.body(s)
 	var last: Dictionary = body["lines"][-1]
-	t.ok(str(last["who"]) == "垫子" and str(last["text"]).begins_with("You won. Last night, when they filled bucket 3"), "垫子的场面最后接一句它带条件的招呼（昨晚赢了）：%s" % str(last))
+	t.ok(str(last["who"]) == "垫子" and str(last["text"]).contains("when they filled bucket 3, you were 2 heavier"), "垫子的场面最后接一句它带条件的招呼（昨晚赢了）：%s" % str(last))
 	t.ok(str(RunEvents.body(s)["lines"][-1]["text"]) == str(last["text"]), "重画画面不换句")
 	var s2 := s.duplicate(true)
 	RunEvents.start_scene(s2, sc)
