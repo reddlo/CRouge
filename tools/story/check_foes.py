@@ -68,7 +68,7 @@ def _named(text, all_names, lineup=()):
 
 def _check_line_promise(f, where, rep):
     """压完以后没人接着说，住户的话里别许「压完再说」这类下文（14-playtest3 第 15 条）。"""
-    m = re.search(r"after the fight|talk later|tell you later", str(f.get("line", "")), re.I)
+    m = re.search(r"after the fight,? (I|we)('ll| will)|(I|we)('ll| will) [^.!?]* after the fight|talk later|tell you later", str(f.get("line", "")), re.I)
     if m:
         rep.errs.append(f"{where}.line: 许了「{m.group(0)}」没有下文：{f.get('line')}")
 
