@@ -34,6 +34,8 @@ var prefs: Dictionary = {}
 var meta: Dictionary = {}
 var state: Dictionary = {}
 var overlays: Array[String] = []
+var lesson: Dictionary = {}   # 开场小课正开着：{"then": "run"|"title", "n": 第几次}
+var _lessons: int = 0
 var shown: Dictionary = {}
 var boot_ms: int = 0
 var boot: Dictionary = {}  # 启动各段的时刻（引擎开始计时以来的毫秒）
@@ -195,6 +197,8 @@ func current_view() -> Dictionary:
 	return _r
 
 func _current_view_raw() -> Dictionary:
+	if not lesson.is_empty():
+		return Views.lesson(self)
 	if not overlays.is_empty():
 		return Views.overlay(overlays.back(), self)
 	if state.is_empty():
@@ -488,6 +492,36 @@ func _settle_pending() -> void:
 		state = {}
 
 
+## 点了「新的一局」（旧的那局已经问过、收好了）：小课没上过就先上小课，上完再真开局。
+func begin_new() -> void:
+	if Views.wants_lesson(self):
+		start_lesson("run")
+	else:
+		new_run()
+
+
+func start_lesson(then: String) -> void:
+	_lessons += 1
+	lesson = {"then": then, "n": _lessons}
+	state = {}
+	overlays.clear()
+	refresh()
+
+
+## 小课上完或跳过：记下来（以后不再自己冒出来），该开局的开局，该回标题的回标题。
+func end_lesson() -> void:
+	if lesson.is_empty():
+		return
+	var then := str(lesson.get("then", "run"))
+	lesson = {}
+	prefs["lesson_done"] = true
+	store.save_settings(prefs)
+	if then == "run":
+		new_run()
+	else:
+		refresh()
+
+
 func new_run() -> void:
 	var seed := int(Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec())
 	if args.has("seed"):
@@ -507,14 +541,14 @@ func ask_new() -> void:
 	_settle_pending()  # 打完了、记录当时没存上的那一局先补并，别当成没打完的局收走（深查 7）
 	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
 	if peek.is_empty():
-		new_run()
+		begin_new()
 		return
 	_on_choice = func(i: int) -> void:
 		if i == 0:
 			continue_run()
 		else:
 			store.archive_run()
-			new_run()
+			begin_new()
 	dialog.ask("You have an unfinished run (day %d, %s). A new game ends it, but a copy is kept." % [
 		int(peek.get("day", 0)), Plural.of(int(peek.get("high", 0)), "loss", "losses")], ["Continue run", "New game"])
 
@@ -579,6 +613,7 @@ func _notification(what: int) -> void:
 
 func _crash_title() -> void:
 	crash.hide()
+	lesson = {}
 	state = {}
 	overlays.clear()
 	refresh()

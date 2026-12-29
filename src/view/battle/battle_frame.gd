@@ -75,8 +75,12 @@ func measure_rack(replay: Replay) -> void:
 		var widths := PackedFloat32Array()
 		widths.resize(cells)
 		widths.fill(0.21)
+		# 开场小课：每格一样宽、位置不随挂了什么变，玩家才认得出「同一格」（23-tutorial 第一节）
+		var even := bool(replay.options.get("even_rack",false))
+		if even:
+			widths.fill(1.0)
 		for card: Dictionary in replay.cards.values():
-			if int(card.side) != side:
+			if int(card.side) != side or even:
 				continue
 			var count := int(card.cells)
 			for j: int in range(int(card.cell)-1,int(card.cell)-1+count):

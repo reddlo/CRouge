@@ -5,14 +5,25 @@ extends RefCounted
 const Store := preload("res://src/shell/store.gd")
 const Prefs := preload("res://src/shell/prefs.gd")
 const SHELL_ACTS := ["new", "continue", "seen", "settings", "quit", "pause", "resume", "title",
-	"back", "setting", "clear_save", "tutorial", "skip_guide"]
+	"back", "setting", "clear_save", "tutorial", "skip_guide", "lesson_done", "lesson_skip"]
 
 
 static func title(m: Node) -> Dictionary:
 	var has_save: bool = m.store.has_run()
-	var first: bool = int(m.meta.get("runs", 0)) == 0 and not has_save and not bool(m.prefs.get("guide_done", false))
 	return {"phase": "title", "top": {}, "can": ["new", "continue", "seen", "settings", "quit"],
-		"body": {"has_save": has_save, "first": first and not m.args.has("no-first")}}
+		"body": {"has_save": has_save, "first": wants_lesson(m)}}
+
+
+## 点 New run 先上开场小课吗：只看小课自己有没有上完或跳过（有旧存档、打过几局都不管）。
+## 自动玩和测试（--no-first、--autoplay）默认不上。
+static func wants_lesson(m: Node) -> bool:
+	return not bool(m.prefs.get("lesson_done", false)) and not m.args.has("no-first") and not m.args.has("autoplay")
+
+
+## 开场小课那一页。then：上完去哪儿（run 开新的一局，title 回标题）。n 每上一次加一，那一页据此从头来。
+static func lesson(m: Node) -> Dictionary:
+	return {"phase": "lesson", "top": {}, "can": ["lesson_done", "lesson_skip"],
+		"body": {"then": str(m.lesson.get("then", "run")), "n": int(m.lesson.get("n", 0))}}
 
 
 static func overlay(name: String, m: Node) -> Dictionary:
@@ -88,9 +99,16 @@ static func shell_act(what: String, a: Dictionary, m: Node) -> void:
 			m.overlays.clear()
 			m.refresh()
 		"tutorial":
-			m.prefs["guide_done"] = false
+			# 重看开场小课：在标题上点的当场重看，看完回标题；一局打到一半点的，下回开新局时再上。
+			m.prefs["lesson_done"] = false
 			m.store.save_settings(m.prefs)
-			m.refresh()
+			if m.state.is_empty():
+				m.start_lesson("title")
+			else:
+				m.refresh()
+				m.stage.show_error("The lesson plays when you start a new run.")
+		"lesson_done", "lesson_skip":
+			m.end_lesson()
 		"skip_guide":
 			m.prefs["guide_done"] = true
 			m.store.save_settings(m.prefs)

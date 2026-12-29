@@ -37,6 +37,8 @@ var effective_speed: float:
 		return speed
 var _auto_fast := true
 var _overlay_open := false
+## 开场小课把战斗画面嵌在自己那一页里播：这时鼠标和按键都归那一页，战斗画面自己不接。
+var locked := false
 var _remaining := -1.0
 ## 15 第五节：战后页拿掉，收场的结果画在战斗画面上（外壳在 result 那一步调 show_outcome）。
 var outcome: Dictionary = {}
@@ -370,7 +372,7 @@ func _ask_pause() -> void:
 	pause_requested.emit()
 
 func _gui_input(event: InputEvent) -> void:
-	if _overlay_open or not ready_to_play:
+	if _overlay_open or not ready_to_play or locked:
 		return
 	if event is InputEventMouseMotion:
 		_pointer(event.position - _stage.position)
@@ -500,7 +502,7 @@ func _show_item(ref: String) -> void:
 	_tip.show()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if _overlay_open or not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
+	if _overlay_open or locked or not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
 		return
 	if event.keycode == KEY_ALT:
 		frame.alt = event.pressed

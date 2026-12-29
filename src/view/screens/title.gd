@@ -2,27 +2,17 @@ extends "res://src/view/screens/screen.gd"
 var world := preload("res://src/view/screens/scenery.gd").new()
 var saved: bool
 var selected: String
-var first: bool
-var elapsed: float = 0.0
-
-const PIVOT := Vector2(1333,489)
-const LOOP := 7.6
 
 func reset_page() -> void:
 	world.still("title")
 	saved = body.get("has_save",false)
 	selected = "continue" if saved else "new"
-	first = body.get("first",false) and not saved
-	elapsed = 4.9 if motion == 0 else 0.0
-	if (first or fresh()) and motion > 0:
+	if fresh() and motion > 0:
 		set_process(true)
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if first and motion > 0:
-		elapsed = fmod(elapsed+delta,LOOP)
-		set_process(true)
-	elif fresh() and motion > 0:
+	if fresh() and motion > 0:
 		rock += delta
 		queue_redraw()
 
@@ -30,16 +20,8 @@ func hover(z: Dictionary) -> void:
 	if not z.is_empty() and z.why == "":
 		selected = z.id
 
-func back() -> void:
-	if first:
-		first = false
-		focus_id = ""
-		queue_redraw()
-
+## 开场那页「How to win」的字撤了（23-tutorial）：第一次点 New run 直接进开场小课（lesson.gd），标题一直是标题。
 func paint() -> void:
-	if first:
-		how_to_win()
-		return
 	world.paint(self,margin,1.0)
 	if fresh():
 		new_title()
@@ -93,57 +75,3 @@ func new_title() -> void:
 	var logo: Texture2D = Art.scene(V3+"title-logo.png")
 	if logo != null:
 		draw_texture_rect(logo,Rect2(0,0,1920,1080),false)
-
-## 统筹 12-28：左边三段字底下只留纸色，天只画上沿一道布边；右边示意用战斗的新零件，水用标题的新水面。
-func how_to_win() -> void:
-	sky(0.63,Vector2(776,15))
-	world.new_water(self,margin)
-	words(Rect2(70,59,861,160),"How to win",115,INK,true)
-	beam(Rect2(69,238,666,21),-8)
-	# 试玩四（17 第二节 1）：讲清要比对方重出一截才能装水、装满的桶不会丢。
-	words(Rect2(80,303,679,131),"Be heavier than your rival\nto fill your buckets.",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"Fill 3 buckets first to win.\nFull buckets stay full.",40,PLUM,false,0,2)
-	words(Rect2(80,642,657,129),"Survive 8 nights. Lose 3 and it ends.",40,INK,false,0,2)
-	demonstration()
-	button("new",Rect2(82,874,553,132),"Play",{"do":"new","tutorial":true},true,"",48)
-
-## 示意：战斗那架跷跷板缩到 0.6。提手站在我方（右）这头，梢段压一只滚桶；我方沉下去、桶进水，
-## 装满一格刻度牌亮一格，满 3 格出「这一晚胜利」，然后抬回来重放。
-const DEMO_SCALE := 0.6
-const DEMO_PIVOT := Vector2(1340,667)   # 支架脚底刚好没进水面（标题水面 845）
-const DEMO_TILT := 0.15   # 我方桶底刚好没进水面一截
-const DEMO_ITEM := "guntong"
-
-func demonstration() -> void:
-	var t: float = elapsed
-	var hit: float = smoothstep(0.37,1.52,t)
-	var lift: float = smoothstep(6.1,7.27,t)
-	var low: float = hit-lift
-	var angle: float = DEMO_TILT*low
-	if motion == 2:
-		angle += 0.012*sin(smoothstep(1.15,1.98,t)*TAU)
-	var water: float = clampf((t-1.39)*0.91,0,3)*(1-lift)
-	var base := Transform2D(0.0,Vector2(DEMO_SCALE,DEMO_SCALE),0.0,margin+DEMO_PIVOT)
-	Mini.draw(self,base,angle,[water,0.0],3,_demo_load)
-	draw_set_transform(margin)
-	for side: int in 2:
-		var dx: float = (1.0 if side == 0 else -1.0)*Mini.Frame.RADIUS
-		scoop_at["You" if side == 0 else "Rival"] = DEMO_PIVOT+Vector2(dx,tan(angle)*dx+23)*DEMO_SCALE
-	var mine: Vector2 = scoop_at["You"]
-	var water_y: float = world.waterline()
-	if mine.y+190*DEMO_SCALE >= water_y-4:
-		shape([-112,8,-156,-2,-136,8,-98,16],PAPER,Vector2(mine.x,water_y))
-		shape([101,10,171,2,148,14,97,19],PAPER,Vector2(mine.x,water_y))
-	if water >= 3.0:
-		slab(Rect2(765,183,376,105),GREEN,-9)
-		words(Rect2(783,177,339,103),"You win!",42,PAPER,true,1)
-
-## 板上的东西（板的变换里画，x 朝我方、板上沿 y=0）：内侧站提手，梢段压一只真物品。
-func _demo_load(plank: Transform2D) -> void:
-	draw_set_transform_matrix(plank)
-	standing("提手",250,2,380)
-	var tex: Texture2D = Art.get_art({"id":DEMO_ITEM}).get("base")
-	if tex != null:
-		_tight(tex,Rect2(430,-200,260,200))
-
-var scoop_at: Dictionary = {}

@@ -164,5 +164,23 @@
       "text": "Pop the nails first",
       "done": "第八晚开场看过钉子"
     }
-  ]
+  ],
+  "lesson": {
+    "about": "开场小课（23-tutorial 第一节）里 Mat 说的话，按出现的先后。{n} 是那一段的倍数。",
+    "say": {
+      "hang": "I'm stuck under here. Hang that up for me.",
+      "wait": "Now don't touch it. Watch it fill up.",
+      "works": "See? It works by itself. All you do is pick the hook.",
+      "same": "I had one more. It's on the other side now.",
+      "even": "Same weight on both sides, so I'm flat. Now drag yours to the far end.",
+      "still_even": "Still even. Go farther out.",
+      "lighter": "Now they're heavier. Go the other way.",
+      "watch": "Okay. Watch.",
+      "counts": "Same block. Out there it counts x{n}.",
+      "far_already": "Same block as theirs. Yours is farther out, so it counts x{n}.",
+      "heavier": "You're heavier, so your bucket fills.",
+      "one": "That's one. Fill three and you win.",
+      "bye": "That's all I know. Go buy something. I'll be here."
+    }
+  }
 }

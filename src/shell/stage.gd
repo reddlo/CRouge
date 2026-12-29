@@ -177,6 +177,8 @@ func __make_raw(name: String) -> Control:
 				var node: Control = load(path).instantiate()
 				if node.has_signal("acted"):
 					node.connect("acted", acted.emit)
+					if node.has_signal("battle_shown"):   # 开场小课里嵌着的那块战斗画面：声音照样跟
+						node.connect("battle_shown", battle_shown.emit)
 					return node
 				push_warning("外壳：%s 的脚本编译不过，先用占位面板" % path)
 				node.free()
