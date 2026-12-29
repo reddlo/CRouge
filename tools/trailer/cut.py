@@ -30,9 +30,9 @@ def overview(movie, fps=60):
     # A fixed offset from the cut for each second, including half-second cards.
     # Use the reveal frame for a bucket, the dialogue swap, and the title splash.
     offsets = {2:.22,5:.12,8:.5,9:.67,10:.38,11:.67,12:.67,13:.67,14:.22,
-               15:.08,19:.75,20:.28,21:.32,22:.28,23:.84,25:.92,26:.45,
-               29:.74,34:.76,36:.73,38:.81,41:.81,44:.81,50:.15,52:.66,
-               54:.67,56:.15,57:.86,59:.87,60:.53,61:.16}
+               15:.08,19:.75,20:.12,21:.32,22:.21,23:.76,25:.92,26:.45,
+               29:.74,34:.76,36:.73,38:.81,41:.81,44:.81,50:.15,52:.66,53:.68,
+               54:.67,56:.77,57:.86,59:.87,60:.53,61:.16}
     frames_at = [round((i+offsets.get(i,.26))*fps) for i in range(62)]
     select = "+".join(f"eq(n,{frame})" for frame in frames_at)
     shots = json.loads((HERE/"shots.json").read_text(encoding="utf8"))
@@ -156,23 +156,51 @@ def picture(movie, output):
        "-color_primaries","bt709","-color_trc","bt709",output)
 
 
+def knock_head(mono, rate, key, mid):
+    # stutter_wav's test uses a known playback volume and 8-sample steps.
+    # An encoded, mastered track has a different gain on each transient.
+    # Fit the loudest matching variant at single-sample resolution instead.
+    import stutter_wav
+    span, radius = round(.12*rate), round(.04*rate)
+    excerpt = mono[mid-radius:mid+radius+span]
+    best = -1
+    for i in (1,2,3):
+        clip = stutter_wav.knock_clip(f"{key}-{i}",1.,rate)[:span]
+        norm = float(clip@clip)**.5
+        corr = np.correlate(excerpt,clip,"valid")/norm
+        at = int(np.argmax(corr))
+        if corr[at] > best:
+            best = corr[at]
+            onset = at-radius
+            strike = clip * (best/norm)
+    background = mono[mid+onset:mid+onset+span]-strike
+    window = round(.03*rate)
+    k = max(range(0,round(.06*rate),round(.005*rate)),
+            key=lambda a: np.mean(strike[a:a+window]**2))
+    head = np.mean(strike[k:k+window]**2)
+    bed = np.mean(background[k:k+window]**2)
+    return dict(margin_db=round(float(10*np.log10(head/max(1e-12,bed))),2),
+                offset_ms=round(1000*onset/rate,2))
+
+
 def check_counts(folder, sound):
     ff("-i",sound,"-ac","1","-c:a","pcm_f32le",folder/"mono.wav")
-    x, rate = sf.read(folder/"mono.wav")
+    x, rate = sf.read(folder/"mono.wav",dtype="float32")
     levels = []
-    for t in (11.5,12.5,13.5):
+    for t, key in zip((11.5,12.5,13.5),("one","two","three")):
         mid, half, window = round(t*rate), round(.6*rate), round(.03*rate)
         frames = x[mid-half:mid+half].reshape(-1,window)
         rms = 10*np.log10(1e-12+np.mean(frames**2,axis=1))
         dip = rms[20:].min()-np.median(rms[:19])
-        levels.append(round(float(dip),2))
-    print("Lowest 30 ms after each count vs preceding median (dB)",levels)
+        levels.append(dict(time=t, dip_db=round(float(dip),2), **knock_head(x,rate,key,mid)))
+    print("AAC wooden counts",levels)
     return levels
 
 
 def deliver(folder, name, movie, audio_movie=None, reuse_video=False):
     check_take(movie)
     if audio_movie is not None:
+        assert streams(audio_movie)[0]["r_frame_rate"]=="60/1"
         def events(path):
             log = path.with_suffix(".log").read_text(encoding="utf8")
             return [line for line in log.splitlines() if line.startswith(("SHOP ","SYNC ","PV_OK "))]
@@ -194,8 +222,8 @@ def deliver(folder, name, movie, audio_movie=None, reuse_video=False):
     level, peak = meter(folder/"check.m4a")
     assert level == -14. and peak<=-1
     counts = check_counts(folder,folder/"check.m4a")
-    assert min(counts)>=-12.
-    report = dict(video=v,audio=a,lufs=level,dbtp=peak,knock_delta_db=counts)
+    assert all(c["dip_db"]>=-12 and c["margin_db"]>=8 and abs(c["offset_ms"])<=2000/60 for c in counts)
+    report = dict(video=v,audio=a,lufs=level,dbtp=peak,counts=counts)
     output.with_suffix(".json").write_text(json.dumps(report,indent=2))
     print(output,report,flush=True)
     overview(output)
@@ -207,7 +235,11 @@ if __name__ == "__main__":
     p.add_argument("--rough",action="store_true")
     p.add_argument("--review",action="store_true",help="Separate output folder for picture review")
     p.add_argument("--reuse-take",action="store_true",help="Re-encode the previous 4K reel")
+    p.add_argument("--retake-audio",action="store_true",
+                   help="Use the adjacent 60 fps live.avi only if every logged cue matches")
     a = p.parse_args()
+    if a.retake_audio and (not a.reuse_take or a.rough):
+        p.error("--retake-audio requires a 4K --reuse-take")
     check_cuts()
     if not a.reuse_import and not a.reuse_take:
         prepare()
@@ -216,4 +248,5 @@ if __name__ == "__main__":
     else:
         folder = OUT/("polish" if a.review else "final")
         reel = folder/"reel.avi" if a.reuse_take else record(folder,"reel",0,3720,60,3840)
-        deliver(folder, "Heavy-End-review" if a.review else "Heavy-End", reel)
+        deliver(folder, "Heavy-End-review" if a.review else "Heavy-End", reel,
+                folder/"live.avi" if a.retake_audio else None)

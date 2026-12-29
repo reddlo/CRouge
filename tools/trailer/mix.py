@@ -47,6 +47,12 @@ def limit(x, cap):
     step = RATE//200
     peaks = np.max(np.abs(x).reshape(-1,step,2), axis=(1,2))
     gain = np.minimum(1., cap/np.maximum(1e-8,peaks))
+    # Link the strokes within each call. The second or third stroke may be
+    # louder, but it must not suddenly change the gain of the whole mix.
+    for t, end in [(11.5,.095),(12.5,.18),(13.5,.23)]:
+        a, b = round(t*200)-2, round((t+end)*200)
+        gain[a:b] = np.minimum(gain[a:b], gain[a:b].min()*1.39)  # within 3 dB
+        gain[a-5:a] = np.minimum(gain[a-5:a],np.linspace(1.,gain[a],5))
     for i in range(1,len(gain)):
         gain[i] = min(gain[i], 1-(1-gain[i-1])*.94)
     ahead = np.minimum(gain[:-1],gain[1:])
