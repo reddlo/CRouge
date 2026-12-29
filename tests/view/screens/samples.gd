@@ -515,7 +515,7 @@ static func variant(n: String) -> Dictionary:
 				extra.i = view.body.pick.size()
 				view.body.pick.append(extra)
 		"end-choose":
-			view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
+			view.body.choices = [{"i":0,"kind":"今晚我来","text":"Under the planks"},{"i":1,"kind":"平","text":"The lid"}]
 			view.can = ["choose","pick"]
 		"end-flat","end-below","end-stay","end-moved","end-settle","end-grain":
 			ending(view,n)

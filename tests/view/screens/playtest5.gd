@@ -168,7 +168,7 @@ func k5() -> void:
 	for mode: String in ["card","fill","shelf","battle"]:
 		var view := ItemView.new()
 		view.size = Vector2(200,200)
-		view.setup({"id":"nocuts","name":"没刀痕","tier":0,"cells":1},mode)
+		view.setup({"id":"nocuts","name":"No Marks","tier":0,"cells":1},mode)
 		get_root().add_child(view)
 		await process_frame
 		var mat: ShaderMaterial = view.get("_face").material

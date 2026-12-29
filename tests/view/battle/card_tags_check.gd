@@ -13,7 +13,7 @@ func _run() -> void:
 	var dents: Array = F.read("res://data/systems/dents.json").slice(0, 3)
 	var flaws: Array = F.read("res://data/systems/flaws.json")
 	var base: Dictionary = F.items().get("lengbandeng", {}).duplicate(true)
-	base.merge({"id":"lengbandeng","name":"冷板凳","tier":1,"cells":2,"tags":"方滑","dents":dents}, true)
+	base.merge({"id":"lengbandeng","name":"Bench","tier":1,"cells":2,"tags":"方滑","dents":dents}, true)
 	var keep := Cut.text_scale
 	for scale: float in [1.0, 1.25]:
 		Cut.text_scale = scale

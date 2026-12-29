@@ -52,8 +52,8 @@ func s2() -> void:
 
 ## 三（0014、0424）：对方木板那一栏的字不出格、两边留出空，窄的外侧那格也不挤（三段各种内容、两种字号）。
 func s3() -> void:
-	var cases: Array = [[],[{"id":"a","name":"定型板","seg":3}],[{"id":"a","name":"定型板","seg":3},{"id":"b","name":"吞食板","seg":3}],
-		[{"id":"a","name":"补偿板","seg":1},{"id":"b","name":"堵水板","seg":2},{"id":"c","name":"抽水板","seg":3}]]
+	var cases: Array = [[],[{"id":"a","name":"Squaring Plank","seg":3}],[{"id":"a","name":"Squaring Plank","seg":3},{"id":"b","name":"Hungry Plank","seg":3}],
+		[{"id":"a","name":"Payback Plank","seg":1},{"id":"b","name":"Slow-Water Plank","seg":2},{"id":"c","name":"Pump Plank","seg":3}]]
 	for big: bool in [false,true]:
 		for boards: Array in cases:
 			var v: Dictionary = Samples.data("rack")

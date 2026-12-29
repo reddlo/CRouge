@@ -74,22 +74,22 @@ func _depth() -> void:
 
 func _changes() -> void:
 	var b := _scene()
-	var mine := {"id":"gundan","cell":8,"patched":{"mouth":"换口","lining":"新衬","bottom":"换底"},
-		"dents":[{"id":"yan","name":"沿","text":"留住圆块"}],"belly":{"kind":"托付","name":"欠条","left":2}}
-	var theirs := {"id":"tuidan","cell":3,"patched":{"mouth":"布口"},"dents":[],"belly":{"kind":"空"}}
+	var mine := {"id":"gundan","cell":8,"patched":{"mouth":"New Mouth","lining":"New Lining","bottom":"New Base"},
+		"dents":[{"id":"yan","name":"Rim","text":"Keep balls here."}],"belly":{"kind":"托付","name":"IOU","left":2}}
+	var theirs := {"id":"tuidan","cell":3,"patched":{"mouth":"Cloth Mouth"},"dents":[],"belly":{"kind":"空"}}
 	b.opts.me_cards = [mine]
 	b.opts.foe_cards = [theirs]
 	b.me.items[0].dents = []
 	var prior := cards.duplicate(true)
 	var game := _game(b)
 	var slots := Copy.slots(game.cards["0:8"],0)
-	_expect(slots[0]=="换口" and slots[1]=="新衬" and "欠条" in slots[2] and slots[3]=="换底" and "沿" in slots[4],
+	_expect(slots[0]=="New Mouth" and slots[1]=="New Lining" and "IOU" in slots[2] and slots[3]=="New Base" and "Rim" in slots[4],
 		"3 我的冻结五处 "+str(slots))
-	_expect(Copy.slots(game.cards["1:3"],0)[0]=="布口","3 对面冻结卡片")
+	_expect(Copy.slots(game.cards["1:3"],0)[0]=="Cloth Mouth","3 对面冻结卡片")
 	_expect(cards==prior,"3 不能把本局卡片写回目录")
 	b.opts = {"shelf_cards":[mine]}
 	game = _game(b)
-	_expect("欠条" in Copy.slots(game.cards["0:8"],0)[2],"3 旧外壳的 shelf_cards")
+	_expect("IOU" in Copy.slots(game.cards["0:8"],0)[2],"3 旧外壳的 shelf_cards")
 	var tip := Detail.new()
 	tip.setup(game.cards["1:3"])
 	_expect(tip.has_method("slot_text") and tip.call("slot_text",4)=="Hidden","3 缺卡不能断言没有")

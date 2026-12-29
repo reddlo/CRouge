@@ -30,6 +30,14 @@ func lock(why: String = "") -> void:
 	disabled = not reason.is_empty()
 	tooltip_text = why
 	mouse_default_cursor_shape = CURSOR_ARROW if disabled else CURSOR_POINTING_HAND
+	# 锁住后整句替代按钮标题。最窄时也要装得下最长的词和所有行。
+	var minimum := Vector2(92,54)
+	if disabled:
+		for word: String in Cut.wrap(Cut.title(),reason,24,0):
+			minimum.x = maxf(minimum.x,Cut.title().get_string_size(word,0,-1,24).x+14)
+		var rows := Cut.wrap(Cut.title(),reason,24,maxf(size.x,minimum.x)-14)
+		minimum.y = maxf(minimum.y,rows.size()*27+14)
+	custom_minimum_size = minimum
 	queue_redraw()
 
 func _draw() -> void:
@@ -45,4 +53,16 @@ func _draw() -> void:
 	Cut.slab(self, area, fill, 1 if primary else 0)
 	if active:
 		Cut.cut(self, area.position + Vector2(11, size.y - 9), area.end - Vector2(11, 10), 5, ink)
-	Cut.text(self, reason if disabled and reason else text, area.grow(-7), Cut.px(point), ink, true)
+	var box := area.grow(-7)
+	var label := reason if disabled and reason else text
+	var px := Cut.px(point)
+	var rows := Cut.wrap(Cut.title(),label,px,box.size.x)
+	while px > 24 and rows.size()*px*1.125 > box.size.y:
+		px -= 1
+		rows = Cut.wrap(Cut.title(),label,px,box.size.x)
+	var step := px*1.125
+	box.position.y = box.get_center().y-rows.size()*step*0.5
+	box.size.y = step
+	for row: String in rows:
+		Cut.text(self,row,box,px,ink,true)
+		box.position.y += step

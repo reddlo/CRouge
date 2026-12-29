@@ -207,12 +207,12 @@ func _preview() -> void:
 	var before := "".join(Copy.rows(result.now))
 	assert(before != text and "（原" not in text and "Every " in text and "ball" in text,before+" / "+text)
 	assert(old == result)
-	var swapped := Copy.effect({"do":"敲 9"},{"do":"落圆 6"})
-	assert("原" not in swapped)
-	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12，敲 7")
-	assert(Copy.rows({"lines":["一","二","三","四","五"]}) == ["一","二","三","四"])
+	var swapped := Copy.effect({"do":"Hit for 9"},{"do":"Drop a 6 ball"})
+	assert(swapped == "Hit for 9")
+	assert(Copy.effect({"do":"Push 12, hit for 7"},{"do":"Push 8, hit for 4"}) == "Push 12, hit for 7")
+	assert(Copy.rows({"lines":["One","Two","Three","Four","Five"]}) == ["One","Two","Three","Four"])
 	# 引擎给 says 时照整句一条一条排
-	assert(Copy.rows({"says":[{"text":"Every 3s: drop a 9 ball.","marks":[]}],"lines":[{"on":"旧","do":"","to":"","limit":""}]}) == ["Every 3s: drop a 9 ball."])
+	assert(Copy.rows({"says":[{"text":"Every 3s: drop a 9 ball.","marks":[]}],"lines":[{"on":"Old","do":"","to":"","limit":""}]}) == ["Every 3s: drop a 9 ball."])
 
 func _read(card: Detail) -> void:
 	card.setup(Gallery.SAMPLE)
@@ -239,7 +239,7 @@ func _read(card: Detail) -> void:
 	card._hover_at(Vector2.ZERO)
 	assert(card._slot == -1 and card._explain.is_empty())
 	card.inspect_slot(4)
-	card.setup({"name":"未知","id":"missing"})
+	card.setup({"name":"Unknown","id":"missing"})
 	assert(card._slot==-1 and card._lines.is_empty() and card.figure._art.is_empty())
 
 

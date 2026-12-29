@@ -36,7 +36,7 @@ static func extra() -> Dictionary:
 	_add(rows,41,"压","板","",0,{"me":66,"foe":66,"line":400})
 	_add(rows,400,"完","板","",-1,{"why":"雨停"})
 	return {"me":{"items":[{"id":"gundan","cell":8,"tier":1,"uid":42}]},
-		"foe":{"items":[{"id":"tuidan","cell":3,"tier":0,"name":"推杆"}]},
+		"foe":{"items":[{"id":"tuidan","cell":3,"tier":0,"name":"Push Rod"}]},
 		"log":rows,"opts":{"line":400,"source":"extra/钉和推","autoplay":false},
 		"result":{"winner":-1,"reason":"雨停","ticks":400,"can_retry":false}}
 

@@ -122,10 +122,10 @@ func paint() -> void:
 	if cards.is_empty():
 		account(Rect2(1300,796,600,228))
 
-## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
+## 按结局编号把简短选项写成动作；旧样例没有编号时用选项原文。
 func choice_text(c: Dictionary) -> String:
 	var by_kind := {"今晚我来":"Take Mat's place","平":"Lift Jar by the lid"}
-	var by_text := {"板底下":"Take Mat's place","盖子":"Lift Jar by the lid"}
+	var by_text := {"Under the planks":"Take Mat's place","The lid":"Lift Jar by the lid"}
 	return str(by_kind.get(str(c.get("kind","")),by_text.get(str(c.text),str(c.text))))
 
 ## 说明栏：结局的场面（紫）和每一句话（墨），整段按行数分高度，放不下就一起缩。
