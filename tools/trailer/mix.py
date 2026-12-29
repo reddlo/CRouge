@@ -3,6 +3,8 @@ import numpy as np
 import soundfile as sf
 from cue import compose, RATE
 from music import meter
+from render import SFX
+from space import room_tail, rms, shoreline
 
 
 GROUPS = [(10,11,12), (35.625,36.5,37.125), (53.25,53.75,54.25)]
@@ -16,6 +18,14 @@ def ride(track, points):
     return track * gain[:, None]
 
 
+def waterside():
+    rain, rate = sf.read(SFX / "rain.ogg", dtype="float32")
+    assert rate == RATE
+    rain = np.tile(rain, (4, 1))[:60*RATE]
+    water = shoreline(60)
+    return rain*(10**(-38/20)/rms(rain)) + water*(10**(-37/20)/rms(water))
+
+
 def balance(game, score):
     # Movie Maker delivers the beginnings of dry hits in the next mix block.
     # Keep the same fixed offset on the entire stem, including every interior cut.
@@ -26,17 +36,21 @@ def balance(game, score):
         (9.44,.94), (9.96,1.22), (12.26,1.22), (12.5,1.), (18.9,1.),
         (19,1.26), (25.55,1.26), (26,.89), (28.45,.89), (28.6,.68),
         (30,.78), (30.5,1.22), (31.5,1.22), (32,.82), (35.2,.82),
-        (35.56,1.26), (37.46,1.26), (37.5,0), (37.97,0), (38,1.59),
+        (35.56,1.26), (37.46,1.26), (38,1.59),
         (47.3,1.59), (47.5,.88), (48.4,.88), (48.5,1.12), (51.9,1.12),
-        (51.95,0), (52.21,0), (52.245,1.16), (52.8,1.16), (53,1.38),
+        (52.03,.15), (52.18,.15), (52.245,1.16), (52.8,1.16), (53,1.38),
         (54.67,1.38), (55,1.45), (57.35,1.45), (57.5,1.38), (59.7,1.24),
-        (60,0)])
+        (60,1.)])
+    # Send dry Foley to the same room as the score. The reflections stay
+    # audible once a clip has ended, including the last crack over the water.
+    room = room_tail(game.copy()) - game
+    ambience = waterside()
     score = ride(score, [
-        (0,0), (1.963,0), (2,1), (9.5,.88), (9.85,.69), (12.1,.69),
+        (0,.84), (1.95,.84), (2,1), (9.5,.88), (9.85,.69), (12.1,.69),
         (12.5,.93), (18.5,.97), (19,.78), (23,.78), (25.3,.83), (26,.95),
-        (32,.97), (35.3,1), (35.6,.86), (37.46,.86), (37.5,0), (38,0),
+        (32,.97), (35.3,1), (35.6,.86), (37.46,.86), (38,.85),
         (38.2,1.04), (47.5,1.04), (48.5,.89), (51.7,.96), (51.9,.89),
-        (51.95,0), (52.4,0), (52.49,.97), (53,.72), (54.4,.72),
+        (52.02,.21), (52.34,.21), (52.49,.97), (53,.72), (54.4,.72),
         (54.5,1.), (55.5,.93), (60,.93)])
     # Match the volume envelope in docs/design/09-audio.md. Original game
     # rain and hit sounds are already ducked in the Movie Maker stem.
@@ -45,9 +59,19 @@ def balance(game, score):
         envelope.extend([(t,1.),(t+.03,.35),(t+hold,.35),(t+hold+.17,1.)])
     # Ease down the preceding drops and percussion to leave space for
     # Rush's second count and the last sprint. Keep the knocks at unity.
-    return ride(game + ride(score, envelope), [
-        (35.80,1.), (35.94,.465), (36.37,.465), (36.49,1.),
+    background = ride(score + room*.65 + ambience, envelope)
+    # The last two Rush strokes overlap a drop and the ringing low string.
+    # Let the reflections bow out just before the stroke, then hand back to
+    # the regular 35% sustain. The recorded wood is never boosted.
+    background = ride(background, [
+        (36.37,1.), (36.48,.20), (36.52,.20), (36.557,1.),
+        (37.04,1.), (37.12,.5), (37.16,.5), (37.205,1.)])
+    mix = ride(game + background, [
+        (35.80,1.), (35.955,.75), (36.025,.42), (36.37,.42), (36.49,1.),
         (52.40,1.), (52.65,.76), (53.12,.76), (53.24,1.)])
+    # Gate after all reverbs. Keep a single deliberate half-second rest.
+    return ride(mix, [(0,0), (.009,1.), (37.478,1.), (37.5,0), (38,0),
+                      (38.008,1.), (59.70,1.), (60,0)])
 
 
 def limit(x, cap):

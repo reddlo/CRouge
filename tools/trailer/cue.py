@@ -3,6 +3,7 @@ from stage import OUT
 from foley import RATE
 from instruments import Band
 from music import meter
+from space import breath, rms
 import numpy as np
 import soundfile as sf
 
@@ -132,7 +133,7 @@ def compose():
         play(t, "bucket", gain=.65)
     play(54.5, "heel", gain=.92)
     play(54.5, "bass", 38, 1.04, 1.45)
-    play(55.5, "bass", 38, 1.21, 3.3)
+    play(55.5, "bass", 38, 1.21, 2.25)
     play(55.5, "heel", gain=1.08)
     play(55.5, "air", 45, .83, 2.)
     play(55.5, "reed", 50, .94, 1.17)
@@ -140,9 +141,28 @@ def compose():
     # Answer the first roll with two quiet taps, then let the marble land alone.
     play(58, "pluck", 57, .42, .45)
     play(58.5, "pluck", 50, .48, .49)
+    # Let each recorded voice speak first. Three low answers and a rising
+    # line lead back into Jar's first drum, without restarting the rhythm.
+    for t, notes in [(38.5, (38,45,41)), (41.5, (34,41,38)), (45.5, (31,38,33))]:
+        for dt, p in zip((0., .5, 1.75), notes):
+            play(t+dt, "bass", p, .19 if dt==0 else .13, 1.2)
+    play(40.75, "pluck", 50, .24, .65)
+    play(43.5, "pluck", 53, .23, .8)
+    # The open fifth carries on after the plucked bass has died away.
+    play(56.625, "air", 38, .53, 6.42)
+    play(57, "air", 45, .33, 5.45)
     lead = round(.065*RATE)
     y = np.pad(band.mix()[lead:], ((0,lead),(0,0)))
-    return y * 10**((-18.-meter(y)[0])/20)
+    y *= 10**((-18.-meter(y)[0])/20)
+    # Follow the roots of the six sections, keeping a single quiet reed
+    # underneath the rests. The last chord recedes behind the rolling ball.
+    roots = [38,31,34,43,38,43,34,38,43,38,45,38,31,
+             38,34,43,33,33,38,38,38,34,31,31,38,43,31,38,38,38]
+    air = breath("one-marble-short", roots, 2.)
+    y += air * (10**(-34/20)/rms(air))
+    tail = round(3.25*RATE)
+    y[-tail:] *= np.exp(-np.linspace(0, 2.25, tail))[:,None]
+    return y
 
 
 if __name__ == "__main__":
