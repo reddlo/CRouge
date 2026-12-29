@@ -1,6 +1,6 @@
 {
   "id": "xianya_not_a_bowl",
-  "title": "不是箱子",
+  "title": "Not a Box",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,25 +21,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "当铺是只带锁的厚木柜台，押的东西都锁在柜里。有谁管它叫箱子，它不乐意。",
+  "stage": "Pawn is a thick wood counter with a lock, and all it takes in is locked inside. It hates being called a box.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "谁说箱子？我有窗，有锁，是柜台。"
+      "text": "Who said box? I have a window and a lock. I'm a counter."
     },
     {
       "who": "先押着",
-      "text": "箱子是给人装东西的。柜台锁着，是给人看的。"
+      "text": "A box is for putting things in. A locked counter is for looking at things."
     },
     {
       "who": "先押着",
-      "text": "这把锁我没开过。开了，我就真是个箱子了。"
+      "text": "I never opened this lock. If I open it, I really am just a box."
     }
   ],
   "choices": [
     {
-      "text": "往它顶上放一个金币",
+      "text": "Put 1 coin on its top",
       "need": [
         {
           "money": 1
@@ -63,23 +63,23 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "顶上不是口。……放上来的，我也押着。"
+        "text": "My top is not a way in. ...But if you put it there, I'll keep it for now, too."
       },
       "later": []
     },
     {
-      "text": "敲一敲它的小窗",
+      "text": "Knock on its little window",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "咚。柜里有东西跟着响了一声，像铃铛。"
+        "aside": "Knock. Something in the cabinet answers with a ring, like a bell."
       },
       "later": []
     },
     {
-      "text": "替它把那把锁擦亮",
+      "text": "Shine its lock for it",
       "need": [],
       "now": [
         {
@@ -93,7 +93,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "亮了。谁看见这把锁，都知道我是柜台。"
+        "text": "It shines. Now anybody who sees this lock knows I'm a counter."
       },
       "later": []
     }
@@ -110,15 +110,15 @@
       "last": [
         0
       ],
-      "stage": "又有人管当铺叫「箱子」。它把锁扣得更紧，顶上还押着你上回放的那个金币。",
+      "stage": "Somebody called Pawn a \"box\" again. It shut its lock tighter. The coin you left last time is still on top.",
       "lines": [
         {
           "who": "先押着",
-          "text": "谁说箱子？顶上那个金币，押着呢，在，你看。"
+          "text": "Who said box? That coin on top is safe with me. It's here, look."
         },
         {
           "who": "先押着",
-          "text": "箱子是装东西的。柜台锁着，是给人看的。"
+          "text": "A box is for putting things in. A locked counter is for looking at things."
         }
       ]
     },
@@ -127,15 +127,15 @@
         1,
         2
       ],
-      "stage": "又有人管当铺叫「箱子」。它把小窗关上了，锁咯吱一声。",
+      "stage": "Somebody called Pawn a \"box\" again. It shut its little window, and the lock went click.",
       "lines": [
         {
           "who": "先押着",
-          "text": "谁说箱子？有窗有锁，是柜台。"
+          "text": "Who said box? I have a window and a lock. I'm a counter."
         },
         {
           "who": "先押着",
-          "text": "箱子是装东西的。柜台锁着，是给人看的。"
+          "text": "A box is for putting things in. A locked counter is for looking at things."
         }
       ]
     }

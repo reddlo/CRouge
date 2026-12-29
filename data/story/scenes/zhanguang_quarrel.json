@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_quarrel",
-  "title": "两边都熟",
+  "title": "Close with Both",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -22,29 +22,29 @@
     "history": null
   },
   "weight": 3,
-  "stage": "中街两家吵架。这儿吵架的规矩是坐下各吃各的，谁先吃完谁理亏。",
+  "stage": "Two houses on Main Street are fighting. Here they sit and eat, and the first one done loses.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "一把蘸满浆糊的刷子挤在两家中间，两边的菜它都蹭一点。"
+      "text": "A brush full of paste sits between them and rubs up food from both sides."
     },
     {
       "who": "沾光",
-      "text": "我跟两边都熟。左边这块漆是这家的，右边这块是那家的。谁赢，我都算赢的那头。"
+      "text": "I'm close with both sides, and I have paint from each. Whoever wins, I win."
     },
     {
       "who": "全场",
-      "text": "那它到底算哪家的？"
+      "text": "So whose side is it on?"
     },
     {
       "who": "沾光",
-      "text": "算中间的。中间不吃亏，两头的菜都够得着。"
+      "text": "The middle. The middle never loses, and it reaches both tables."
     }
   ],
   "choices": [
     {
-      "text": "花钱请它吃一口",
+      "text": "Pay for a bite for Brush",
       "need": [
         {
           "money": 1
@@ -60,23 +60,23 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "这一口算你家的。现在我跟三家都熟了。"
+        "text": "This bite is from your house. Now I'm close with three houses!"
       },
       "later": []
     },
     {
-      "text": "把它从中间拽出来",
+      "text": "Pull Brush out of the middle",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "它身上一片都没掉。它一走，两家同时吃完了，谁也不理亏。"
+        "aside": "Not one bit falls off it. Once it's gone, both houses finish at once, so nobody is wrong."
       },
       "later": []
     },
     {
-      "text": "也挤到中间坐下",
+      "text": "Squeeze in and sit there too",
       "need": [],
       "now": [
         {
@@ -93,13 +93,13 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "你坐中间没用。你没重量，哪头也不嫌你，哪头也不算你。"
+        "text": "It's no use sitting here. You weigh nothing, so neither side minds you or counts you."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "中街又有两家在吵架，刷子又挤在中间。",
+    "stage": "Two houses are fighting on Main Street again, and Brush is squeezed in the middle again.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "nazhe_hide",
-  "title": "藏一晚",
+  "title": "Hide It One Night",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口的矮石桩想歇一晚，托你把它扛的那块石头送去气球那儿藏着。",
+  "stage": "Stump wants one night off. It asks you to take its rock to Balloon's place to hide it.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "就藏一晚。气球巴不得有东西压着它，省得老飘。"
+      "text": "Just for one night. Balloon would love a thing to hold it down, so it stops floating off."
     },
     {
       "who": "拿着呢",
-      "text": "我也想知道轻是什么滋味。扛上它以后，我就没轻过。……也没谁再小看过我。"
+      "text": "I want to know how light feels. I haven't been light since I got this rock. ...Or looked down on."
     }
   ],
   "choices": [
     {
-      "text": "收下石头，送去气球那儿",
+      "text": "Take the rock to Balloon",
       "need": [
         {
           "belly_empty": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "轻点。……不对，重点。别让谁看出来我轻了。"
+        "text": "Go softly. ...No, stomp. Nobody should see I got lighter."
       },
       "later": []
     },
     {
-      "text": "把石头搬回大口袋家",
+      "text": "Take the rock to Sack's house",
       "need": [
         {
           "here": "撑着"
@@ -76,26 +76,26 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "这块搁这儿正好。……正好得有点怪。这本来是我的吧？"
+        "text": "It fits right here. ...A little too right. Was this mine all along?"
       },
       "later": [
         {
           "after": "meet:撑着",
           "say": {
             "who": "撑着",
-            "text": "石头搁回坑里了，严丝合缝。我说怎么两千多晚老觉得少点什么。"
+            "text": "The rock is back in its hole, and it fits just right. No wonder something felt missing for 2000 nights."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "让它自己扛着",
+      "text": "Let Stump keep holding it",
       "need": [],
       "now": [],
       "reply": {
         "who": "拿着呢",
-        "text": "那就自己扛着。反正它的主也从没来要过。"
+        "text": "Then I'll hold it myself. Its owner never came for it anyway."
       },
       "later": [
         {
@@ -103,14 +103,14 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "自己又扛了一夜。底下实，踏实。……别往外说我觉得踏实。"
+            "text": "I held it one more night. It's solid under there, and I feel safe. ...Don't tell anybody I feel safe."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "石桩又把石头往你这边推了半寸。",
+    "stage": "Stump pushes the rock a tiny bit toward you again.",
     "lines": [],
     "keep_choices": true
   },

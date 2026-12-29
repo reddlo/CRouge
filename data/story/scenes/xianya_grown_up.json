@@ -1,6 +1,6 @@
 {
   "id": "xianya_grown_up",
-  "title": "在我这儿长大的",
+  "title": "It Lives Here Now",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "你押在当铺的那件物品过了期没赎，已经挂上了它的架子。想要回去，得跟它比一场。",
+  "stage": "You left an item at Pawn's too long, and now it hangs on Pawn's shelf. To get it back, you fight for it.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "利钱没来，它就算在我这儿长大的了。在，你看，挂得多正。"
+      "text": "The fee never came, so it stays with me now. It's here, look. See how straight it hangs?"
     },
     {
       "who": "先押着",
-      "text": "想要回去，今晚拿它跟你比。它现在认我。你别怪它，它也不由自己。"
+      "text": "Want it back? Fight it tonight. It listens to me now. Don't be mad at it. It can't help it."
     }
   ],
   "choices": [
     {
-      "text": "今晚跟它比一场",
+      "text": "Fight it tonight",
       "need": [],
       "now": [
         {
@@ -44,12 +44,12 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "比赢了，它跟你走。比输了，我押得更紧。"
+        "text": "If you win, it goes home with you. If you lose, I lock it up tighter."
       },
       "later": []
     },
     {
-      "text": "花双倍价钱赎回那件物品",
+      "text": "Pay double to get it back",
       "need": [
         {
           "money": 8
@@ -74,24 +74,24 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "双倍。……行。你开锁快点。锁开久了，我心里没底。"
+        "text": "Double. ...Fine. Just open the lock fast. An open lock scares me."
       },
       "later": []
     },
     {
-      "text": "看它底下那只提手",
+      "text": "Look at the handle below it",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "柜底那只提手还锁着，挨着你那件。两件都没出声。"
+        "aside": "The handle at the bottom is still locked in, right next to your item. Neither one makes a sound."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "你那件物品还挂在当铺的架子上，挂得很正。",
+    "stage": "Your item still hangs on Pawn's shelf, nice and straight.",
     "lines": [],
     "keep_choices": true
   },

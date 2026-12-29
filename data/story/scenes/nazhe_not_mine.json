@@ -1,6 +1,6 @@
 {
   "id": "nazhe_not_mine",
-  "title": "别学给人听",
+  "title": "Don't Repeat This",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,25 +19,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口的矮石桩扛着一条不是它的长石头，歪得快栽了。它想托你打听是谁家丢的。",
+  "stage": "Stump holds a long rock that isn't its own and leans so far it may fall. It wants to know who lost the rock.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "这石头不是我的，我就是替人拿着。……哎，你别往外说不是我的。"
+      "text": "This rock isn't mine. I'm just holding it. ...Hey, don't tell anybody it's not mine."
     },
     {
       "who": "拿着呢",
-      "text": "自打扛上它，街坊跟我说话都客气了。我说不是我的，它们说我谦虚。"
+      "text": "Since I got it, the neighbors are nicer to me. I say it's not mine, and they think I'm just being nice."
     },
     {
       "who": "拿着呢",
-      "text": "你替我打听打听，水口有没有谁家丢了石头。打听到了，别说我在这儿。"
+      "text": "Ask around if anybody at the Waterside lost a rock. But don't say I'm here."
     }
   ],
   "choices": [
     {
-      "text": "朝大口袋家那边站",
+      "text": "Stand facing Sack's house",
       "need": [],
       "now": [
         {
@@ -53,12 +53,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "大口袋？它什么都不缺。……这个金币给你，别朝那边站了。"
+        "text": "Sack? It has everything. ...Take a coin and stop facing that way."
       },
       "later": []
     },
     {
-      "text": "把提手伸到石头底下",
+      "text": "Put your handle under it",
       "need": [],
       "now": [
         {
@@ -75,12 +75,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "你托不住的，你是空的。……放着，我来。我拿惯了。"
+        "text": "You can't hold it. You're empty. ...Leave it. I'm used to it."
       },
       "later": []
     },
     {
-      "text": "去大口袋家打听",
+      "text": "Ask at Sack's house",
       "need": [
         {
           "here": "撑着"
@@ -90,7 +90,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "大口袋说它家什么都不缺，说完往自己坐的地方旁边看了一下。"
+        "aside": "Sack says its house has everything. Then it looks at the spot next to where it sits."
       },
       "later": [
         {
@@ -98,7 +98,7 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "你去问了？问的什么？……别说。我拿着呢。"
+            "text": "You asked? What did you ask? ...Don't tell me. I'm holding it."
           }
         }
       ]

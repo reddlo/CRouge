@@ -1,12 +1,12 @@
 [
- {"kind": "先住下", "place": "晒场", "stage": "你输满了三晚，这一局结束了。借你的那半块板收了回去，换别人来凑数。你的家当拿到晒场，挨家来问能不能拿一件，拿走的往绳头上一拴，就都不飘了。东西拿光了，只剩你自己。大家商量了一下，把晒场上的绳子全拴在你身上。铃铛问：「它自己有重量吗？」没人接话。起风了，一整片空匣子往上飘，绳子绷紧，你在底下拽着。",
-  "lines": [{"who": "晒两天", "text": "临时的。过两天就好了。"}]},
- {"kind": "动了一下", "place": "板缝", "stage": "这一局你赢了。你从架上挑一件物品吞下去，塞进身子当中，头一回有了自己的重量。你站上那块板，板往你这头沉下去一点。垫子：「动了。」水往你这边流了一步。你往回走，那件没卡严，走一步磕一下，一条街都听得见。走到板缝边上，板撑不住你，你掉了下去，从此住在板缝底下。底下早坐着几位，往边上挪了挪。",
-  "lines": [{"who": "你", "text": "原来走路是有声音的。"}]},
- {"kind": "本户", "place": "最低处", "stage": "这一局你赢了。你替人收下的三件委托一直没送到，早在你身子里长住了，跟你的家当一个颜色。你站上板，板直接砸进水里。头一回有人冲你说：「您可真低。」第二天有人来问它托的那件东西，第三天又来一位，坐在你门口等着。你找了块板子把口遮上，就在最低处住下了。有人问掂掂你家怎么样，掂掂说，够不着。",
-  "lines": [{"who": "你", "text": "里头是满的。"}]},
- {"kind": "今晚我来", "place": "板底下", "stage": "这一局你赢了。垫子在板底下问你，能不能换你来垫一晚。你钻到板底下，它爬了出来，头一回站起来，底是平的。它往晒场那边走，走得很慢，一边走一边数自己走了几步。两头的人家把架子挂上了。你在板底下顶着两家，哪家都不是你的。谁重谁轻，从今往后由你来数。",
-  "lines": [{"who": "你", "text": "一。"}]},
- {"kind": "平", "place": "盖子上", "stage": "这一局你赢了。封口坛立在那儿，比平时直。你站到它的盖子上，正好卡住。你往上一提。盖子起来了，一点不费劲，下面吊着一只大空匣子。原来的地方还是封口坛，小了一号，它是一层套一层的。封口坛：「……里头是满的。请勿提起。」这块板头一回没靠钉子就平了，两头一样重，水停在当中。垫子看看左边，又看看右边。",
-  "lines": [{"who": "垫子", "text": "两头一样重。今天不用数了。"}]}
+ {"kind": "先住下", "place": "晒场", "stage": "You lost three nights. This run is over. The half plank they lent you goes to somebody else. Your items go to the Yard, and each neighbor ties one to its rope so it stops floating. When the items are gone, only you are left. So they tie every rope in the Yard to you. Bell asks, \"Does it weigh anything by itself?\" Nobody answers. The wind picks up. A whole field of empty boxes floats up, the ropes pull tight, and you hold them from below.",
+  "lines": [{"who": "晒两天", "text": "I'm not staying. Two more days, tops."}]},
+ {"kind": "动了一下", "place": "板缝", "stage": "You won this run. You swallow one item from your shelf, and for the first time you have weight of your own. You step on the plank and it dips your way. Mat says, \"It moved.\" The water comes a little closer to your side. You walk home with the thing rattling inside you, and the whole street can hear it. At the gap, the planks can't hold you, and you fall in. From now on you live Under the Planks. The neighbors down there move over.",
+  "lines": [{"who": "你", "text": "So that's what my steps sound like."}]},
+ {"kind": "本户", "place": "最低处", "stage": "You won this run. The three deliveries you took and never made have grown into you, and they're your color now. You step on the plank, and it crashes into the water. For the first time somebody says, \"You're so low!\" Then a neighbor comes to ask about its delivery. Another one just sits at your door and waits. You cover your top with a board and move in at the Bottom. Somebody asks Doc how you are. Doc says, \"I can't reach.\"",
+  "lines": [{"who": "你", "text": "I am full."}]},
+ {"kind": "今晚我来", "place": "板底下", "stage": "You won this run. From under the plank, Mat asks if you can hold it up for one night. You go under and it climbs out. It stands up for the first time, and its bottom is flat. It walks toward the Yard very slowly, counting its own steps. Both houses set up their shelves. You hold them both up, and neither one is yours. From now on, you count who is heavier.",
+  "lines": [{"who": "你", "text": "One."}]},
+ {"kind": "平", "place": "盖子上", "stage": "You won this run. Jar stands there, straighter than ever. You step onto its lid and fit just right. So you lift. The lid comes up easily, with a big empty box hanging under it. Jar is still there, one size smaller, because it's jars inside jars. Jar says, \"...I am full. Please do not lift.\" For the first time, this plank is flat with no nails. Both ends weigh the same, and the water stops in the middle. Mat looks left, then right.",
+  "lines": [{"who": "垫子", "text": "Both ends weigh the same. No need to count today."}]}
 ]

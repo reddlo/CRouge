@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_doorframe",
-  "title": "写过字",
+  "title": "Jar Answered Me",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,25 +20,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "刷子蘸满浆糊，站在封口坛家门口。它身上那块漆正对着门框缺漆的地方，想让你作个证。",
+  "stage": "Brush stands at Jar's door. Its paint spot lines up with the bare spot on the frame.",
   "bind": {},
   "lines": [
     {
       "who": "沾光",
-      "text": "你看，对得上吧？一丝不差。我跟封口坛家是什么关系，你说。"
+      "text": "See? It matches, not a bit off. So what are Jar and I to each other? You say it."
     },
     {
       "who": "封口",
-      "text": "门框一事，与本户无关。漆一事，亦无关。"
+      "text": "The door frame has nothing to do with me. The paint also has nothing to do with me."
     },
     {
       "who": "沾光",
-      "text": "听见没有，它回我话了！不熟能回话吗！"
+      "text": "Did you hear that? It answered me! Would it answer if we weren't close?"
     }
   ],
   "choices": [
     {
-      "text": "把那块漆按回门框",
+      "text": "Press the paint back on",
       "need": [],
       "now": [
         {
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "漆，收到。两个金币，谢你。此事请勿提起。"
+        "text": "The paint is back. Here are two coins. Thank you. Please do not talk about this."
       },
       "later": []
     },
     {
-      "text": "替刷子在门口多站会儿",
+      "text": "Stay at the door with Brush",
       "need": [],
       "now": [
         {
@@ -79,24 +79,24 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "多站一会儿。路过的一看，就当咱们仨是一家的。"
+        "text": "Stay a bit longer. Anybody passing by will think the three of us are one house."
       },
       "later": []
     },
     {
-      "text": "绕到门框另一面看",
+      "text": "Look at the frame's other side",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "门框另一面也缺一块漆，缺得更早。刷子身上没有那一块。"
+        "aside": "The other side of the frame has a bare spot too, an older one. Brush doesn't have that paint."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "刷子又站在封口坛家牌子底下了。",
+    "stage": "Brush is standing under Jar's sign again.",
     "lines": [],
     "keep_choices": true
   },

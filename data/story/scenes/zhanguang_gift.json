@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_gift",
-  "title": "一块板上的",
+  "title": "On the Same Plank",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "刷子备了一份贺礼，想托你三天内送去最低处的封口坛家。",
+  "stage": "Brush got a gift ready and wants it taken to Jar at the Bottom in three days.",
   "bind": {},
   "lines": [
     {
       "who": "沾光",
-      "text": "礼单上我写的是「同住一块板上的」。其实中间还隔着两家。隔着两家也算一片嘛。"
+      "text": "On the card I wrote \"from one on the same plank\". Really there are two houses between us. But that's still close!"
     },
     {
       "who": "沾光",
-      "text": "它要是收了，就是认我了。它要是不收……你就别告诉我它没收。"
+      "text": "If Jar takes it, that means Jar knows me. If it doesn't... then don't tell me it didn't."
     }
   ],
   "choices": [
     {
-      "text": "收下贺礼，送去封口坛家",
+      "text": "Take the gift to Jar's house",
       "need": [
         {
           "belly_empty": 1
@@ -52,22 +52,22 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "送到了就说是刷子家的。大点声说，让隔壁也听见。"
+        "text": "When you get there, say it's from Brush's house. Say it loud, so next door hears too."
       },
       "later": []
     },
     {
-      "text": "把礼单揭下来",
+      "text": "Peel the card off",
       "need": [],
       "now": [],
       "reply": {
         "who": "沾光",
-        "text": "你把礼单揭了？没落款，这包就谁的都不是了。……还我吧。"
+        "text": "You peeled off the card? With no name on it, this gift is from nobody. ...Give it back."
       },
       "later": []
     },
     {
-      "text": "把礼单贴到大口袋家门上",
+      "text": "Stick the card on Sack's door",
       "need": [
         {
           "here": "撑着"
@@ -88,7 +88,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "大口袋看了礼单半天，收下了，说它跟谁都住一块板。"
+        "aside": "Sack looks at the card a long time and takes the gift. It says it shares a plank with everybody."
       },
       "later": []
     }

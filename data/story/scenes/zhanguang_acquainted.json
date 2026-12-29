@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_acquainted",
-  "title": "靠一下就算认识",
+  "title": "Lean In, Be Friends",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "一把蘸满浆糊的刷子，蹭了一身别人家的东西，慢慢蹭到你跟前，想跟你认识认识。",
+  "stage": "A brush full of paste, covered in bits of other houses, slowly rubs its way over to you. It wants to get to know you.",
   "bind": {},
   "lines": [
     {
       "who": "沾光",
-      "text": "这块漆是封口坛家门框上的，这块木屑是大口袋家门边的。我跟低处熟，看得出来吧。"
+      "text": "This paint is from Jar's door frame, and this chip is from Sack's door. I'm close with the low houses."
     },
     {
       "who": "沾光",
-      "text": "你靠过来，我浆糊还没干。回头有谁问，你就说咱们是一块儿的，不算骗人。"
+      "text": "Lean on me. My paste is still wet. If anybody asks, say we came together. It won't be a lie."
     }
   ],
   "choices": [
     {
-      "text": "靠过去",
+      "text": "Lean on Brush",
       "need": [],
       "now": [
         {
@@ -47,22 +47,22 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "好。以后谁问起，你就说跟刷子熟。大点声说。"
+        "text": "Good. From now on, if anybody asks, say you're close with Brush. Say it loud."
       },
       "later": []
     },
     {
-      "text": "看它底下光溜溜那截",
+      "text": "Look at its bare lower end",
       "need": [],
       "now": [],
       "reply": {
         "who": "沾光",
-        "text": "别看那儿！……那截是还没来得及蹭。不是本来就光。"
+        "text": "Don't look there! ...That part just didn't rub on anything yet. It wasn't always bare."
       },
       "later": []
     },
     {
-      "text": "揭下漆还给封口坛家",
+      "text": "Give the paint back to Jar",
       "need": [],
       "now": [
         {
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "揭了？……那你就是我跟封口坛家的中间人。咱们更熟了。"
+        "text": "You peeled it off? ...Then you're the go-between for me and Jar. Now we're even closer!"
       },
       "later": [
         {
@@ -86,7 +86,7 @@
           "until": "once",
           "say": {
             "who": "封口",
-            "text": "门框一事，与本户无关。漆，收到。"
+            "text": "The door frame has nothing to do with me. The paint is back."
           }
         }
       ]
