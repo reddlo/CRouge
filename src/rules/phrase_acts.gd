@@ -274,6 +274,8 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		text = _goo_text(text, act, n, n_text, has_per, out)
 	if kind == "pour" and not has_per and int(cx.get("cap", 0)) > 0 and int(act.get("n", 0)) >= int(cx["cap"]) * CatalogT.POUR_MAX_PCT / 100:
 		out["paren"].append("the max")                # 一次快进不超过自己容量的九成：再升级、装配件也不会多（第五轮试玩）
+	if kind == "push" and act.get("over", 0) and str(act.get("pile", {}).get("seg", "any")) != "near":
+		out["paren"].append("even past the center")   # 别的推到中心就停，这几件能一直推到另一边
 	if act.get("slip", 0):
 		out["paren"].append(str(parts()["targets"]["land"]["slip"]))
 	if live.has("why"):
@@ -297,6 +299,8 @@ static func _template(act: Dictionary, live: Dictionary, pa: Dictionary, n: int,
 		key = "card_n"
 	elif kind == "push" and act.get("dir", "in") == "out" and str(act.get("pile", {}).get("seg", "") if act.get("pile", {}) is Dictionary else "") == "tip":
 		key = "card_sink"                            # 外侧再往外推就掉水（校尺念读：「推向外侧」读不懂）
+	elif kind == "push" and act.get("over", 0) and str(act.get("pile", {}).get("seg", "")) == "near":
+		key = "card_over"                            # 内侧的再往里推，就过中心到另一边了
 	elif kind == "push" and str(act.get("pile", {}).get("seg", "") if act.get("pile", {}) is Dictionary else "") == "here":
 		key = "card_far"                             # 「below in」连着读不通：方向写在前面
 	elif act.get("side", "") == "opp" and pa.has("card_opp"):
@@ -350,6 +354,8 @@ static func _fill(tpl: String, act: Dictionary, live: Dictionary, n: int, n_text
 	text = text.replace("{obj}", item_obj(who) if kind in ["goo", "lid", "open", "wipe", "copy", "hand", "pour"] else target(act))
 	text = text.replace("{land}", land(act)).replace("{ticks}", unit(int(act.get("ticks", 0)), "sec"))
 	text = text.replace("{qshape}", SHAPE_Q[shape]).replace("{ns}", "" if n_text == "1" else "s")
+	if kind == "push":
+		text = text.replace("to the other side", "to your side" if act.get("pile", {}) is Dictionary and act["pile"].get("side", "opp") == "opp" else "to their side")
 	text = text.replace("{to}", SHAPE_MANY[act["to"]] if act.get("to", null) is int else "")
 	text = text.replace("{dir}", str(act.get("dir", "in"))).replace("{tag}", tag_name(str(act.get("tag", ""))))
 	text = text.replace("{k}", str(parts()["targets"]["traits"].get(act.get("k", ""), act.get("k", ""))))

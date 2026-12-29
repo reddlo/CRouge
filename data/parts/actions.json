@@ -7,7 +7,7 @@
 "stash":{"class":"肚邻","terms":["攒"],"cn":"攒 {n} 重量","card":"save {n} weight","card_per":"save {n}","card_event":"save {n}","card_event_all":"save all of its weight"},
 "swallow":{"class":"动块","terms":["吞"],"cn":"吃掉 {n} 重量","card":"eat {pn}"},
 "knock":{"class":"动块","terms":["敲"],"cn":"削掉 {n} 重量","card":"cut {n} off {obj}","card_event":"cut {n} off {obj}","card_event_all":"cut the same weight off {obj}"},
-"push":{"class":"动块","terms":["推"],"cn":"把一堆的 {n} 重量推向{dir}侧","card":"push {pn} {dir}","card_far":"push {dir} {pn}","card_sink":"push {pn} into the water"},
+"push":{"class":"动块","terms":["推"],"cn":"把一堆的 {n} 重量推向{dir}侧","card":"push {pn} {dir}","card_far":"push {dir} {pn}","card_over":"push {pn} to the other side","card_sink":"push {pn} into the water"},
 "turn":{"class":"动块","terms":["变"],"cn":"把 {n} 重量变成{to}","card":"turn {pn} into {to}"},
 "nail":{"class":"动块","terms":["钉"],"cn":"固定 {n} 重量","card":"pin {pn}"},
 "crack":{"class":"动块","terms":["劈"],"cn":"把 {n} 重量拆成两半，分到两边","card":"split {pn} in and out"},

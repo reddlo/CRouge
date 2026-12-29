@@ -66,19 +66,19 @@ static func nest(host: Dictionary, inner: Dictionary, data: Dictionary, opts: Di
 	var hb := D.item_def(str(host.get("id", "")), data)
 	var ib := D.item_def(str(inner.get("id", "")), data)
 	if hb.is_empty() or ib.is_empty():
-		return fail("物品表里找不到这件")
+		return fail("There is no such item.")
 	if int(host["uid"]) == int(inner["uid"]):
-		return fail("不能放进自己里面")
+		return fail("It can't go inside itself.")
 	if bool(host.get("stuck", false)):
-		return fail("「%s」里面有过期的委托，放不了别的" % hb["name"])
+		return fail("%s has a late delivery inside, so nothing else fits." % hb["name"])
 	if int(ib["cells"]) >= int(hb["cells"]) and not bool(opts.get("nest_any_size", false)):
-		return fail("「%s」不比「%s」小，放不进去" % [ib["name"], hb["name"]])
+		return fail("%s isn't smaller than %s, so it doesn't fit." % [ib["name"], hb["name"]])
 	if belly_busy(host, data):
-		return fail("「%s」里面已经装着东西，先取出来" % hb["name"])
+		return fail("%s already has something inside. Take it out first." % hb["name"])
 	if str(hb.get("rain", "ring")) != "ring" and not shakes_self(hb):
-		return fail("「%s」不计时，放进去的物品永远不会触发" % hb["name"])
+		return fail("%s has no timer, so an item inside would never trigger." % hb["name"])
 	if uses_belly(host, data) and not dent_free(host, data):
-		return fail("「%s」里面要存东西，放不进去" % hb["name"])
+		return fail("%s needs its room to save weight." % hb["name"])
 	var why := _inner_ok(inner, ib, data)
 	if why != "":
 		return fail(why)
@@ -103,13 +103,13 @@ static func shakes_self(def: Dictionary) -> bool:
 
 static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> String:
 	if inner.get("inner", null) is Dictionary or str(inner.get("quest", "")) != "":
-		return "「%s」里面还装着东西，只能放一层" % ib["name"]
+		return "%s has something inside already. Only one can go in another." % ib["name"]
 	if has_part(inner):
-		return "「%s」装过配件，放不进别的物品里" % ib["name"]
+		return "%s has a part on it, so it can't go inside." % ib["name"]
 	if bool(inner.get("stuck", false)):
-		return "「%s」里面有过期的委托，放不进去" % ib["name"]
+		return "%s has a late delivery inside, so it can't go in." % ib["name"]
 	if str(ib.get("rain", "ring")) != "ring":
-		return "「%s」不计时，放进去也不会触发" % ib["name"]
+		return "%s has no timer, so it wouldn't trigger inside." % ib["name"]
 	var has_full := false
 	var only_belly := true
 	for ab in ib.get("abil", []):
@@ -120,20 +120,20 @@ static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> St
 			if not BELLY_ONLY.has(str(a.get("a", ""))):
 				only_belly = false
 	if not has_full:
-		return "「%s」触发时没有效果，放进去没用" % ib["name"]
+		return "%s does nothing when it triggers, so there's no point." % ib["name"]
 	if only_belly:
 		# 套着的东西往宿主肚里攒不了（宿主肚里就是它自己），接满只会攒、吞、放债、倒的整场一次不成（审查 规则层 7）
-		return "「%s」要用到里面的空间，放进去没用" % ib["name"]
+		return "%s needs its own room, so it wouldn't work inside." % ib["name"]
 	return ""
 
 
 ## 取出：套着的那件回背囊。托付取不出来。
 static func take_out(host: Dictionary, data: Dictionary) -> Dictionary:
 	if str(host.get("quest", "")) != "":
-		return fail("委托取不出来，只能交给收件人")
+		return fail("You can't take a delivery out. Bring it to its owner.")
 	var inner: Variant = host.get("inner", null)
 	if not inner is Dictionary:
-		return fail("「%s」里面没有东西" % name_of(host, data))
+		return fail("There's nothing inside %s." % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["inner"] = null
 	var back: Dictionary = inner.duplicate(true)
@@ -145,13 +145,13 @@ static func take_out(host: Dictionary, data: Dictionary) -> Dictionary:
 static func accept(host: Dictionary, quest_id: String, day: int, data: Dictionary) -> Dictionary:
 	var q: Dictionary = data.get("quests", {}).get(quest_id, {})
 	if q.is_empty():
-		return fail("没有这个委托")
+		return fail("There is no such delivery.")
 	if bool(host.get("stuck", false)):
-		return fail("「%s」里面有过期的委托，放不了别的" % name_of(host, data))
+		return fail("%s has a late delivery inside, so nothing else fits." % name_of(host, data))
 	if str(host.get("quest", "")) != "" or (host.get("inner", null) is Dictionary and not bool(q.get("belly_free", false))):
-		return fail("「%s」里面已经装着东西，先腾出来" % name_of(host, data))
+		return fail("%s already has something inside. Empty it first." % name_of(host, data))
 	if uses_belly(host, data) and not dent_free(host, data):
-		return fail("「%s」里面要存东西，放不下委托" % name_of(host, data))
+		return fail("%s needs its room to save weight, so a delivery doesn't fit." % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = quest_id
 	out["quest_nights"] = 0
@@ -170,9 +170,9 @@ static func accept(host: Dictionary, quest_id: String, day: int, data: Dictionar
 static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var qid := str(host.get("quest", ""))
 	if qid == "":
-		return fail("「%s」里面没有委托" % name_of(host, data))
+		return fail("There's no delivery inside %s." % name_of(host, data))
 	if bool(host.get("stuck", false)):
-		return fail("过期了，交不出去了")
+		return fail("It's too late to deliver this.")
 	var q: Dictionary = data["quests"][qid]
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = ""
@@ -184,7 +184,7 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 	var DT := preload("res://src/systems/ops_dent.gd")
 	var r := DT.add_dent(out, {"id": dent, "from": qid}, replace, data, opts)
 	if not r["ok"]:
-		if str(r["error"]).begins_with("强化满了"):
+		if str(r["error"]).begins_with(D.PERKS_FULL):
 			return r
 		ev.append({"k": "没留痕", "uid": int(host["uid"]), "dent": dent, "why": r["error"]})
 		return done(out, ev)
@@ -194,7 +194,7 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 ## 过期：效果留着，从此不能升档、不能再装别的。收件人第二天来坐着，那是剧情线的事。
 static func expire(host: Dictionary, data: Dictionary) -> Dictionary:
 	if str(host.get("quest", "")) == "":
-		return fail("「%s」里面没有委托" % name_of(host, data))
+		return fail("There's no delivery inside %s." % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["stuck"] = true
 	return done(out, [{"k": "长死", "uid": int(host["uid"]), "quest": str(host["quest"])}])

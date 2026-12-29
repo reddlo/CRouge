@@ -57,21 +57,21 @@ func test_main_index_pinned(t) -> void:
 func test_early_clash_three_paths(t) -> void:
 	var a: Dictionary = S.swap_part(H.hand(1, "shiniezi", 1, 1), "mouth", {"part": "k05"})["item"]
 	var b: Dictionary = S.swap_part(H.hand(2, "shiniezi", 1, 0), "lining", {"part": "c19"})["item"]
-	t.refused(S.merge(a, b), "太占便宜", "合档带进开场敞开和赶早")
-	t.refused(S.add_dent(a, {"id": "men"}), "太占便宜", "后来压出闷也不行")
+	t.refused(S.merge(a, b), "too much at the start", "合档带进开场敞开和赶早")
+	t.refused(S.add_dent(a, {"id": "men"}), "too much at the start", "后来压出闷也不行")
 	var q: Dictionary = S.accept_quest(H.hand(3, "shiniezi", 1, 1), "douhao", 3)["item"]
-	t.refused(S.swap_part(q, "mouth", {"part": "k21"}), "太占便宜", "开场白撞开场水")
+	t.refused(S.swap_part(q, "mouth", {"part": "k21"}), "too much at the start", "开场白撞开场水")
 
 
 func test_deliver_dent_from(t) -> void:
 	var h: Dictionary = S.accept_quest(H.hand(1, "gundan"), "menkan", 3)["item"]
 	var d: Dictionary = S.deliver(h)["item"]
 	t.eq(d["dents"][0], {"id": "yan", "from": "menkan"}, "痕记着是哪件托付磕的")
-	t.eq(TX.dent_text(d["dents"][0]), "送过「半块旧门槛」。我方圆球滚到它下方会停下，不会滚走。", "说明前头接来历")
+	t.eq(TX.dent_text(d["dents"][0]), "From delivering Half a Door Sill. Your balls stop at this item and don't roll away.", "说明前头接来历")
 
 
 func test_handles(t) -> void:
-	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "gundan"), [], {}, {"no_merge": true}), "不能合成升级", "两头钩不许合")
+	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "gundan"), [], {}, {"no_merge": true}), "can't merge", "两头钩不许合")
 	var two := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}})
 	t.passed(S.swap_part(two, "bottom", {"part": "d02"}, {}, {"both_parts": true, "foreign_max": 3}), "两头钩口底都能换")
 	var nap := A.item(H.hand(1, "gundan"), {"opts": {"nap_empty": 30}})

@@ -91,7 +91,7 @@ func test_f4_part_ref_keeps_slot(t) -> void:
 	var r := S.scrap(H.hand(1, g), "mouth")
 	t.eq(str(r["part"].get("slot", "")), "mouth", "零件引用记着是口")
 	t.eq(str(RunDao.part_card(r["part"], 0)["slot"]), "mouth", "卡片显示成口")
-	t.refused(S.swap_part(H.hand(2, g), "bottom", r["part"]), "触发配件", "口不能当底装")
+	t.refused(S.swap_part(H.hand(2, g), "bottom", r["part"]), "trigger", "口不能当底装")
 	t.passed(S.swap_part(H.hand(2, g), "mouth", r["part"]), "口当口装")
 	var with_slot := H.hand(3, g, 0, 1, {"mouth": r["part"]})
 	var old_ref: Dictionary = r["part"].duplicate()
@@ -185,11 +185,11 @@ func test_f10_tier_up_inner(t) -> void:
 func test_f11_merge_check_after_belly_and_dents(t) -> void:
 	var big := H.host3()
 	var early := H.hand(1, big, 1, 1, {"mouth": {"part": "k05"}})
-	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"dents": [{"id": "men"}]})), "太占便宜", "早口配闷痕合不上")
-	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"quest": "geyeyu"})), "太占便宜", "早口配隔夜雨合不上")
+	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"dents": [{"id": "men"}]})), "too much at the start", "早口配闷痕合不上")
+	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"quest": "geyeyu"})), "too much at the start", "早口配隔夜雨合不上")
 	var g := H.faller1()
 	var swallow := H.hand(1, big, 1, 1, {"bottom": {"part": "d14"}})
-	t.refused(S.merge(swallow, H.hand(2, big, 1, 0, {"inner": H.hand(3, g)})), "里面", "吞砖底配套着的内件合不上")
+	t.refused(S.merge(swallow, H.hand(2, big, 1, 0, {"inner": H.hand(3, g)})), "inside", "吞砖底配套着的内件合不上")
 
 
 # ---------- R2：滑 ----------
@@ -222,7 +222,7 @@ func test_r7_belly_only_inner_refused(t) -> void:
 					if not ["stash", "swallow", "lend", "dump", "puff"].has(str(a.get("a", ""))):
 						return false
 		return true, "接满只攒不落的小件")
-	t.refused(S.nest(H.hand(1, big), H.hand(2, stasher)), "要用到里面", "它要用肚子，套进去白套")
+	t.refused(S.nest(H.hand(1, big), H.hand(2, stasher)), "needs its own room", "它要用肚子，套进去白套")
 
 
 func test_f1_merge_partners_by_handle(t) -> void:

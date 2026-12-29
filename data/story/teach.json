@@ -4,56 +4,56 @@
   "topics": {
     "merge": {
       "day": 2,
-      "text": "两件一样的物品（同名、同等级）能合成一件，等级 +1。",
+      "text": "Two of the same item at the same level can merge into one that is a level higher.",
       "pic": "两件同样的叠成一件，壁上多一道刻口",
-      "try": "买一件和架上一样的物品，把它拖到那件身上。"
+      "try": "Buy an item you already have on your shelf and drag it onto that one."
     },
     "nest": {
       "day": 3,
-      "text": "大物品里能放一件小物品，大的触发时，里面那件也跟着触发。",
+      "text": "A big item can hold a small one inside, and when the big one triggers, the small one triggers too.",
       "pic": "大件肚里套着一件小的",
-      "try": "把一件 1 格的小物品拖进一件大物品里。"
+      "try": "Drag a 1-slot item into a big item."
     },
     "plank": {
       "day": 4,
-      "text": "木板铺在你这半边跷跷板上，整局都有效。",
+      "text": "A plank goes on your side of the seesaw and works for the whole run.",
       "pic": "半边板上铺着一块，标着段",
-      "try": "开战前，从三块木板里挑一块铺上。"
+      "try": "Before the fight, pick 1 of 3 planks and lay it down."
     },
     "lining": {
       "day": 5,
-      "text": "配件装在物品上，给它多一样效果。",
+      "text": "A part goes on an item and changes what it does.",
       "pic": "一件的壁里夹着一层",
-      "try": "在倒倒的店买一个配件，拖到一件物品上。"
+      "try": "Buy a part at Flip's Shop and drag it onto an item."
     },
     "fam5": {
-      "text": "以后商店里会多出：{fam}。",
+      "text": "Shops now have a new kind of item: {fam}.",
       "pic": "摊上多出一件新那一族的货",
-      "try": "今天逛一家商店，看看这一类。"
+      "try": "Visit a shop today and see what's new."
     },
     "margin": {
       "day": 2,
       "rule": true,
-      "name": "装水",
-      "text": "要比对方重出一截，桶才碰得到水。水位上涨以后，这一截会变小。",
+      "name": "Filling buckets",
+      "text": "Your buckets only reach the water if you're heavier by enough. As the water rises, you need less and less.",
       "pic": "跷跷板一头压下去，桶尖刚碰到水面",
-      "try": "今晚开战前，看一眼要比对方重多少。"
+      "try": "Before tonight's fight, check how much heavier you need to be."
     },
     "nails": {
       "day": 7,
       "rule": true,
-      "name": "明晚的钉子",
-      "text": "明晚封口坛的板被钉子钉着。比它重出一截就崩一根，越重崩得越多。全崩光，桶才能装水。",
+      "name": "Nails tomorrow",
+      "text": "Tomorrow, Jar's seesaw is nailed down. Get heavier and the nails pop out one by one, faster the heavier you are. Your buckets can only fill once they're all out.",
       "pic": "一块板上钉着几根钉子，一根正在崩开",
-      "try": "把最重的物品挂到外侧。到第 34 秒没崩光，就算输。"
+      "try": "Put your heaviest items in the outer zone. If any nail is left after 34s, you lose."
     },
     "help": {
       "day": 2,
       "rule": true,
-      "name": "帮人",
-      "text": "帮过谁，谁的店到明晚便宜 1 金币。第三天晚上，帮得最多的那位定商店新开哪类物品。",
+      "name": "Helping neighbors",
+      "text": "When you help a neighbor, its shop is 1 coin cheaper until tomorrow night. On Night 3, the one you helped the most picks a new kind of item for the shops.",
       "pic": "几位居民身边各有几道记号，最多的那位旁边亮着",
-      "try": "今天碰到开店的居民，挑能帮它的选项，再去它店里看看价钱。"
+      "try": "When you meet a neighbor with a shop today, help it out. Then go look at its prices."
     }
   }
 }

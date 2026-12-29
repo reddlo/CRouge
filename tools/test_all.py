@@ -25,7 +25,7 @@ def gd(script, *args):
 GROUPS = [
     ("rules-题和样本", gd("res://tests/rules/run.gd", "--only=quiz,fixtures,errors,speed,grow")),
     ("rules-两份实现", gd("res://tests/rules/run.gd", "--only=cross")),
-    ("rules-卡面", gd("res://tests/rules/run.gd", "--only=phrase,logread,cards,piao,review2,fire")),
+    ("rules-卡面", gd("res://tests/rules/run.gd", "--only=phrase,logread,cards,piao,review2,english,fire")),
     ("run-骨架", gd("res://tests/run/run_tests.gd")),
     ("systems-功能", gd("res://tests/systems/run_tests.gd")),
     ("shell-外壳", gd("res://tests/shell/run.gd")),

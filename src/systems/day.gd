@@ -73,10 +73,10 @@ static func pay(state: Dictionary, what: String, base: int, data: Dictionary = {
 		price = maxi(0, base - int(cut[1].get("n", 1)))
 		if price < base:
 			fx["used"]["cut_" + what] = true
-			lines.append("%s：这次便宜 %d 金币" % [_name(cut[0], db), base - price])
+			lines.append("%s: %s off." % [_name(cut[0], db), D.coins(base - price)])
 	if spendable(s, db) < price:
 		var locked := int(s.get("money", 0)) - spendable(s, db)
-		return {"ok": false, "error": "金币不够" if locked == 0 else "金币不够（有 %d 金币粘在罐底花不出去）" % locked,
+		return {"ok": false, "error": "Not enough coins." if locked == 0 else "Not enough coins (%s stuck in the jar)." % D.coins(locked),
 			"state": state, "price": price, "lines": []}
 	s["money"] = int(s["money"]) - price
 	s["spent"] = int(s.get("spent", 0)) + price
@@ -114,11 +114,11 @@ static func _after_spend(s: Dictionary, fx: Dictionary, price: int, db: Dictiona
 		if on == "spend_first" and before == 0 and not bool(fx["used"].get("spend_first", false)):
 			fx["used"]["spend_first"] = true
 			s["spent"] = int(s["spent"]) + int(e.get("n", 1))
-			lines.append("%s：花出去的第 1 金币算作 2 金币" % _name(pair[0], db))
+			lines.append("%s: your first coin counts as 2 coins spent." % _name(pair[0], db))
 		elif on == "spend_total" and int(fx["spent_today"]) >= int(e.get("at", 5)) and not bool(fx["used"].get("spend_total", false)):
 			fx["used"]["spend_total"] = true
 			s["money"] = int(s["money"]) + int(e.get("n", 1))
-			lines.append("%s：今天花满 %d 金币，店主送了 %d 金币" % [_name(pair[0], db), int(e.get("at", 5)), int(e.get("n", 1))])
+			lines.append("%s: you spent %s today, so the shop gives you %s." % [_name(pair[0], db), D.coins(int(e.get("at", 5))), D.coins(int(e.get("n", 1)))])
 	return lines
 
 
@@ -173,7 +173,7 @@ static func _morning(s: Dictionary, db: Dictionary) -> Array:
 	var lines: Array = []
 	for p in old.get("pending", []):
 		s["money"] = int(s.get("money", 0)) + int(p["n"])
-		lines.append("%s：存下 %d 金币" % [p["name"], int(p["n"])])
+		lines.append("%s: you get %s." % [p["name"], D.coins(int(p["n"]))])
 	for e in old.get("echo", []):
 		lines += _echo(s, e, db)
 	s["day_fx"] = {"day": int(s.get("day", 1)), "used": {}, "spent_today": 0, "pending": [], "echo": []}
@@ -191,7 +191,7 @@ static func _sell(s: Dictionary, ev: Dictionary, db: Dictionary) -> Array:
 		if str(e["v"]) == "bonus" and str(e.get("on", "")) == "sell" and room > 0:
 			var n := mini(int(e.get("n", 1)), room)
 			s["money"] = int(s["money"]) + n
-			return ["%s：多得 %d 金币" % [_name(pair[0], db), n]]
+			return ["%s: you get %s more." % [_name(pair[0], db), D.coins(n)]]
 	return []
 
 
@@ -209,7 +209,7 @@ static func _simple_bonus(s: Dictionary, on: String, db: Dictionary) -> Array:
 		var e: Dictionary = pair[1]
 		if str(e["v"]) == "bonus" and str(e.get("on", "")) == on:
 			s["money"] = int(s["money"]) + int(e.get("n", 1))
-			lines.append("%s：多得 %d 金币" % [_name(pair[0], db), int(e.get("n", 1))])
+			lines.append("%s: you get %s more." % [_name(pair[0], db), D.coins(int(e.get("n", 1)))])
 	return lines
 
 
@@ -220,7 +220,7 @@ static func _deliver(s: Dictionary, ev: Dictionary, db: Dictionary) -> Array:
 				return []
 			var fx := _fx(s)
 			fx["echo"].append({"uid": int(ev["uid"]), "dent": str(ev["dent"])})
-			return ["%s：明天早上再给右边的物品一次强化" % _name(pair[0], db)]
+			return ["%s: tomorrow morning the item on its right gets this perk too." % _name(pair[0], db)]
 	return []
 
 
@@ -241,7 +241,7 @@ static func _echo(s: Dictionary, e: Dictionary, db: Dictionary) -> Array:
 		for j in range(shelf.size()):
 			if int(shelf[j].get("uid", -1)) == int(outer["uid"]):
 				shelf[j] = r["item"]
-		return ["%s也得到了一次强化" % _name(outer, db)]
+		return ["%s got the perk too." % _name(outer, db)]
 	return []
 
 
@@ -282,7 +282,7 @@ static func card_line(item_id: String, tier: int, data: Dictionary = {}) -> Stri
 		if bool(e.get("star", false)) and tier < int(base.get("star", {}).get("tier", 9)):
 			continue
 		parts.append(phrase(e, verbs))
-	return "；".join(parts)
+	return " ".join(parts)
 
 
 static func phrase(e: Dictionary, verbs: Dictionary) -> String:
@@ -295,7 +295,7 @@ static func phrase(e: Dictionary, verbs: Dictionary) -> String:
 	var out := str(cn)
 	for k in ["n", "max", "at", "div"]:
 		out = out.replace("{%s}" % k, str(int(e.get(k, DEFAULT_MAX if k == "max" else 1))))
-	return out
+	return RegEx.create_from_string("\\b1 (coin|time)s\\b").sub(out, "1 $1", true).replace("1 coin always stay stuck in the jar, and you can't spend them", "1 coin always stays stuck in the jar, and you can't spend it")
 
 
 static var _verb_cache: Dictionary = {}
