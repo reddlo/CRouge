@@ -3,142 +3,142 @@
   "list": [
     {
       "n": 1,
-      "nick": "一锤子买卖",
-      "clause": "每场只触发一次",
+      "nick": "Works Once",
+      "clause": "Triggers once per fight.",
       "person": "一次见面只办一件事",
       "daodao": {
         "who": "倒倒",
-        "text": "这件是一锤子买卖，卸了装不回去。卸下来得有地方放，您定。"
+        "text": "This one is Works Once. If I take that off, it can't go back on, and it needs a place to go. You pick."
       }
     },
     {
       "n": 2,
-      "nick": "说完就捂嘴",
-      "clause": "触发完自己减速",
+      "nick": "Slows Itself",
+      "clause": "Slows itself after it triggers.",
       "person": "说完一句，糊半天",
       "daodao": {
         "who": "倒倒",
-        "text": "说完就捂嘴，这缺陷我去得掉。您说放谁那儿，谁往后说半句捂半天。"
+        "text": "Slows Itself? I can take that off. Who gets it? From then on, that one gets slow after talking."
       }
     },
     {
       "n": 3,
-      "nick": "头回不作数",
-      "clause": "头一次响不算",
+      "nick": "Slow to Start",
+      "clause": "The first trigger does nothing.",
       "person": "头一回找它，总是白说",
       "daodao": {
         "who": "倒倒",
-        "text": "头回不作数。您头一回来我这儿，也不作数吧？……您说作数，那就作数。"
+        "text": "Slow to Start. Your first visit to me doesn't count either, right? ...You say it counts? Then it counts."
       }
     },
     {
       "n": 4,
-      "nick": "怕挤",
-      "clause": "外侧没人才响",
+      "nick": "Hates Crowds",
+      "clause": "Only triggers with no item on its right.",
       "person": "旁边有人，它就不开口",
       "daodao": {
         "who": "倒倒",
-        "text": "怕挤。旁边一有人它就不吭声。您往旁边挪一步，我就当您是要卸。"
+        "text": "Hates Crowds. With anybody next to it, it goes quiet. Step to the side, and I'll take that as a yes."
       }
     },
     {
       "n": 5,
-      "nick": "输了才来劲",
-      "clause": "自己高着才响",
+      "nick": "Only When Losing",
+      "clause": "Only triggers when you're lighter.",
       "person": "你昨晚输了它才开门",
       "daodao": {
         "who": "倒倒",
-        "text": "输了才来劲。卸给谁，谁往后就盼着您输。这是您挑的人，不是我挑的。"
+        "text": "Only When Losing. Whoever gets this will hope you lose from now on. You pick who. I don't."
       }
     },
     {
       "n": 6,
-      "nick": "夜猫子",
-      "clause": "水面过半才响",
+      "nick": "Late Riser",
+      "clause": "Only triggers when the water is past half.",
       "person": "天快黑了才办事",
       "daodao": {
         "who": "倒倒",
-        "text": "夜猫子，天快黑了才干活。您说卸，我卸；放谁那儿，您天黑前说。"
+        "text": "Late Riser. It only works when it's almost night. Say the word and I take it off. Tell me who gets it."
       }
     },
     {
       "n": 7,
-      "nick": "虎头蛇尾",
-      "clause": "越落越轻",
+      "nick": "Gets Tired",
+      "clause": "Its pieces get lighter each time.",
       "person": "每见一面，少给一点",
       "daodao": {
         "who": "倒倒",
-        "text": "虎头蛇尾，越落越轻。我不评价，您说它轻，那就是轻。"
+        "text": "Gets Tired. Its pieces get lighter each time. I'm not judging. You say it's light, so it's light."
       }
     },
     {
       "n": 8,
-      "nick": "丢三落四",
-      "clause": "每触发一次，自己掉一块进水里",
+      "nick": "Butterfingers",
+      "clause": "Each trigger, one of its pieces falls in the water.",
       "person": "办一件事，掉一样东西",
       "daodao": {
         "who": "倒倒",
-        "text": "丢三落四，响一回掉一块。刚掉下去那截您没说要，就是您说的不要。"
+        "text": "Butterfingers. One piece drops with each trigger. You didn't ask for the one that fell, so you said no."
       }
     },
     {
       "n": 9,
-      "nick": "够不着",
-      "clause": "块只放在内侧",
+      "nick": "Inner Only",
+      "clause": "Only drops in your inner zone.",
       "person": "只跟近处的打交道",
       "daodao": {
         "who": "倒倒",
-        "text": "够不着，只落在近处。……您看我做什么？我说的是它。"
+        "text": "Inner Only. It can't reach any farther. ...Why are you looking at me? I mean the item."
       }
     },
     {
       "n": 10,
-      "nick": "大嗓门",
-      "clause": "一触发就惊动两边",
+      "nick": "Bad Neighbor",
+      "clause": "Freezes the items on its left and right when it triggers.",
       "person": "它一开口，两边都得跟着",
       "daodao": {
         "who": "倒倒",
-        "text": "这件的大嗓门，您说放谁那儿？放谁，谁一开口两边都得听着。"
+        "text": "Where does this Bad Neighbor go? Whoever gets it, both sides have to stop and listen."
       }
     },
     {
       "n": 11,
-      "nick": "等人喂",
-      "clause": "自己不动，得别人给它快进",
+      "nick": "No Timer",
+      "clause": "Has no timer. Others must skip it ahead.",
       "person": "得有人先给，它才有话",
       "daodao": {
         "who": "倒倒",
-        "text": "等人喂，得有人先给它快进才动。您先给我两个金币，我就当是您喂的。"
+        "text": "No Timer. Somebody has to skip it ahead first. Give me two coins first, and I'll say you got it going."
       }
     },
     {
       "n": 12,
-      "nick": "拨一下动一下",
-      "clause": "对方触发一次，它才触发一次",
+      "nick": "Follower",
+      "clause": "Triggers once each time their item triggers.",
       "person": "你动它才动",
       "daodao": {
         "who": "倒倒",
-        "text": "拨一下动一下。您拨我一下，我就卸。……您拨了吧？对，拨了。"
+        "text": "Follower. It only moves when it's poked. Poke me once and I'll take it off. ...You did, right? Yes. You did."
       }
     },
     {
       "n": 13,
-      "nick": "只进不出",
-      "clause": "存进去的放不出来",
+      "nick": "Can't Let Go",
+      "clause": "Can't drop what it saves.",
       "person": "进了它肚里，就不出来",
       "daodao": {
         "who": "倒倒",
-        "text": "只进不出，存进去的放不出来。去给谁，谁往后不找零。您说的。"
+        "text": "Can't Let Go. What goes in never comes out. Whoever gets it never gives change again. You said so."
       }
     },
     {
       "n": 14,
-      "nick": "三天打鱼",
-      "clause": "每触发三次停一次",
+      "nick": "Every Third Off",
+      "clause": "Rests after every 3 triggers.",
       "person": "每见三面，失约一面",
       "daodao": {
         "who": "倒倒",
-        "text": "三天打鱼，三回歇一回。放谁那儿，谁每三面失约一面。您记得就行，我不记。"
+        "text": "Every Third Off. Three triggers, then a rest. Whoever gets it skips every third visit. You remember that."
       }
     }
   ]
