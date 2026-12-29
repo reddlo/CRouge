@@ -1,6 +1,6 @@
 {
   "id": "fengkou_box_watch",
-  "title": "跟着看",
+  "title": "The Box That Watches",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -26,7 +26,7 @@
     }
   },
   "weight": 3,
-  "stage": "中街多了一只带提手的空匣子，一直跟着你看。封口坛说跟它没关系。",
+  "stage": "An empty box with a handle is on Main Street, watching you. Jar says it's not Jar's.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -39,27 +39,27 @@
   "lines": [
     {
       "who": "封口",
-      "text": "中街那只匣子，与本户无关。请勿问它从哪儿来。"
+      "text": "That box on Main Street has nothing to do with me. Please do not ask where it came from."
     },
     {
       "who": "封口",
-      "text": "它比本户小一圈。此事亦与本户无关。"
+      "text": "It is one size smaller than me. That also has nothing to do with me."
     }
   ],
   "choices": [
     {
-      "text": "去那只匣子跟前站着",
+      "text": "Go stand next to the box",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "它没动。它的提手弯的样子，跟你不一样，可也是提手。"
+        "aside": "It doesn't move. Its handle is bent in a different way from you, but it is a handle."
       },
       "later": []
     },
     {
-      "text": "拿一件 1 格物品放进匣子里",
+      "text": "Put a 1-slot item in the box",
       "need": [
         {
           "has": {
@@ -81,12 +81,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "它往下坠了一点，像吃了顿饱饭。匣底推出来一个旧配件。"
+        "aside": "It sinks a little, like after a big dinner. Then an old part slides out from under it."
       },
       "later": []
     },
     {
-      "text": "站上封口坛那块板",
+      "text": "Step onto Jar's plank",
       "need": [],
       "now": [
         {
@@ -101,13 +101,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "板子没动。那只匣子在后头看着你站。"
+        "aside": "The plank doesn't move. Behind you, the box watches you stand there."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "那只匣子还站在中街，跟着你看。",
+    "stage": "The box is still on Main Street, and it's still watching you.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "fengkou_notice",
-  "title": "送错门的信",
+  "title": "The Wrong Door",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,25 +23,25 @@
     ]
   },
   "weight": 3,
-  "stage": "封口坛门口来了一封送错门的信，它想托你转给刷子。",
+  "stage": "A letter came to Jar's door by mistake. Jar wants you to pass it on to Brush.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "刷子蘸满了浆糊，正从门口慢慢蹭过去。它身上有块漆，跟这家门框缺的那块一个色。"
+      "text": "Brush, a glue brush, slides slowly past the door. A spot of paint on it matches Jar's door frame."
     },
     {
       "who": "封口",
-      "text": "信一封，送错门了。与本户无关。那块漆，亦与本户无关。"
+      "text": "One letter, sent to the wrong door. It has nothing to do with me. Neither does that paint."
     },
     {
       "who": "沾光",
-      "text": "给我的？封口坛家转给我的？我贴正当中！你们都看见了啊！"
+      "text": "For me? Passed on by Jar? I'll stick it right on my front! You all saw that, right?"
     }
   ],
   "choices": [
     {
-      "text": "接下信，回头送去刷子家",
+      "text": "Take the letter to Brush",
       "need": [
         {
           "belly_empty": 1
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "送到即可。不必拆。"
+        "text": "Just deliver it. Do not open it."
       },
       "later": []
     },
     {
-      "text": "当场把信贴到刷子身上",
+      "text": "Stick it on Brush right now",
       "need": [],
       "now": [
         {
@@ -71,12 +71,12 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "贴上了！看见没有？封口坛家给的！字我不认得，门我认得！"
+        "text": "It's on! See that? It's from Jar! I can't read the words, but I know that door!"
       },
       "later": []
     },
     {
-      "text": "把刷子身上那块漆抠下来",
+      "text": "Pick Jar's paint off Brush",
       "need": [],
       "now": [
         {
@@ -92,13 +92,13 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "那块漆，本户收回了。两个金币，谢你。此事不必再提。"
+        "text": "I have taken that paint back. Here are two coins. We will not talk about this again."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "刷子又在封口坛门口走得很慢。",
+    "stage": "Brush is moving very slowly past Jar's door again.",
     "lines": [],
     "keep_choices": true
   },
@@ -110,15 +110,15 @@
       "last": [
         0
       ],
-      "stage": "封口坛门框上缺的那块漆又大了一点。刷子又从门口慢慢路过。",
+      "stage": "The bare spot on Jar's door frame is a little bigger. Brush is slowly passing by again.",
       "lines": [
         {
           "who": "封口",
-          "text": "又一封送错门的。上回那封，不提。"
+          "text": "One more letter for the wrong door. We will not talk about the last one."
         },
         {
           "who": "沾光",
-          "text": "又一张？封口坛家又给我写话了？"
+          "text": "Another one? Jar wrote to me again?"
         }
       ]
     },
@@ -127,15 +127,15 @@
         1,
         2
       ],
-      "stage": "封口坛门口又来了一封送错门的信，想托你转出去。刷子又路过，身上那块漆朝着门框。",
+      "stage": "Another letter came to Jar's door by mistake, and Jar wants it passed on. Brush walks by with its paint spot facing the door.",
       "lines": [
         {
           "who": "封口",
-          "text": "信一封。与本户无关。"
+          "text": "One letter. It has nothing to do with me."
         },
         {
           "who": "沾光",
-          "text": "贴我？行啊。这回我贴正当中。"
+          "text": "Stick it on me? Sure! This time it goes right on my front."
         }
       ]
     }

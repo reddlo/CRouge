@@ -1,6 +1,6 @@
 {
   "id": "fengkou_terms_late",
-  "title": "封口坛要旧委托",
+  "title": "Jar's Other Offer",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -25,7 +25,7 @@
     "pick_lines": 2
   },
   "weight": 12,
-  "stage": "封口坛想拿走你那件过期的委托，换你明晚别来比。",
+  "stage": "Jar wants the delivery you never made. In return, you skip tomorrow night's fight.",
   "bind": {
     "dead": {
       "pick": "first",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "封口",
-      "text": "明晚你跟本户比。本户有个条件。"
+      "text": "You fight me tomorrow night. I have an offer."
     },
     {
       "who": "封口",
-      "text": "你那件过期没送到的委托，连同装它的物品，交给本户。本户给四个金币。"
+      "text": "Give me the late delivery you never made, and the item holding it. I will pay you four coins."
     }
   ],
   "choices": [
     {
-      "text": "把{dead}交给它",
+      "text": "Give {dead} to Jar",
       "need": [
         {
           "has": {
@@ -69,26 +69,26 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "收讫。四个金币请拿好。这件事，本户没办过。"
+        "text": "Good. Here are your four coins. I never did this."
       },
       "later": [
         {
           "after": "night8",
           "say": {
             "who": "封口",
-            "text": "交了东西的那位，照样来了。条件作废。今晚照旧。"
+            "text": "You gave me the item, and you came anyway. The deal is off. Same as ever."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "不交，转身走",
+      "text": "Say no and walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "条件过期。明晚照旧。"
+        "text": "No deal, then. Tomorrow night, same as ever."
       },
       "later": [
         {
@@ -96,13 +96,13 @@
           "until": "once",
           "say": {
             "who": "封口",
-            "text": "昨日没交。满，照样是满。"
+            "text": "You gave me nothing yesterday. I am full all the same."
           }
         }
       ]
     },
     {
-      "text": "凑近量一量它的盖子",
+      "text": "Measure its lid up close",
       "need": [],
       "now": [
         {
@@ -111,8 +111,8 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "请勿量。",
-        "aside": "盖沿压着一张条，写着它明晚的打法：「{next_trick}」"
+        "text": "Please do not measure.",
+        "aside": "A note under the lid says what Jar will do tomorrow: \"{next_trick}\""
       },
       "later": []
     }
@@ -130,23 +130,23 @@
   "pleas": [
     {
       "who": "撑着",
-      "text": "我就是路过。那块板要是动了，水就不往我家流了，你让我往哪儿坐。"
+      "text": "Just passing by. If that plank moves, the water stops coming to my place."
     },
     {
       "who": "沾光",
-      "text": "路过，路过。它家的漆还在我身上呢，它要是挪了，这块漆算谁家的？"
+      "text": "Just passing by! Jar's paint is on me. If Jar goes, whose paint is it?"
     },
     {
       "who": "掂掂",
-      "text": "路过。它门口那块「满了」是我刻的。别改字，别重刻，别当街称它。"
+      "text": "Passing by. I made its \"FULL\" sign, so please don't weigh Jar in the street."
     },
     {
       "who": "隔代",
-      "text": "我路过。那家门窄，我家三个孩子在里头。板一动，挤着它们。"
+      "text": "Just passing by. Our three kids are in there, and a moving plank would squeeze them."
     },
     {
       "who": "一堆",
-      "text": "路过。——别动它。——{vote:22}，别动它。——那十八票呢？——不敢说。"
+      "text": "Passing by. We voted, and it's {vote:22} for don't move it. The rest won't say why."
     }
   ],
   "again": [
@@ -154,15 +154,15 @@
       "last": [
         0
       ],
-      "stage": "明晚第八晚，你又要跟封口坛比。它又想要你没送到的委托，门缝底下压着上回那件的一角。",
+      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants your late delivery again. A corner of the last one sticks out under its door.",
       "lines": [
         {
           "who": "封口",
-          "text": "明晚你跟本户比。本户有个条件。"
+          "text": "You fight me tomorrow night. I have an offer."
         },
         {
           "who": "封口",
-          "text": "没送到的委托连同物品，交给本户。上回那件，不提。"
+          "text": "Give me the late delivery and its item. We will not talk about the last one."
         }
       ]
     },
@@ -171,15 +171,15 @@
         1,
         2
       ],
-      "stage": "明晚第八晚，你又要跟封口坛比。它又想要你没送到的委托，换你别来。",
+      "stage": "Tomorrow is Night 8 and you fight Jar again. It wants your late delivery again so you stay home.",
       "lines": [
         {
           "who": "封口",
-          "text": "明晚你跟本户比。本户有个条件。"
+          "text": "You fight me tomorrow night. I have an offer."
         },
         {
           "who": "封口",
-          "text": "没送到的委托连同物品，交给本户。本户不差这一件。"
+          "text": "Give me the late delivery and its item. I don't really need one more."
         }
       ]
     }

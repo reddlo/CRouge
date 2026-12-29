@@ -1,6 +1,6 @@
 {
   "id": "fengkou_night_sound",
-  "title": "夜里有动静",
+  "title": "A Sound at Night",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -20,31 +20,31 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "天快黑了。最低处那只封口坛的门口新贴了一张告示。",
+  "stage": "It's almost night. There's a new notice on the door of Jar, the closed jar at the Bottom.",
   "bind": {},
   "lines": [
     {
       "who": "封口",
-      "text": "有谁说夜里有动静。没有动静。听见的，请来登记。"
+      "text": "Somebody says there was a sound at night. There was no sound. If you heard it, please sign here."
     },
     {
       "who": "封口",
-      "text": "登记了的，就算没听见。"
+      "text": "If you sign, it means you heard nothing."
     }
   ],
   "choices": [
     {
-      "text": "去登记",
+      "text": "Sign the notice",
       "need": [],
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "登记了。没有动静。你是第一个来登记的。也是最后一个。"
+        "text": "You are signed. There was no sound. You are the first to sign, and also the last."
       },
       "later": []
     },
     {
-      "text": "贴着盖子听一会儿",
+      "text": "Listen at the lid",
       "need": [],
       "now": [
         {
@@ -59,12 +59,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "里头一点声音都没有。静得今晚的对手也睡不踏实。"
+        "aside": "There's no sound in there at all. It's so quiet that your rival won't sleep well tonight."
       },
       "later": []
     },
     {
-      "text": "从另一边的板走过去",
+      "text": "Cross on the other plank",
       "need": [],
       "now": [
         {
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "绕行者，谢谢。这个金币，本户给的。"
+        "text": "Thank you for going around. This coin is from me."
       },
       "later": []
     }

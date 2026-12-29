@@ -1,6 +1,6 @@
 {
   "id": "ending_tonight",
-  "title": "赢了：换你来垫",
+  "title": "Win: You Hold It",
   "kind": "ending",
   "group": "ending",
   "tags": [],
@@ -28,18 +28,18 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "你赢了。垫子在板底下问，能不能再替它一晚。你钻下去，它爬出来，头一回站直了。它的底是平的，没人见过。",
-    "它往晒场走，走得很慢，因为它在数自己走了几步。",
-    "两头的人家把架子挂上了。你顶着两家，哪家都不是你的。可谁重谁轻，得你数了才算。"
+    "You won. From under the plank, Mat asks if you can fill in one more night. You go under and it climbs out. It stands up straight for the first time. Its bottom is flat, and nobody ever saw that before.",
+    "It walks to the Yard very slowly, because it's counting its own steps.",
+    "Both houses set up their shelves. You hold them both up, and neither one is yours. But nobody is heavier or lighter until you count it."
   ],
   "last": {
     "who": "你",
-    "text": "一。"
+    "text": "One."
   },
   "keeps": {
     "meta": [
-      "下一局头三天板底下数数的是一只提手，每声长一点点",
-      "第四天垫子回来，从第一场报起"
+      "For the first three days next run, a handle counts under the plank, and each count is a bit slow",
+      "On day four Mat comes back and starts from fight 1"
     ]
   },
   "note": ""

@@ -278,15 +278,15 @@ def t10_tomorrow_needs_day():
 def t10_specific_lines():
     t = json.dumps
     assert "in_days:1" not in t(scene("aige_in_line"), ensure_ascii=False), "挨个儿「明天到期」要按真期限"
-    assert "三颗" not in t(scene("louwang_your_ball"), ensure_ascii=False)
+    assert "three balls" not in t(scene("louwang_your_ball"), ensure_ascii=False).lower()
     assert scene("louwang_your_ball")["bind"]["round"]["filter"].get("nights_min") == 1
     assert scene("past_dianzi_back")["when"]["history"] == {"last_ending": ["is", "tonight"]}
     assert scene("past_lost_shelf")["when"]["history"] == {"last_ending": ["is", "settle"]}
     assert "last_shelf" in t(scene("past_lost_shelf")["choices"], ensure_ascii=False)
-    assert "九格" not in t(scene("dianzi_full_shelf"), ensure_ascii=False)
-    assert "换一位" not in scene("oldhandle_walk")["seen_again"]["stage"], "seen_again 写成了备注"
-    assert "上一局那只" not in t(scene("yidui_lastrun"), ensure_ascii=False)
-    assert "一场都没歇过" in t(scene("night8_eve"), ensure_ascii=False), "第 2 条：歇过零场（现说一场都没歇过）要留着"
+    assert "nine slots" not in t(scene("dianzi_full_shelf"), ensure_ascii=False).lower()
+    assert "another neighbor" not in scene("oldhandle_walk")["seen_again"]["stage"].lower(), "seen_again 写成了备注"
+    assert "the one from last run" not in t(scene("yidui_lastrun"), ensure_ascii=False).lower()
+    assert "Nights off: zero" in t(scene("night8_eve"), ensure_ascii=False), "第 2 条：歇过零场（英文固定写 Nights off: zero）要留着"
 
 
 # ---------- 第 11 条：又见面了 ----------
@@ -386,11 +386,11 @@ def t11_check_py_checks_again():
     import check
     rep = _Rep()
     s = {"choices": [{}, {}, {}], "again": [
-        {"last": [0], "stage": "他眼睛一亮。" + "长" * 60, "lines": [{"who": "封口", "text": "我来了。"}]},
-        {"last": [0, 5], "stage": "好。", "lines": []}]}
+        {"last": [0], "stage": "Its eyes light up. " + "It is long. " * 20, "lines": [{"who": "封口", "text": "I am heavy."}]},
+        {"last": [0, 5], "stage": "Fine.", "lines": []}]}
     check.check_again(s, "x", rep)
     errs = "\n".join(rep.errs)
-    for want in ("眼睛", "上限", "封口不说", "last", "1 到 3 句", "盖满"):
+    for want in ("eyes", "上限", "Jar 不说", "last", "1 到 3 句", "盖满"):
         assert want in errs, f"check_again 该报没报：{want}\n{errs}"
 
 
@@ -412,18 +412,20 @@ def tr_check_term_numbers():
     import check_more
     rules = {"gas_leak_pct": 5, "leak_pct": 20, "nested_pct": 50, "nested_room_pct": 75, "nested_max": 150,
              "rate_cap": 250, "arms": [1, 2, 3], "rise_start": 80, "money_max": 20}
-    good = {"a": {"text": "每秒漏半成", "rules": [["gas_leak_pct", "成"]]},
-            "b": {"text": "多出一半力，至多十五成", "rules": [["nested_room_pct/nested_pct", "多出"], ["nested_max", "成"]]},
-            "c": {"text": "最多两倍半", "rules": [["rate_cap", "倍百"]]},
-            "d": {"text": "梢段算三倍", "rules": [["arms.2", "倍"]]},
-            "e": {"text": "第八秒起", "rules": [["rise_start", "秒"]]},
-            "f": {"text": "最多算二十块", "rules": [["money_max", "数"]]}}
+    def val(key, unit):
+        return check_more._rule_value(rules, key, unit)
+    good = {"a": {"text": "It leaks %d%% each second." % val("gas_leak_pct", "成"), "rules": [["gas_leak_pct", "成"]]},
+            "b": {"text": "The item inside is %d%% stronger." % val("nested_room_pct/nested_pct", "多出"), "rules": [["nested_room_pct/nested_pct", "多出"]]},
+            "c": {"text": "Up to x%g speed." % (val("rate_cap", "倍百") / 100), "rules": [["rate_cap", "倍百"]]},
+            "d": {"text": "Weight counts x%d here." % val("arms.2", "倍"), "rules": [["arms.2", "倍"]]},
+            "e": {"text": "The water rises after %gs." % (val("rise_start", "秒") / 10), "rules": [["rise_start", "秒"]]},
+            "f": {"text": "Counts up to %d coins." % val("money_max", "数"), "rules": [["money_max", "数"]]}}
     rep = _Rep()
     check_more.check_term_numbers(good, rules, rep)
     assert not rep.errs, rep.errs
-    bad = {"a": {"text": "每秒漏一成半", "rules": [["gas_leak_pct", "成"]]},
-           "b": {"text": "出全力", "rules": [["nested_room_pct/nested_pct", "多出"]]},
-           "x": {"text": "什么", "rules": [["no_such_key", "数"]]}}
+    bad = {"a": {"text": "It leaks 999% each second.", "rules": [["gas_leak_pct", "成"]]},
+           "b": {"text": "Full power.", "rules": [["nested_room_pct/nested_pct", "多出"]]},
+           "x": {"text": "What", "rules": [["no_such_key", "数"]]}}
     rep = _Rep()
     check_more.check_term_numbers(bad, rules, rep)
     assert len(rep.errs) == 3, rep.errs
@@ -445,7 +447,7 @@ def tg_gap_not_hardcoded():
     import check_facts
     rep = _Rep()
     check_facts.check_facts({"kind": "x", "cast": ["垫子"], "when": {"day": [1, 1]}, "stage": "", "lines": [],
-                             "choices": [{"text": "数", "reply": {"who": "垫子", "text": "差一。没数。"}}]}, "x", rep, ROOT)
+                             "choices": [{"text": "数", "reply": {"who": "垫子", "text": "They're off by one. I didn't count."}}]}, "x", rep, ROOT)
     assert any("dianzi_gap" in e for e in rep.errs), rep.errs
 
 
@@ -465,20 +467,20 @@ def _foe_rep(rows):
 
 @test
 def p3_4_trick_follows_star():
-    bad = {"id": "x", "who": "掂掂", "trick": "泼水盆不碰你，它把自家近段的块泼远一段。", "line": "嗯。",
+    bad = {"id": "x", "who": "掂掂", "trick": "Splash Bowl won't touch you. It just throws its own blocks farther out.", "line": "Hm.",
            "items": [{"id": "poshuipen", "tier": 2}]}
     rep = _foe_rep([bad])
-    assert any("碰" in e for e in rep.errs), rep.errs
+    assert any("不能写不碰你" in e for e in rep.errs), rep.errs
     ok = dict(bad, items=[{"id": "poshuipen", "tier": 1}])
-    assert not any("碰" in e for e in _foe_rep([ok]).errs)
+    assert not any("不能写不碰你" in e for e in _foe_rep([ok]).errs)
 
 
 @test
 def p3_14_line_items_in_lineup():
-    bad = {"id": "x", "who": "拿着呢", "trick": "耙子专耙你近段的圆。", "line": "耙子往最里头一放，梯子在底下垫着。",
+    bad = {"id": "x", "who": "拿着呢", "trick": "Rake pulls at the balls in your inner zone.", "line": "The Rake goes far inside, with the Ladder under it.",
            "items": [{"id": "pazi", "tier": 0}]}
     rep = _foe_rep([bad])
-    assert any("梯子" in e for e in rep.errs), rep.errs
+    assert any("Ladder" in e for e in rep.errs), rep.errs
 
 
 @test

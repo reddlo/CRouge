@@ -14,7 +14,7 @@ HE_SHE = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.I)
 
 def check_value(node, where, rep, key=""):
     if isinstance(node, str):
-        if key in SKIP:
+        if key in SKIP or " " not in node:   # 没有空格的是编号（dent 的 she 之类）
             return
         m = HE_SHE.search(node)
         if m:
