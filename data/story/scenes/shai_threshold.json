@@ -1,6 +1,6 @@
 {
   "id": "shai_threshold",
-  "title": "挡板认得路",
+  "title": "It Knows the Way",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,21 +29,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场的晾衣杆从布包里拿出半截旧挡板，想托你送到最低处那家门口。",
+  "stage": "Pole takes half an old door sill out of a cloth bag. It wants it left at the lowest house.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "不重，就半截挡板。放最低处那家门口就行。不用说是谁送的。"
+      "text": "It's not heavy. It's just half a door sill. Leave it at the door of the lowest house. Don't say who sent it."
     },
     {
       "who": "晒两天",
-      "text": "那家不认得也不要紧。挡板自己认得路。它从前就在那块板上。"
+      "text": "It's fine if that house doesn't know it. The sill knows the way. It used to be on that plank."
     }
   ],
   "choices": [
     {
-      "text": "收下这半截挡板，送去最低处",
+      "text": "Take the sill to the Bottom",
       "need": [
         {
           "belly_empty": 1
@@ -62,12 +62,12 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "四天内送到。我过两天也回去，可这个，我不好意思自己送。"
+        "text": "You have four days. I'm going home soon too, but I can't bring this one myself."
       },
       "later": []
     },
     {
-      "text": "接过布，不接木头",
+      "text": "Take the cloth, not the wood",
       "need": [],
       "now": [
         {
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "布你拿着。木头……我再拴两天。"
+        "text": "You can keep the cloth. The wood... I'll hold on to it for two more days."
       },
       "later": [
         {
@@ -89,18 +89,18 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "杆头空了一截。风一吹，我往晒场里头又偏了一点。"
+            "text": "My end is lighter now. The wind pushed me a bit deeper into the Yard."
           }
         }
       ]
     },
     {
-      "text": "朝最低处那边望",
+      "text": "Look toward the Bottom",
       "need": [],
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "望什么。从前那块板一压就翘。现在平的，压不翘了。"
+        "text": "What's to see? That plank used to tip up when you pushed down. Now it's flat. It won't tip."
       },
       "later": []
     }
@@ -115,6 +115,6 @@
     "fears_lift"
   ],
   "not_items": [
-    "挡板"
+    "Wall"
   ]
 }

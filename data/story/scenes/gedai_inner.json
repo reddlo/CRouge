@@ -1,6 +1,6 @@
 {
   "id": "gedai_inner",
-  "title": "里头喊你",
+  "title": "Calling from Inside",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "free_cells_min": 1
   },
   "weight": 3,
-  "stage": "木盒停在你架子前。你有件大物品里头放着件小的，它想知道小的在里头好不好。",
+  "stage": "The Boxes stop at your shelf. One big item has a small one inside. They want to know if the small one is okay.",
   "bind": {
     "host": {
       "pick": "first",
@@ -49,20 +49,20 @@
   "lines": [
     {
       "who": "隔代",
-      "text": "放进去几晚了？它在里头响，是自己要响，还是跟着大的响？"
+      "text": "How many nights has it been in there? When it rattles, is that its own idea, or does it just follow the big one?"
     },
     {
       "who": "小的",
-      "text": "它想出来。"
+      "text": "Wants out."
     },
     {
       "who": "隔代",
-      "text": "瞎说，它没说。……它说了没有？"
+      "text": "Nonsense, it never said that. ...Did it say that?"
     }
   ],
   "choices": [
     {
-      "text": "把{inner}拿出来单独挂",
+      "text": "Take {inner} out by itself",
       "need": [
         {
           "free_cell": 1
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "出来住得穿厚点。我家老二走的那天，我也是这么跟它说的。"
+        "text": "Dress warm when you live on your own. I told my Second Box the same thing the day it left."
       },
       "later": [
         {
@@ -99,13 +99,13 @@
           ],
           "say": {
             "who": "隔代",
-            "text": "你会带小的。我家那三个，也是这么带大的。带大了就走了。"
+            "text": "You're good with little ones. I raised my three the same way. Then they grew up and left."
           }
         }
       ]
     },
     {
-      "text": "把口封死",
+      "text": "Close it up for good",
       "need": [],
       "now": [
         {
@@ -114,7 +114,7 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "哦。"
+        "text": "Oh."
       },
       "later": [
         {
@@ -127,13 +127,13 @@
           ],
           "say": {
             "who": "隔代",
-            "text": "你那件小的也去低处了？……有出息。里头的都有出息。"
+            "text": "Your little one went down low too? ...Good for it. All the ones inside turn out great."
           }
         }
       ]
     },
     {
-      "text": "让木盒家的小的进去挤一晚",
+      "text": "Let Little One squeeze in tonight",
       "need": [],
       "now": [
         {
@@ -148,7 +148,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "小的进去了。木盒在外头站着，一晚上没走。"
+        "aside": "Little One goes in. The Boxes stand outside and don't leave all night."
       },
       "later": [
         {
@@ -156,7 +156,7 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "里头有水声。我贴着封口坛家听过，那儿没有。"
+            "text": "Water sounds in there. Jar's place had none."
           },
           "do": [
             {
@@ -173,7 +173,7 @@
     }
   ],
   "seen_again": {
-    "stage": "木盒数了数你架上有几件物品里放着小的，没说话。",
+    "stage": "The Boxes count how many of your items have small ones inside, and say nothing.",
     "lines": [],
     "keep_choices": true
   },

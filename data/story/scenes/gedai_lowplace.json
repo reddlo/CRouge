@@ -1,6 +1,6 @@
 {
   "id": "gedai_lowplace",
-  "title": "去过低处没有",
+  "title": "Been Down Low?",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 10,
-  "stage": "木盒是一摞从大到小套着的盒子，中间空了三层。它拦住你，想托你去看看它的孩子。",
+  "stage": "The Boxes are a stack of boxes, big to small, with three missing in the middle. They stop you to ask about their kids.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "我家老二老三老四都搬去最低处那家了。你替我去看一眼。"
+      "text": "My three middle boxes all moved to the lowest house. Go take a look for me."
     },
     {
       "who": "小的",
-      "text": "没回来过。",
+      "text": "Never came back.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "说是忙。那家的门太窄，它们三个把提手卸了才挤进去。"
+      "text": "They say they're busy. That door is so small, the three of them had to take off their handles to fit."
     },
     {
       "who": null,
-      "text": "木盒说完，停了一停，像在等谁接话。里头没有声音。",
+      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -52,7 +52,7 @@
   ],
   "choices": [
     {
-      "text": "往最低处那边站一站",
+      "text": "Stand facing the Bottom",
       "need": [],
       "now": [
         {
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "对，就那边。见着了就说家里都好。别说是我问的。"
+        "text": "Yes, that way. If you see them, say all is well at home. Don't say I asked."
       },
       "later": [
         {
@@ -69,13 +69,13 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "你昨天往那边一站，板子动都没动。"
+            "text": "You stood facing that way yesterday, and the plank didn't move at all."
           }
         }
       ]
     },
     {
-      "text": "去看晒场上飘着的空匣子",
+      "text": "Look at the floating boxes",
       "need": [],
       "now": [
         {
@@ -87,17 +87,17 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "那几只不是我家的。我家的有提手。……以前有。"
+        "text": "Those aren't mine. Mine have handles. ...They used to."
       },
       "later": []
     },
     {
-      "text": "让小的看看你的提手",
+      "text": "Show Little One your handle",
       "need": [],
       "now": [],
       "reply": {
         "who": "小的",
-        "text": "空的。跟上头飘着的那几只一样。"
+        "text": "Empty. Like the floating ones."
       },
       "later": [
         {
@@ -136,15 +136,15 @@
       "last": [
         0
       ],
-      "stage": "木盒还站在晒场，朝最低处那家那边看。晒场上的空匣子又多了几只。",
+      "stage": "The Boxes are still in the Yard, looking toward the lowest house. There are a few more empty boxes floating in the Yard.",
       "lines": [
         {
           "who": "隔代",
-          "text": "上回你往那边站过。门很窄吧？我们家那三个进得去。"
+          "text": "You stood facing that way last time. The door is small, right? My three could fit in."
         },
         {
           "who": "小的",
-          "text": "你又来了。"
+          "text": "You again."
         }
       ]
     },
@@ -153,15 +153,15 @@
         1,
         2
       ],
-      "stage": "木盒还站在晒场，想托你去最低处看看它的三个孩子。",
+      "stage": "The Boxes are still in the Yard. They want you to go see their three kids at the Bottom.",
       "lines": [
         {
           "who": "隔代",
-          "text": "你去过低处没有？上回问你，你没往那边站。"
+          "text": "Have you been down low? I asked you last time, and you didn't face that way."
         },
         {
           "who": "小的",
-          "text": "它刚来。又是刚来。"
+          "text": "Just got here. Again."
         }
       ]
     }

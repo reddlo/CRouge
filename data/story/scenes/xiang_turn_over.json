@@ -1,6 +1,6 @@
 {
   "id": "xiang_turn_over",
-  "title": "翻个身",
+  "title": "Bell Rolls Over",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -28,25 +28,25 @@
     "step": 1
   },
   "weight": 3,
-  "stage": "天刚亮。铃铛是只空心的大铁圈，翻个身，半个晒场都醒了。",
+  "stage": "Early in the morning, Bell, the big empty iron ring, rolls over. Half the Yard wakes up.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "我就翻了个身！我里头是空的，没东西挡着，一动就响，我有什么办法！"
+      "text": "I just rolled over! I'm empty inside, so nothing stops the sound. One move and I ring! What can I do?"
     },
     {
       "who": "响得很",
-      "text": "这下全晒场都知道我还没吃饭了！"
+      "text": "And now the whole Yard knows I didn't eat yet!"
     },
     {
       "who": "一肚子",
-      "text": "谁吵我！……好！吵得好！我正缺一口气！"
+      "text": "Who woke me up! ...Good! Great! I needed something to be mad about!"
     }
   ],
   "choices": [
     {
-      "text": "塞铃铛一口吃的",
+      "text": "Give Bell a bite to eat",
       "need": [
         {
           "money": 1
@@ -62,23 +62,23 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "吃上了！……我现在说话，是不是小声了点？没有？"
+        "text": "I'm eating! ...Am I a bit quieter now when I talk? No?"
       },
       "later": []
     },
     {
-      "text": "躺倒在它旁边",
+      "text": "Lie down next to Bell",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你躺下去，一点声音都没有。全晒场都转过来看你。"
+        "aside": "You lie down without one sound. The whole Yard turns to look at you."
       },
       "later": []
     },
     {
-      "text": "踩气球的绳一脚",
+      "text": "Step on Balloon's rope",
       "need": [],
       "now": [
         {
@@ -87,13 +87,13 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "又进一口气！今天什么好日子！"
+        "text": "One more thing to be mad about! What a great day!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "铃铛翻了个身，晒场又醒了一半。",
+    "stage": "Bell rolled over, and half the Yard woke up again.",
     "lines": [],
     "keep_choices": true
   },
@@ -104,15 +104,15 @@
       "last": [
         0
       ],
-      "stage": "天刚亮，铃铛又饿了，翻个身把晒场吵醒了一半。",
+      "stage": "Early in the morning, Bell is hungry again. It rolls over and wakes up half the Yard.",
       "lines": [
         {
           "who": "响得很",
-          "text": "上回谁塞我吃的？再塞一块！"
+          "text": "Who gave me food last time? Give me one more bite!"
         },
         {
           "who": "一肚子",
-          "text": "谁吵我！……好！正缺口气！"
+          "text": "Who woke me up! ...Good! I needed that!"
         }
       ]
     },
@@ -121,15 +121,15 @@
         1,
         2
       ],
-      "stage": "天刚亮，铃铛又饿了，翻了个身，翻到一半停住了。",
+      "stage": "Early in the morning, Bell is hungry again. It starts to roll over and stops halfway.",
       "lines": [
         {
           "who": "响得很",
-          "text": "上回有人在我旁边干了件事！……我忘了是什么。"
+          "text": "Somebody did something next to me last time! ...I forgot what."
         },
         {
           "who": "一肚子",
-          "text": "是不是踩我绳？是就再踩一下！"
+          "text": "Was it stepping on my rope? If so, step again!"
         }
       ]
     }

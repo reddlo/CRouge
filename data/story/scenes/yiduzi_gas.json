@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_gas",
-  "title": "谁的气",
+  "title": "Whose Air?",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场上那只气球全靠一肚子气鼓着。它看你有件会放气泡的物品，要跟它比谁大。",
+  "stage": "The balloon in the Yard stays big only by being mad. It sees your bubble item and wants to know who's bigger.",
   "bind": {
     "gas": {
       "pick": "choose",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "一肚子",
-      "text": "你这件里头也是气！谁的气？为什么事生的气？"
+      "text": "That thing is full of air too! Whose air? What is it mad about?"
     },
     {
       "who": "一肚子",
-      "text": "说不出来吧！……我也说不出来！可我比它大！大就行！"
+      "text": "It can't say, can it! ...I can't say either! But I'm bigger! Bigger is what counts!"
     }
   ],
   "choices": [
     {
-      "text": "让它往那件里吹口气",
+      "text": "Let it blow into your item",
       "need": [],
       "now": [
         {
@@ -65,12 +65,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "吹了！分它一口！……我是不是小了一圈？没有吧。没有！"
+        "text": "I blew some in! I gave it a puff! ...Am I smaller now? No. I'm not. NO!"
       },
       "later": []
     },
     {
-      "text": "押给它一件会放气泡的",
+      "text": "Leave a bubble item with it",
       "need": [],
       "now": [
         {
@@ -82,7 +82,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "放我这儿？好！我俩比比，看谁先瘪！两个金币押金拿着！"
+        "text": "Leave it with me? Good! We'll see who goes flat first! Here are two coins for now!"
       },
       "later": [
         {
@@ -100,18 +100,18 @@
       ]
     },
     {
-      "text": "朝它弯一弯提手",
+      "text": "Nod to Balloon",
       "need": [],
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "别弯！别行礼！上回有谁跟我客气，我从绳上滑下来两回！"
+        "text": "Don't nod! Don't be nice! The last time somebody was nice to me, I slid down my rope twice!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "气球又盯上你那件会放气泡的物品了。",
+    "stage": "Balloon is staring at your bubble item again.",
     "lines": [],
     "keep_choices": true
   },

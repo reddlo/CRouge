@@ -37,7 +37,7 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "I'm not staying, two more days, tops. I only unpacked this half wall from my old door."
+      "text": "I'm not staying, two more days, tops. I only unpacked this half door sill from my old house."
     },
     {
       "who": "晒两天",
@@ -87,7 +87,7 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "You held that half wall yesterday. So will you take it? If not, I'll hang on to it two more days."
+            "text": "You held that door sill yesterday. So will you take it? If not, I'll hang on to it two more days."
           }
         }
       ]

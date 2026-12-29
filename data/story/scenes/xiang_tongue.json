@@ -1,6 +1,6 @@
 {
   "id": "xiang_tongue",
-  "title": "押在当铺的铃舌",
+  "title": "Bell's Lost Piece",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -25,25 +25,25 @@
     ]
   },
   "weight": 3,
-  "stage": "铃铛的铃舌押在当铺里。它凑到柜台的小窗前看，头一回一声不敢出。",
+  "stage": "A piece of Bell is locked up at Pawn's. Bell looks in at the little window, and for once it keeps quiet.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "……我那截铃舌在里头。我不赎。我就看看。……我这声够小吧？"
+      "text": "My ringer is in there. I'm not buying it back, I'm just looking. ...Was that quiet enough?"
     },
     {
       "who": "先押着",
-      "text": "在，你看，在呢。看得见，就是没丢。要拿？锁一开，跑了算谁的。"
+      "text": "It's here. Look, right here. If you can see it, it's not lost. But if I open the lock, it might run."
     },
     {
       "who": "响得很",
-      "text": "没了它我才这么乱响。有它的时候，我一下是一下的。"
+      "text": "Without it I ring all over the place. With it, I rang one clear time."
     }
   ],
   "choices": [
     {
-      "text": "替铃铛付铃舌的利钱",
+      "text": "Pay Bell's fee to Pawn",
       "need": [
         {
           "money": 3
@@ -59,7 +59,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "利钱收了。东西嘛，先押着。"
+        "text": "The fee is paid. As for the ringer, let's keep it here for now."
       },
       "later": [
         {
@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "敲一下柜门",
+      "text": "Knock on the cabinet door",
       "need": [],
       "now": [
         {
@@ -96,12 +96,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "柜里铛了一声，是铃舌应的。当铺不吭声了，铃铛乐得直晃。"
+        "aside": "Something inside goes \"dong\". It's the ringer. Pawn goes quiet, and Bell shakes with joy."
       },
       "later": []
     },
     {
-      "text": "陪它坐一会儿",
+      "text": "Sit with Bell a while",
       "need": [],
       "now": [
         {
@@ -118,13 +118,13 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "你坐着真静。我也试试。……不行。我做不到。"
+        "text": "You sit so quietly. Let me try. ...No. I can't do it."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "铃铛又蹲在当铺的小窗底下了。",
+    "stage": "Bell is down under Pawn's little window again.",
     "lines": [],
     "keep_choices": true
   },

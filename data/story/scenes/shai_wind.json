@@ -1,6 +1,6 @@
 {
   "id": "shai_wind",
-  "title": "风真好",
+  "title": "Great Wind",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,7 +25,7 @@
     ]
   },
   "weight": 3,
-  "stage": "晒场起风了。晾衣的竹竿被吹得横着飘，缠住了气球的绳子，想借你一件重东西压住。",
+  "stage": "It's windy. Pole blows flat and gets caught in Balloon's rope. It wants a heavy item to hold it down.",
   "bind": {
     "big": {
       "pick": "heaviest",
@@ -35,20 +35,20 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "你们晒场风真好。……好过头了。你有重的吗？挂我杆头。我们那边东西都重。"
+      "text": "Great wind you have here. ...Too great. Got a heavy thing for my end?"
     },
     {
       "who": "一肚子",
-      "text": "谁拽我绳子！是那根竿子？……拽得好！再拽！我正缺一口气！"
+      "text": "Who's pulling my rope? That pole? ...Good! Pull more! I needed to get mad!"
     },
     {
       "who": "晒两天",
-      "text": "我不是拽它，我是飘。……不对，我也不是飘，我是晾着。"
+      "text": "I'm not pulling, I'm floating. ...No, wait, I'm not floating. I'm drying."
     }
   ],
   "choices": [
     {
-      "text": "踩住气球的绳子，帮它涨气",
+      "text": "Step on Balloon's rope",
       "need": [],
       "now": [
         {
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "好！踩得好！绳子一紧我就有气！再踩一下！"
+        "text": "Yes! Good step! A tight rope makes me mad, and mad makes me big! Step again!"
       },
       "later": []
     },
     {
-      "text": "替它们解开绳子",
+      "text": "Untie their ropes",
       "need": [
         {
           "free_cell": 1
@@ -87,7 +87,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "晾衣杆飘到隔壁晒场去了，杆上晾的一件小东西掉在你脚边。"
+        "aside": "Pole floats off to the next yard over. A small item that was drying on it lands by your feet."
       },
       "later": [
         {
@@ -95,13 +95,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "隔壁晒场风也好。……我是说，我回来了。"
+            "text": "The next yard has good wind too. ...I mean, I'm back."
           }
         }
       ]
     },
     {
-      "text": "把{big}挂到它杆头",
+      "text": "Hang {big} on Pole's end",
       "need": [],
       "now": [
         {
@@ -110,7 +110,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "坠住了。今天我离低处最近。……近一巴掌也是近。"
+        "text": "That holds me. Today I'm closer to the low side than ever. ...A tiny bit closer still counts."
       },
       "later": [
         {
@@ -129,7 +129,7 @@
     }
   ],
   "seen_again": {
-    "stage": "晾衣杆又横着飘出去了，绳子那头有人在喊。",
+    "stage": "Pole blows out flat again, and somebody yells at the other end of the rope.",
     "lines": [],
     "keep_choices": true
   },
@@ -141,15 +141,15 @@
         0,
         2
       ],
-      "stage": "晒场又起风了。晾衣杆又横着飘出去，被一根绳拽住，还是气球那根。",
+      "stage": "It's windy in the Yard again. Pole blows out flat and gets caught by a rope. It's Balloon's rope again.",
       "lines": [
         {
           "who": "晒两天",
-          "text": "上回你帮我坠住过，我记着。今天我自己晾。"
+          "text": "You held me down last time, and I remember. Today I'll dry by myself."
         },
         {
           "who": "一肚子",
-          "text": "谁拽我的绳子？又是晾衣杆？不算了！"
+          "text": "Who's pulling my rope? Pole again? This one doesn't count!"
         }
       ]
     },
@@ -157,15 +157,15 @@
       "last": [
         1
       ],
-      "stage": "晒场又起风了。晾衣杆横着飘出去，这回绳头系在它自己杆子上。",
+      "stage": "It's windy in the Yard again. Pole blows out flat, but this time the rope is tied to its own pole.",
       "lines": [
         {
           "who": "晒两天",
-          "text": "上回我飘到隔壁晒场去了。……我是说，我回来了。"
+          "text": "Last time I floated over to the next yard. ...I mean, I'm back."
         },
         {
           "who": "一肚子",
-          "text": "我的绳子我自己收着呢！谁也别解！"
+          "text": "I'm holding my own rope now! Nobody unties it!"
         }
       ]
     }

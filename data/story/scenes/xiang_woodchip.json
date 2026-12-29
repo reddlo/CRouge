@@ -1,6 +1,6 @@
 {
   "id": "xiang_woodchip",
-  "title": "写下来就不响",
+  "title": "Quiet in Writing",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,21 +20,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "铃铛是只空心的大铁圈，藏不住话。它想托你送一片木片。",
+  "stage": "Bell, the big empty ring, can't keep a secret. It wants a wood chip delivered.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "有一晚我喊了一整夜，没谁信。那句话我刻在木片上了。刻下来，它就没声了。"
+      "text": "One night I yelled till morning, and nobody believed me. I cut the words into this chip. In wood they're quiet."
     },
     {
       "who": "响得很",
-      "text": "你送给垫子。它那晚没听见，因为它……这我可没跟你说！"
+      "text": "Take it to Mat. Mat didn't hear it that night, because it was... I DID NOT TELL YOU THAT!"
     }
   ],
   "choices": [
     {
-      "text": "收下木片，送给垫子",
+      "text": "Take the wood chip to Mat",
       "need": [
         {
           "belly_empty": 1
@@ -53,17 +53,17 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "轻点！别念出来！……你本来也不出声。你最合适。"
+        "text": "Careful! Don't read it out loud! ...Oh, you never make a sound. You're just right for this."
       },
       "later": []
     },
     {
-      "text": "把木片塞进铃铛里头",
+      "text": "Push the chip inside Bell",
       "need": [],
       "now": [],
       "reply": {
         "who": "响得很",
-        "text": "塞上了！……我现在说话是不是小声了？"
+        "text": "It's in! ...Am I talking more quietly now?"
       },
       "later": [
         {
@@ -71,13 +71,13 @@
           "until": "once",
           "say": {
             "who": "响得很",
-            "text": "昨晚我小声说了句梦话。没谁接话！真怪！"
+            "text": "I talked in my sleep last night, quietly. And nobody answered! So strange!"
           }
         }
       ]
     },
     {
-      "text": "敲木片一下",
+      "text": "Knock on the wood chip",
       "need": [],
       "now": [
         {
@@ -92,7 +92,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "木头的，敲不响。铃铛整个歪下去半圈。"
+        "aside": "It's wood, so it makes no sound. All of Bell sinks down half a turn."
       },
       "later": []
     }

@@ -1,6 +1,6 @@
 {
   "id": "xiang_hollow_three",
-  "title": "空的我是行家",
+  "title": "I Know Empty",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "铃铛是只空心的大铁圈，嗓门全场最大。它挨个敲你架上的物品。",
+  "stage": "Bell is a big empty iron ring with the loudest voice around. It knocks on your shelf items one by one.",
   "bind": {
     "e": {
       "pick": "choose",
@@ -43,16 +43,16 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "这件空的！这件也空！……全晒场都听见了。对不住，我这儿没有小声。"
+      "text": "THIS ONE'S EMPTY! This one too! ...The whole Yard heard that. Sorry, I don't have a quiet voice."
     },
     {
       "who": "响得很",
-      "text": "空的瞒不住。我夜里翻个身，三块板外就有谁说：它还没吃呢。"
+      "text": "You can't hide being empty. If I roll over at night, somebody three planks away says, \"It didn't eat yet.\""
     }
   ],
   "choices": [
     {
-      "text": "借它一件空物品敲",
+      "text": "Lend it an empty item",
       "need": [],
       "now": [
         {
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "借我？我敲一晚上！让它们听听，空的不止我一个！"
+        "text": "For me? I'll knock on it all night! Let them hear I'm not the only empty one!"
       },
       "later": [
         {
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "用提手罩住它",
+      "text": "Cover Bell with your handle",
       "need": [],
       "now": [
         {
@@ -95,12 +95,12 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "黑。……这里头真安静。我小声说一句：明晚是{next_foe}。"
+        "text": "It's dark. ...It's so quiet in here. So I'll say this quietly: tomorrow night it's {next_foe}."
       },
       "later": []
     },
     {
-      "text": "拿一件 3 级物品给它敲",
+      "text": "Let it knock a level 3 item",
       "need": [
         {
           "has": {
@@ -120,13 +120,13 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "这件不响！……装满了原来不响。全晒场都听见它不响了！"
+        "text": "This one makes no sound! ...So full things are quiet. And now the whole Yard heard it be quiet!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "铃铛又挨个敲你的架子，敲到空的就停一下。",
+    "stage": "Bell knocks along your shelf again and stops for a bit at each empty item.",
     "lines": [],
     "keep_choices": true
   },

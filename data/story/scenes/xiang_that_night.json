@@ -1,6 +1,6 @@
 {
   "id": "xiang_that_night",
-  "title": "那晚我也喊了",
+  "title": "I Yelled That Night",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -21,25 +21,25 @@
     "step": 3
   },
   "weight": 3,
-  "stage": "天快黑了。铃铛是只空心的大铁圈，替全场喊完今晚谁跟谁比，还有句话想跟你说。",
+  "stage": "It's almost night. Bell calls out tonight's fights for the whole street. Then it has one more thing, just for you.",
   "bind": {},
   "lines": [
     {
       "who": "响得很",
-      "text": "今晚是{foe}跟你比！……这句是喊给大家的。下面这句是给你的。"
+      "text": "TONIGHT IT'S {foe} AGAINST YOU! ...That was for everybody. This next part is for you."
     },
     {
       "who": "响得很",
-      "text": "很久以前有一晚，有谁在敲东西，一下，一下。我喊了一整晚。"
+      "text": "One night long ago, somebody was hitting something. Again, and again. I yelled all night."
     },
     {
       "who": "响得很",
-      "text": "它们说：铃铛又在报时了。"
+      "text": "And they said, \"Bell is just making noise again.\""
     }
   ],
   "choices": [
     {
-      "text": "陪它一起数敲了几下",
+      "text": "Count the hits with Bell",
       "need": [],
       "now": [
         {
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "三十一下！我数了！……全晒场都听见我数了，还是没谁来问。"
+        "text": "31 hits! I counted! ...The whole Yard heard me count, and still nobody came to ask."
       },
       "later": []
     },
     {
-      "text": "敲一下铃铛",
+      "text": "Hit Bell once",
       "need": [],
       "now": [
         {
@@ -71,17 +71,17 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "铛。全场都转过来看，它只好接着喊今晚的对手。"
+        "aside": "Dong. Everybody turns to look, so Bell just goes on calling out tonight's fights."
       },
       "later": []
     },
     {
-      "text": "等天再黑一点",
+      "text": "Wait until it's darker",
       "need": [],
       "now": [],
       "reply": {
         "who": "响得很",
-        "text": "天再黑也没用。我这儿没有小声这回事。"
+        "text": "Darker won't help. I just don't have a quiet voice."
       },
       "later": [
         {
@@ -89,7 +89,7 @@
           "until": "once",
           "say": {
             "who": "响得很",
-            "text": "昨晚天黑透了，我还是没能小声！它们说我又在报时！"
+            "text": "It was pitch dark last night, and I still couldn't be quiet! They said I was just making noise again!"
           }
         }
       ]
