@@ -53,16 +53,19 @@ def run(name, script, *extra, movie=None, fps=30, width=960, folder=OUT):
     project = PROJECT if movie else ROOT
     if movie:
         shutil.copytree(HERE, PROJECT/"tools/trailer", dirs_exist_ok=True)
+        window = min(width,960)
         (PROJECT/"override.cfg").write_text(
-            f"[display]\nwindow/size/window_width_override={width}\n"
-            f"window/size/window_height_override={width*9//16}\n"
+            f'[display]\nwindow/stretch/mode="viewport"\nwindow/stretch/aspect="keep"\n'
+            f"window/size/viewport_width={width}\nwindow/size/viewport_height={width*9//16}\n"
+            f"window/size/window_width_override={window}\n"
+            f"window/size/window_height_override={window*9//16}\n"
             "[editor]\nmovie_writer/video_quality=0.93\nmovie_writer/mix_rate_hz=48000\n")
     log = folder / (name + ".log")
     env, holder = sandbox_env(folder)
     with holder as home:
         args = [engine(""), "--path", project, "--audio-driver", "Dummy", "--log-file", log]
         if movie:
-            args += ["--resolution", f"{width}x{width*9//16}", "--write-movie", movie,
+            args += ["--resolution", f"{window}x{window*9//16}", "--write-movie", movie,
                      "--fixed-fps", fps, "--quit-after", json.loads(Path(extra[0]).read_text())["frames"]+2, "--position", "0,0", "--disable-vsync"]
         else:
             args += ["--headless"]

@@ -126,6 +126,7 @@ def check_take(movie):
     assert video["r_frame_rate"] == "60/1" and int(video["nb_frames"]) in (3720,3721)
     assert sound["sample_rate"] == "48000"
     log = movie.with_suffix(".log").read_text(encoding="utf8")
+    assert "PV_FRAME (3840.0, 2160.0)" in log
     assert "PV_OK 3720" in log and "PV Dummy 48000" in log and "ERROR:" not in log
     assert log.count("SHOP ") == 3 and '"do": "buy"' in log
     hits = [(float(line.split()[1]),line.split()[2])
@@ -152,7 +153,7 @@ def picture(movie, output):
     ff("-i",movie,"-an","-vf","scale=1920:1080:flags=lanczos:in_range=full:"
        "out_range=limited:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
        "-frames:v","3720","-c:v","libx264","-threads","3","-preset","fast",
-       "-crf","12","-pix_fmt","yuv420p","-color_range","tv","-colorspace","bt709",
+       "-b:v","24M","-maxrate","44M","-bufsize","60M","-pix_fmt","yuv420p","-color_range","tv","-colorspace","bt709",
        "-color_primaries","bt709","-color_trc","bt709",output)
 
 

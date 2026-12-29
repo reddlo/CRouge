@@ -36,6 +36,13 @@ func _initialize():
 	seed(4128)
 
 func _process(_delta):
+	if n == 0:
+		var viewport := root.get_visible_rect().size
+		if viewport != Vector2(root.content_scale_size) or viewport.aspect() != Cut.BASE.aspect():
+			push_error("Unexpected Movie Maker viewport %s" % viewport)
+			return true
+		root.canvas_transform = Transform2D.IDENTITY.scaled(viewport/Cut.BASE)
+		print("PV_FRAME ",viewport," from ",root.size)
 	OS.delay_msec(7)
 	if n >= job.frames:
 		print("PV_OK ",n)
