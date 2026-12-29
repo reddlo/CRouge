@@ -1,0 +1,67 @@
+{
+  "egg": [
+    "gundan:2:4",
+    "tiegongji:3:4",
+    2
+  ],
+  "near": [
+    "tiegongji:3:1 gundan:2:4",
+    "tiegongji:3:4",
+    4
+  ],
+  "far": [
+    "tiegongji:3:7 gundan:2:4",
+    "tiegongji:3:4",
+    4
+  ],
+  "gulp": [
+    "madai:3:1",
+    "",
+    4
+  ],
+  "push": [
+    "xiangjiaopi:3",
+    "qianzhui:1:7",
+    4
+  ],
+  "freeze": [
+    "menhu:3:1",
+    "yacangshi:3:1",
+    3
+  ],
+  "pin": [
+    "leishi:3:4",
+    "",
+    4
+  ],
+  "roll": [
+    "danzhu:2 danzhu:2 niwanzi:2 gundan:2 danzhu:1 menzhou:1 gundan:2 gundan:2",
+    "danzhu:1 gundan gundan menzhou niwanzi danzhu danzhu gundan",
+    7
+  ],
+  "float": [
+    "chuiniupi:3 chuihuotong:3 qianzhui:2:4",
+    "tiegongji:3:4 qianzhui:3:6",
+    2
+  ],
+  "night": [
+    "jixingzi:3 yaxiangdi:3 xintoushi:3 xiangulu:2 gundan:3",
+    "qianzhui:3 jixingzi:3:7",
+    4
+  ],
+  "rush": [
+    "zhutongdaodouzi:3 danzhu:2 jixingzi:2 zhutongdaodouzi:3 xintoushi:2 duimenweng:3",
+    "menkan:3 tiegongji:3:7",
+    4
+  ],
+  "climb": [
+    "leishi:2 leishi:3 leishi:3 leishi:3 geyezhou:3:7 gundan:3",
+    "leishi:2 leishi:3 leishi:3 leishi:3 geyezhou:3:7 gundan:3",
+    7
+  ],
+  "jar": [
+    "leishi:3 menkan:3 leishi:3 menkan:2 shuipiao:3 yiluowan:3 jixingzi:3 gundan:3",
+    13,
+    8
+  ]
+}
