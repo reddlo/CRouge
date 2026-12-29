@@ -6,6 +6,7 @@ from scipy.signal import resample_poly
 
 from foley import RATE, Foley, band, edges, rng_for, scaled
 from grain import knock, sample, slice_at
+from space import room_tail
 
 VSCO = "https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/"
 PREFIX = {
@@ -78,7 +79,8 @@ def drum(kind: str, take: int) -> np.ndarray:
 
 class Band:
     """一份分轨演奏。每小节 16 格，换气、松拍、空间反射都在这里做。"""
-    def __init__(self, key: str, bars: int, bar_time: float, swing: float):
+    def __init__(self, key: str, bars: int, bar_time: float, swing: float, *, loop: bool = False):
+        self.loop = loop
         self.bar_time = bar_time
         self.swing = swing
         self.grid = bar_time / 16
@@ -102,17 +104,22 @@ class Band:
         lead = -.022 if air else 0
         pos = bar * self.bar_time + (step + swing) * self.grid + .065 + self.u(-.016, .017) + lead
         start = round(RATE * pos)
-        n = min(round(span * self.grid * RATE), len(src), len(self.y) - start)
-        if n <= 0:
-            return
-        x = src[:n].copy()
-        release = min(n / RATE * .48, .086 if air else .154)
-        x = edges(x, .006 if air else .0013, release)
+        # 谱面标的是松手时刻。弦松开后还在振，木头直接用完整采样。
+        held = round(span*self.grid*RATE)
+        decay = {"air":.124, "reed":.072, "pluck":.23, "bass":.16}.get(kind)
+        x = src.copy()
+        if decay is not None and held < len(x):
+            x[held:] *= np.exp(-np.arange(len(x)-held)/(RATE*decay))
+        x = edges(x, .006 if air else .0013, min(.08,len(x)/RATE*.22))
         # 即使缩成短句，簧片起音也留出气口。不同乐器的近距离感靠声像小幅错开。
         level = vel * self.u(.93, 1.05) * TRIM[kind]
         pan = POS[kind] + self.u(-.042, .042)
         gains = np.sqrt(np.array([1 - pan, 1 + pan]) / 2)
-        self.y[start:start + n] += x[:, None] * (level * gains)
+        stereo = x[:,None] * (level*gains)
+        n = min(len(x), len(self.y)-start)
+        self.y[start:start+n] += stereo[:n]
+        if self.loop and n < len(x):
+            self.y[:len(x)-n] += stereo[n:]
         self.count += 1
 
     def line(self, bar: int, kind: str, root: int, notes: list, gain: float = 1.) -> None:
@@ -127,9 +134,13 @@ class Band:
                 self.add(bar, i, kind, 0, gain * int(symbol) / 9, 4)
 
     def mix(self) -> np.ndarray:
-        # 小空间只用侧墙和桶壁的早反射。尾巴到下一小节前落净，空拍也真空。
+        # 近处是桶壁，稍远处是木框。两处都把最后一拍的余响接回下一圈。
         y = self.y
         for ms, level in [(9, .087), (21, -.061), (38, .052), (69, .039), (98, -.027), (136, .017)]:
             lag = 48 * ms
-            y[lag:] += level * y[:-lag, ::-1]
-        return edges(y, .025, .105)
+            if self.loop:
+                y += level * np.roll(y[:,::-1], lag, axis=0)
+            else:
+                y[lag:] += level * y[:-lag, ::-1]
+        room_tail(y, self.loop)
+        return y if self.loop else edges(y, .015, .095)
