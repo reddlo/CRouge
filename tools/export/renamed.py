@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data/run/renamed.json"
-BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb", "0.2.0.1019": "a5983180", "0.2.0.1362": "ae0c1247", "0.2.0.1506": "02723660", "0.2.0.1885": "6dc7959c", "0.2.0.1960": "059eaf01e", "0.2.0.2033": "69f8d7b56", "0.2.0.2089": "5e81dd93a", "0.2.0.2118": "40bc9518b", "0.2.0.2126": "775e51a4e", "0.2.0.2229": "82aec08ec", "0.2.0.2284": "9b5c96e1c"}  # play/HeavyEnd-day1、day1b、day2、day3、day4、day5、day6、day7、day8、day9、day10、day11、day12
+BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb", "0.2.0.1019": "a5983180", "0.2.0.1362": "ae0c1247", "0.2.0.1506": "02723660", "0.2.0.1885": "6dc7959c", "0.2.0.1960": "059eaf01e", "0.2.0.2033": "69f8d7b56", "0.2.0.2089": "5e81dd93a", "0.2.0.2118": "40bc9518b", "0.2.0.2126": "775e51a4e", "0.2.0.2229": "82aec08ec", "0.2.0.2284": "9b5c96e1c", "0.2.0.2288": "812872bc9"}  # play/HeavyEnd-day1、day1b、day2、day3、day4、day5、day6、day7、day8、day9、day10、day11、day12、day13
 # 名字和描述一起改了的，历史上看不出是同一件，在这里写明；优先于自动判断。
 # 编号没变、只改了名字和描述的（12-26 换大白话那次），写成指向自己。
 SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "koubei", "menhulu", "nidexie", "qiangtoucao", "qigubao", "ruanshizi",

@@ -66,3 +66,13 @@
 0.2.0.2284，提交 9b5c96e1c。比 day11 多了：开场小课和第一局逐步提示（`docs/design/23-tutorial.md`）、输了说原因、八首曲子去掉断口、白天环境声、木敲不再掐断别的声音（`docs/design/09-audio-stutter.md`）。规则和数值没动。宣传片在 `play/HeavyEnd-PV`，做法见 `docs/design/24-trailer.md` 和 `tools/trailer/README.md`，第 12 条里的预告片做完了，各商店要的图片尺寸还没做。
 
 - 没验：没有真人听过新音乐；没有真人玩过引导；出包时电脑锁着屏，「会不会抢焦点」只查了没落到游戏身上。
+
+## 12-30 day13：Gemini 通读英文稿
+
+Gemini（gemini-helium）读完 5987 条，真正提了改写的 56 条，另有 17 个句式、26 个术语的判断。拿不准的句式先让三位没见过游戏的 AI 读者盲比再定，落库的见提交 91af7796b，类别名憋改 Saving Up、溢改 Time Skips。
+
+看过、这次没动的：
+- `Be 162 heavier` 它想改成 Weigh 162 more，盲比三位都选原文；`1 more time`（x2 变 x3）两位选原文。
+- 物品卡上的 `across` 和 `across from it` 两种写法并存，是按宽度选的。
+- Little One 说好只讲两三个词，有几处讲了整句；Stump 和 Pole 太靠一句口头禅。剧情再改时一起看。
+- 居民说的 somebody、nobody 按口语留着；Drip 和 Hoop 说到自己的 face，是玩笑，图里没有脸，留着。
