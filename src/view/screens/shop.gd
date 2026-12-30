@@ -257,7 +257,14 @@ func kind_line(card: Dictionary, box: Rect2) -> void:
 	if not large:
 		words(box,kind,24,PLUM,false,1)
 	else:
-		words(box,kind,24,PLUM,true,1)
+		# 大字号：「Level 4 · Time Skips」这样的长名字会顶到隔壁那件，两边至少各留 10
+		var px: int = 30
+		while px > 26 and width(_cut,kind,px) > box.size.x-20:
+			px -= 1
+		var w: float = width(_cut,kind,px)
+		var at := Vector2(roundf(box.get_center().x-w*0.5),roundf(box.get_center().y+(_cut.get_ascent(px)-_cut.get_descent(px))/2))
+		Cut.ink(self,_cut,at,kind,HORIZONTAL_ALIGNMENT_LEFT,-1,px,PLUM)
+		audit.append({"layer":layer, "text":kind, "rect":Rect2(at.x,box.get_center().y-px*0.5,w,px), "box":box, "size":px, "cut":true})
 
 func actions() -> void:
 	var buyable: bool = false
