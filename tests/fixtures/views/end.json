@@ -590,7 +590,7 @@
        "limit": ""
       },
       {
-       "on": "Then split 18 of their heaviest pile in and out.",
+       "on": "Then split 18 of their heaviest pile, half in and half out.",
        "do": "",
        "to": "",
        "limit": ""
@@ -639,7 +639,7 @@
        ]
       },
       {
-       "text": "Then split 18 of their heaviest pile in and out.",
+       "text": "Then split 18 of their heaviest pile, half in and half out.",
        "marks": [
         {
          "at": 11,
@@ -1107,7 +1107,7 @@
        ]
       },
       {
-       "text": "Then split 18 of their heaviest pile in and out.",
+       "text": "Then split 18 of their heaviest pile, half in and half out.",
        "marks": [
         {
          "at": 11,
@@ -1131,7 +1131,7 @@
        "limit": ""
       },
       {
-       "on": "Then split 18 of their heaviest pile in and out.",
+       "on": "Then split 18 of their heaviest pile, half in and half out.",
        "do": "",
        "to": "",
        "limit": ""
@@ -1213,13 +1213,13 @@
       "limit": ""
      },
      {
-      "on": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
+      "on": "When they get heavier: drop all saved weight as a block in the outer zone, once per fight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "When they fill bucket 1: drop it all as a block in the middle zone.",
+      "on": "When they fill bucket 1: drop all saved weight as a block in the middle zone.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1279,7 +1279,7 @@
       ]
      },
      {
-      "text": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
+      "text": "When they get heavier: drop all saved weight as a block in the outer zone, once per fight.",
       "marks": [
        {
         "at": 23,
@@ -1288,13 +1288,25 @@
         "key": "放"
        },
        {
-        "at": 40,
+        "at": 32,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 38,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 50,
         "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 53,
+        "at": 63,
         "len": 5,
         "kind": "term",
         "key": "外侧"
@@ -1302,7 +1314,7 @@
       ]
      },
      {
-      "text": "When they fill bucket 1: drop it all as a block in the middle zone.",
+      "text": "When they fill bucket 1: drop all saved weight as a block in the middle zone.",
       "marks": [
        {
         "at": 15,
@@ -1322,13 +1334,25 @@
         "key": "放"
        },
        {
-        "at": 42,
+        "at": 34,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 40,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 52,
         "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 55,
+        "at": 65,
         "len": 6,
         "kind": "term",
         "key": "中间"
@@ -1378,7 +1402,7 @@
       "limit": ""
      },
      {
-      "on": "Every 5s: drop it all as a ball and drop a 50 ball.",
+      "on": "Every 5s: drop all saved weight as a ball and drop a 50 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1428,7 +1452,7 @@
       ]
      },
      {
-      "text": "Every 5s: drop it all as a ball and drop a 50 ball.",
+      "text": "Every 5s: drop all saved weight as a ball and drop a 50 ball.",
       "marks": [
        {
         "at": 6,
@@ -1442,24 +1466,36 @@
         "key": "放"
        },
        {
-        "at": 27,
+        "at": 19,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 25,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 37,
         "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 36,
+        "at": 46,
         "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 43,
+        "at": 53,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 46,
+        "at": 56,
         "len": 4,
         "kind": "term",
         "key": "圆球"
@@ -2391,7 +2427,7 @@
       ]
      },
      {
-      "text": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
+      "text": "When they get heavier: drop all saved weight as a block in the outer zone, once per fight.",
       "marks": [
        {
         "at": 23,
@@ -2400,13 +2436,25 @@
         "key": "放"
        },
        {
-        "at": 40,
+        "at": 32,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 38,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 50,
         "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 53,
+        "at": 63,
         "len": 5,
         "kind": "term",
         "key": "外侧"
@@ -2414,7 +2462,7 @@
       ]
      },
      {
-      "text": "When they fill bucket 1: drop it all as a block in the middle zone.",
+      "text": "When they fill bucket 1: drop all saved weight as a block in the middle zone.",
       "marks": [
        {
         "at": 15,
@@ -2434,13 +2482,25 @@
         "key": "放"
        },
        {
-        "at": 42,
+        "at": 34,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 40,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 52,
         "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 55,
+        "at": 65,
         "len": 6,
         "kind": "term",
         "key": "中间"
@@ -2456,13 +2516,13 @@
       "limit": ""
      },
      {
-      "on": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
+      "on": "When they get heavier: drop all saved weight as a block in the outer zone, once per fight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "When they fill bucket 1: drop it all as a block in the middle zone.",
+      "on": "When they fill bucket 1: drop all saved weight as a block in the middle zone.",
       "do": "",
       "to": "",
       "limit": ""
@@ -2517,7 +2577,7 @@
       ]
      },
      {
-      "text": "Every 5s: drop it all as a ball and drop a 50 ball.",
+      "text": "Every 5s: drop all saved weight as a ball and drop a 50 ball.",
       "marks": [
        {
         "at": 6,
@@ -2531,24 +2591,36 @@
         "key": "放"
        },
        {
-        "at": 27,
+        "at": 19,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 25,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 37,
         "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 36,
+        "at": 46,
         "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 43,
+        "at": 53,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 46,
+        "at": 56,
         "len": 4,
         "kind": "term",
         "key": "圆球"
@@ -2564,7 +2636,7 @@
       "limit": ""
      },
      {
-      "on": "Every 5s: drop it all as a ball and drop a 50 ball.",
+      "on": "Every 5s: drop all saved weight as a ball and drop a 50 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3384,7 +3456,7 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "At level 3, also push 11 of your inner balls out.",
+     "text": "At level 3, also push out 11 of your inner balls.",
      "on": false
     },
     "flavor": "Oh no. Not on the floor.",
@@ -3581,7 +3653,7 @@
       "limit": ""
      },
      {
-      "on": "Every 5s: drop it all as a ball.",
+      "on": "Every 5s: drop all saved weight as a ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3635,7 +3707,7 @@
       ]
      },
      {
-      "text": "Every 5s: drop it all as a ball.",
+      "text": "Every 5s: drop all saved weight as a ball.",
       "marks": [
        {
         "at": 6,
@@ -3649,7 +3721,19 @@
         "key": "放"
        },
        {
-        "at": 27,
+        "at": 19,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 25,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 37,
         "len": 4,
         "kind": "term",
         "key": "圆球"

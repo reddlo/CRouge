@@ -60,12 +60,12 @@
 | 固定 | pin | Can't roll or be pushed. |
 | 推向内侧／外侧 | push in / push out | |
 | 削掉 | cut | |
-| 拆成两半 | split | |
+| 拆成两半 | split ..., half in and half out | |
 | 合并 | pull ... together | |
 | 变成 | turn ... into | |
 | 吃掉 | eat | |
 | 戳破 | pop | |
-| 攒／全部放下来 | save / drop it all | |
+| 攒／全部放下来 | save / drop all saved weight | |
 | 挡板 | Wall | Balls stop here. |
 | 尖刺 | Spike | Pops your bubbles below first. |
 | 嘲讽 | Bait | They pick this one first. |
@@ -101,7 +101,7 @@
 - `When a ball of yours rolls: cut 18 off their heaviest pile.`
 - `At the start: add a 94 bubble under their outer zone.`
 - `Slow the item across from it for 4.5s.`　`Freeze it for 2s.`
-- `Push 27 of their heaviest pile in.`
+- `Push in 27 of their heaviest pile.`
 - `Drop a 30 block (+0.7 per coin).`　`..., once per fight.`　`..., up to 5 times.`
 - 星行：`At level 3, every 8s: ...`
 - 一张卡最多三句，每句 64 个字母以内。默认省略的规则照 15 号第二节第 7 条（没写哪一方就是 your，没写放哪就是 below）。
@@ -109,7 +109,7 @@
 
 **名字**：物品和小字在 `22-items.tsv`，木板、配件、强化、缺陷、委托、开局、路边对手在 `22-names.tsv`，已经填进数据，旧名到新名在 `22-zh-en.json`。别处提到这些东西，一律照这三份写。觉得哪个名字不好，改表、改数据、改用到它的地方，一起改。
 
-**十一类**：滚 Rolling、摞 Stacking、粘 Mud、顶 Bubbles、溢 Skipping、憋 Big Hits、套 Nesting、捎 Deliveries、攒 Coins、晃 Swinging、捞 Fishing。
+**十一类**：滚 Rolling、摞 Stacking、粘 Mud、顶 Bubbles、溢 Time Skips、憋 Saving Up、套 Nesting、捎 Deliveries、攒 Coins、晃 Swinging、捞 Fishing。
 
 ## 3. 居民
 

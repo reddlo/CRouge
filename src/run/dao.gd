@@ -1,7 +1,7 @@
 class_name RunDao
 ## 倒倒的摊：散装零件、换件、拆件、卸毛病（07 第 5 节）。价钱在 data/systems/rules.json 的 service_price。
 
-const SLOT_CN := {"mouth": "trigger part", "bottom": "effect part", "lining": "bonus part"}
+const SLOT_CN := {"mouth": "trigger part", "bottom": "effect part", "lining": "boost part"}
 const ONLY_DAO := "Trading an item for a part only works at Flip's"
 
 

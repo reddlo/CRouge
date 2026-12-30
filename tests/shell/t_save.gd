@@ -72,6 +72,20 @@ func old_text_only_touches_old_saves() -> void:
 	var kept := s.duplicate(true)
 	RunOldText.run(s)
 	t.ok(JSON.stringify(s) == JSON.stringify(kept), "新版的档一个字不动")
+	# 英文版早几版存的整句：照现在的句式改过来，标色跟着挪，再读一遍不再变
+	s["tonight"] = {"name": "响得很", "trick": "When you get heavier, its Old Vine pushes your heaviest pile in."}
+	s["now"] = {"options": [{"line": "Has more Big Hits items today."}], "me_cards": [{"says": [{"text": "Every 2s: push 26 of their heaviest pile in (even past the center) and drop it all as a block.", "marks": []}]}]}
+	RunOldText.run(s)
+	t.ok(s["tonight"]["trick"] == "When you get heavier, its Old Vine pushes in your heaviest pile.", "旧英文的招：%s" % s["tonight"]["trick"])
+	t.ok(s["now"]["options"][0]["line"] == "Has more Saving Up items today.", "旧英文的类别名")
+	var said: Dictionary = s["now"]["me_cards"][0]["says"][0]
+	t.ok(said["text"] == "Every 2s: push in 26 of their heaviest pile (even past the center) and drop all saved weight as a block." \
+		and not said["marks"].is_empty(), "旧英文的卡面和标色：%s" % str(said))
+	var again := s.duplicate(true)
+	RunOldText.run(again)
+	t.ok(JSON.stringify(again) == JSON.stringify(s), "改过一遍再读不再变")
+	s["tonight"] = kept["tonight"].duplicate(true)
+	s["now"] = kept["now"].duplicate(true)
 	s["content"] = "0.2.0+324"
 	RunOldText.run(s)
 	t.ok(s["news"].is_empty(), "旧版的整句中文去掉")

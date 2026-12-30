@@ -65,7 +65,7 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 		return
 	if fast:
 		# 试玩五 0038：「空档 ×3」没人懂
-		Cut.text(c,"Skipping",Rect2(300,1033,190,41),Cut.px(22),Cut.INK,true)
+		Cut.text(c,"Fast-forward",Rect2(300,1033,190,41),Cut.px(22),Cut.INK,true)
 	# 16：底下一条控制是系统键——细线描边、没有实心底、字小，和场面用一道线隔开。
 	c.draw_line(Vector2(300,962),Vector2(1720,962),Cut.INK,3)
 	for i: int in BUTTONS.size():
@@ -130,7 +130,7 @@ static func label(f: Frame, ref: String) -> String:
 static func nail_line(f: Frame) -> String:
 	var n: Dictionary = f.game.nail_info()
 	if n.is_empty():
-		return "Nails left: %d. Pop them all to tip the plank." % int(f.state.nails)
+		return "Nails left: %d. Pop them all to tip the board." % int(f.state.nails)
 	var d := int(n.diff)
 	return "Nails left: %d. Be %d heavier to pop one. Now %s." % [int(n.left),int(n.need),
 		"even" if d == 0 else ("%d heavier" % d if d > 0 else "%d lighter" % -d)]
@@ -187,7 +187,7 @@ static func headline(f: Frame) -> String:
 	if int(f.state.nails):
 		return nail_line(f)
 	if f.tick < 55:
-		return "Items trigger on time. Be heavier to fill your buckets."
+		return "Items trigger on time. Get heavier to fill your buckets."
 	return "Fill up first to win."
 
 ## 引擎的话界面这头再顺一遍：开场「剩余金币：…」前面写我方、对方。
@@ -234,12 +234,17 @@ static func action(f: Frame, e: Dictionary) -> String:
 			if e.o[4] == "气": return "%s: added a %d bubble." % [src,n]
 			return "%s: %s" % [src,f.game.fall_text(e).replace("|",", ")]
 		"移":
+			# 一句完整的短话：谁把谁的什么、往哪边、多重。跷跷板自己让球滚的那种在 LogRead.say 里
+			var whose := "your" if int(e.o[0]) == 0 else "their"
+			var many := str({"方":"blocks","圆":"balls","气":"bubbles"}.get(str(e.o[4]) if str(e.o).length() > 4 else "",shape("软")))
+			if src == "板":
+				return f.game.LogReadT._rolled(str(e.o),str(x.to),n)
 			if int(e.o[0]) != int(x.to[0]):
-				return "%d rolled over to %s" % [n,Cut.who(int(x.to[0]))]
+				return "%s %s %d of %s %s over to %s side." % [src,"rolled" if way == "滚" else "moved",n,whose,many,"your" if int(x.to[0]) == 0 else "their"]
 			var where := "out" if int(x.to[2]) > int(e.o[2]) else "in"
 			if way == "并": return "%s pulled %d together %s." % [src,n,where]
 			if way == "裂": return "%s split %d in half." % [src,n]
-			return "%s: %s, %s %d." % [src if src != "板" else "ball",where,"rolled" if way == "滚" else "pushed",n]
+			return "%s %s %d of %s %s %s." % [src,"rolled" if way == "滚" else "pushed",n,whose,many,where]
 		"减":
 			if way == "吞": return "%s ate %d." % [src,n]
 			if way in ["漏","戳"]: return "Bubble popped. Lost %d weight." % n
@@ -349,7 +354,7 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 			if not level:
 				return "%s: %s spilled it all." % [src,Cut.who(side)]
 			return "%s: %s %s %s." % [src,Cut.who(side),"down to" if e.k == "断" else "up to",amount]
-		"崩": return "Nail broke. %d left." % int(e.n) if e.n else "Last nail out! The plank moved!"
+		"崩": return "Nail broke. %d left." % int(e.n) if e.n else "Last nail out! The board moved!"
 		"没成","到头": return MissWords.line_of(f.game,e)
 		_: return "Fill 3 buckets first to win."
 

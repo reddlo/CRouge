@@ -9,7 +9,7 @@ func run(cb: Callable) -> void:
 	ok = cb
 	for t in [
 		"t_retry_snapshot", "t_end_fallback", "t_news",
-		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
+		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full", "t_deliver_off_or_out",
 		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
 		"t_two_chooses", "t_oldhandle", "t_morning_foe", "t_fill_holes", "t_dianzi_rest",
 		"t_pick_anyone", "t_offered_once", "t_last_shelf", "t_due_eve",
@@ -203,6 +203,23 @@ func t_quest_expire_away() -> void:
 
 
 ## 骨架 6：痕满时交货，先挑痕，挑完、真交了才出收的人的话；选「不留」不说留下。
+## 交委托那一项：装在里面的写「out of」，挂在外面的（竹筏多接的那件）写「off」。
+func t_deliver_off_or_out() -> void:
+	var qid := str(RunQuests.all().keys()[0])
+	for hook in [false, true]:
+		var s := fresh()
+		var h := RunShelf.new_item(s, "biandan", 0)
+		if not hook:
+			h["quest"] = qid
+		RunShelf.place_new(s, h)
+		var q := {"id": qid, "uid": int(h["uid"]), "since": 1, "due": 3}
+		if hook:
+			q["hook"] = true
+		s["quests"] = [q]
+		var text := str(RunEvents._deliver_scene(s, int(h["uid"]), qid if hook else "")["choices"][0]["text"])
+		ok.call(text.begins_with("Take it off {x}" if hook else "Take it out of {x}"), "交委托 off / out of：%s" % text)
+
+
 func t_deliver_dent_full() -> void:
 	var s := _with_quest()
 	var u := int(s["host"])

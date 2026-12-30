@@ -393,7 +393,7 @@ static func shop_name(who: String) -> String:
 
 
 ## 类型（族）给玩家看的名字（22 号第 2 节）：族的编号仍是一个字，界面和字里写这个。
-const FAM_NAMES := {"滚": "Rolling", "摞": "Stacking", "粘": "Mud", "顶": "Bubbles", "溢": "Skipping", "憋": "Big Hits", "套": "Nesting",
+const FAM_NAMES := {"滚": "Rolling", "摞": "Stacking", "粘": "Mud", "顶": "Bubbles", "溢": "Time Skips", "憋": "Saving Up", "套": "Nesting",
 	"捎": "Deliveries", "攒": "Coins", "晃": "Swinging", "捞": "Fishing"}
 
 

@@ -457,7 +457,7 @@
        "limit": ""
       },
       {
-       "on": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if it has saved weight).",
+       "on": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if this item saved weight).",
        "do": "",
        "to": "",
        "limit": ""
@@ -529,7 +529,7 @@
        ]
       },
       {
-       "text": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if it has saved weight).",
+       "text": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if this item saved weight).",
        "marks": [
         {
          "at": 15,
@@ -559,13 +559,13 @@
          "kind": "num"
         },
         {
-         "at": 75,
+         "at": 78,
          "len": 5,
          "kind": "term",
          "key": "攒"
         },
         {
-         "at": 81,
+         "at": 84,
          "len": 6,
          "kind": "term",
          "key": "重量"
@@ -838,7 +838,7 @@
      "day_line": "",
      "star": {
       "tier": 3,
-      "text": "At level 4, instead they need 1 more bucket to win.",
+      "text": "At level 4: they need 1 more bucket to win instead.",
       "on": false
      },
      "flavor": "Nobody goes fast today.",
@@ -1291,7 +1291,7 @@
        ]
       },
       {
-       "text": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if it has saved weight).",
+       "text": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if this item saved weight).",
        "marks": [
         {
          "at": 15,
@@ -1321,13 +1321,13 @@
          "kind": "num"
         },
         {
-         "at": 75,
+         "at": 78,
          "len": 5,
          "kind": "term",
          "key": "攒"
         },
         {
-         "at": 81,
+         "at": 84,
          "len": 6,
          "kind": "term",
          "key": "重量"
@@ -1343,7 +1343,7 @@
        "limit": ""
       },
       {
-       "on": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if it has saved weight).",
+       "on": "When they fill bucket 1: freeze their fastest item for 3.1s (+2s if this item saved weight).",
        "do": "",
        "to": "",
        "limit": ""
@@ -2321,7 +2321,7 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "At level 3, every 6s: drop a 40 block and save 19 weight (it can't drop this by itself). When they fill bucket 1: freeze their fastest item for 3.1s (+2s if it has saved weight).",
+     "text": "At level 3, every 6s: drop a 40 block and save 19 weight (it can't drop this by itself). When they fill bucket 1: freeze their fastest item for 3.1s (+2s if this item saved weight).",
      "on": false
     },
     "flavor": "Still hot. Don't rush me.",
@@ -3454,7 +3454,7 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "At level 3, instead 3 timed items on the right skip ahead 0.7s.",
+     "text": "At level 3: 3 timed items on the right skip ahead 0.7s instead.",
      "on": false
     },
     "flavor": "In one end, out the other.",

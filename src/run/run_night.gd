@@ -265,7 +265,7 @@ static func _lineup(s: Dictionary) -> Array:
 
 ## 第一局小结里预告第二天放开什么，一样一句（和真正放开的次序同一张表，审查二 骨架 5）。
 const TOMORROW_OPENS := {"merge": "You can merge two of the same", "nest": "Small items can go inside big ones", "quest": "You can take deliveries",
-	"plank": "You can pick a plank in the morning", "lining": "You can fit bonus parts on items"}
+	"plank": "You can pick a plank in the morning", "lining": "You can fit boost parts on items"}
 
 
 ## 小结里明天的预告：一行一件（统筹 12-27）。第一行「Tomorrow is day 3:」，下面每件一行「· ……」，用换行连起来。

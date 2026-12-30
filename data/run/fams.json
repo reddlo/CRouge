@@ -5,7 +5,7 @@
  "粘": {"text": "These drop mud. Balls stick to it, and items that get muddy slow down.", "show": ["ruanshizi", "jianghu", "nidianzi"]},
  "顶": {"text": "These put bubbles under their side so it gets lighter, and they push pieces around.", "show": ["louqiqiu", "dingmengang", "dingzhen"]},
  "溢": {"text": "These don't drop much. They make the items next to them trigger sooner.", "show": ["bantongshui", "shuipiao", "youhu"]},
- "憋": {"text": "These save up and then drop it all at once. They also freeze their items.", "show": ["xintoushi", "pingsai", "zhakoudai"]},
+ "憋": {"text": "These save up and then drop it all at once. They also freeze rival items.", "show": ["xintoushi", "pingsai", "zhakoudai"]},
  "套": {"text": "A small item goes inside a big one, so 1 item does the work of 2. Some of these also copy the item next to them.", "show": ["taohe", "nimuzi", "bangke"]},
  "捎": {"text": "These carry things for neighbors. A delivery gets heavier the longer you carry it, and you get paid when it arrives.", "show": ["tuoyouping", "huililan", "beilou"]},
  "攒": {"text": "The more coins you keep, the heavier these get. Good if you hate spending.", "show": ["tiegongji", "cunqianguan", "zhaolingwan"]},

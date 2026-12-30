@@ -41,7 +41,7 @@ func open(log_path: String, saved: bool) -> void:
 	_path = log_path
 	var where := "Error log saved to:\n%s" % log_path if log_path != "" else "Couldn't save the error log. The user folder may be read-only."
 	_text.text = "Something went wrong and your last action didn't finish. %s\n%s" % [
-		"Your progress up to then is saved." if saved else "", where]
+		"Your progress before that is saved." if saved else "", where]
 	show()
 	move_to_front()
 

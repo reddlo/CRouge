@@ -169,12 +169,12 @@ func default_reading() -> Dictionary:
 func catalog() -> void:
 	var step: float = 1232.0/maxi(families.size(),1)
 	for i: int in families.size():
-		var r := Rect2(24+i*step,198,step-10,64)
+		var r := Rect2(24+i*step,194,step-10,72)   # 高到放得下两行：大字号时「Time Skips」一行写不下
 		var label: String = Copy.family_name(families[i])
 		if i == fam:
 			UI.draw(self,"book-filter",r.grow(2))
-		mark("families",families[i],Rect2(r.position.x+6,r.position.y+10,44,44),true)
-		words(Rect2(r.position.x+50,r.position.y,r.size.x-54,r.size.y),label,26,INK,i == fam,1)
+		mark("families",families[i],Rect2(r.position.x+6,r.position.y+14,44,44),true)
+		words(Rect2(r.position.x+50,r.position.y,r.size.x-54,r.size.y),label,26,INK,i == fam,1,2)
 		target("family%d" % i,r)
 	var shown_n: int = mini(entries.size()-page*PER_PAGE,PER_PAGE)
 	for i: int in shown_n:

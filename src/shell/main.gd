@@ -546,7 +546,7 @@ func _settle_run() -> void:
 		m2["merged"] = (merged + [key]).slice(-50)
 		if not store.save_meta(m2):
 			store.save_run(state)
-			dialog.say("Couldn't save this run's result. The run is kept and saves next time.", 8.0)
+			dialog.say("Couldn't save this run's result. The run is kept and will save next time.", 8.0)
 			return
 		meta = m2
 	store.clear_run()

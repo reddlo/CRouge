@@ -1,12 +1,12 @@
 {
  "phase": "wild",
  "top": {
-  "day": 3,
-  "step": 2,
-  "steps": 3,
-  "money": 9,
-  "high": 1,
-  "high_max": 3,
+  "day": 3.0,
+  "step": 2.0,
+  "steps": 3.0,
+  "money": 9.0,
+  "high": 1.0,
+  "high_max": 3.0,
   "sky": 0.45,
   "tonight": {
    "name": "晒两天",
@@ -15,14 +15,14 @@
   }
  },
  "shelf": {
-  "cells": 7,
+  "cells": 7.0,
   "items": [
    {
-    "uid": 1,
+    "uid": 1.0,
     "id": "gundan",
     "name": "Wooden Egg",
     "cells": 1,
-    "cell": 1,
+    "cell": 1.0,
     "tier": 1,
     "tier_name": "Level 2",
     "tags": [
@@ -49,8 +49,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 5,
-    "sell": 2,
+    "price": 5.0,
+    "sell": 2.0,
     "twin": false,
     "terms": [
      "放",
@@ -87,15 +87,15 @@
      }
     ],
     "every": "Every 3s",
-    "every_secs": 3,
+    "every_secs": 3.0,
     "badges": []
    },
    {
-    "uid": 2,
+    "uid": 2.0,
     "id": "menkan",
     "name": "Mouse Trap",
     "cells": 1,
-    "cell": 2,
+    "cell": 2.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -127,8 +127,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 3.0,
+    "sell": 1.0,
     "twin": false,
     "terms": [
      "放",
@@ -168,7 +168,7 @@
      }
     ],
     "every": "Every 5s",
-    "every_secs": 5,
+    "every_secs": 5.0,
     "badges": [
      {
       "text": "Wall",
@@ -178,11 +178,11 @@
     ]
    },
    {
-    "uid": 3,
+    "uid": 3.0,
     "id": "lengbandeng",
     "name": "Bench",
     "cells": 2,
-    "cell": 3,
+    "cell": 3.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -206,7 +206,7 @@
     ],
     "star": {
      "tier": 3,
-     "text": "At level 4, instead every 2s, if you're not heavier: add 39 to its next piece.",
+     "text": "At level 4, every 2s, if you're not heavier: add 39 to its next piece instead.",
      "on": false
     },
     "flavor": "Sit long enough and it's yours.",
@@ -219,8 +219,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 6,
-    "sell": 3,
+    "price": 6.0,
+    "sell": 3.0,
     "twin": false,
     "terms": [
      "放",
@@ -273,15 +273,15 @@
      }
     ],
     "every": "Every 8s",
-    "every_secs": 8,
+    "every_secs": 8.0,
     "badges": []
    },
    {
-    "uid": 4,
+    "uid": 4.0,
     "id": "bantongshui",
     "name": "Leaky Bucket",
     "cells": 1,
-    "cell": 5,
+    "cell": 5.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -312,8 +312,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 3.0,
+    "sell": 1.0,
     "twin": false,
     "terms": [
      "快进",
@@ -363,20 +363,20 @@
      }
     ],
     "every": "Every 3s",
-    "every_secs": 3,
+    "every_secs": 3.0,
     "badges": []
    }
   ]
  },
  "bag": {
-  "cells": 5,
+  "cells": 5.0,
   "items": [
    {
-    "uid": 5,
+    "uid": 5.0,
     "id": "danzhu",
     "name": "Marbles",
     "cells": 1,
-    "cell": 0,
+    "cell": 0.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -394,7 +394,7 @@
     ],
     "star": {
      "tier": 2,
-     "text": "At level 3, also push 11 of your inner balls out.",
+     "text": "At level 3, also push out 11 of your inner balls.",
      "on": false
     },
     "flavor": "Oh no. Not on the floor.",
@@ -407,8 +407,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 3.0,
+    "sell": 1.0,
     "twin": false,
     "terms": [
      "放",
@@ -453,7 +453,7 @@
      }
     ],
     "every": "Every 5s",
-    "every_secs": 5,
+    "every_secs": 5.0,
     "badges": []
    }
   ]
@@ -461,16 +461,16 @@
  "body": {
   "options": [
    {
-    "i": 0,
+    "i": 0.0,
     "name": "Snail Family",
     "line": "Its shell takes up the whole plank.",
     "shelf": [
      {
-      "uid": 910,
+      "uid": 910.0,
       "id": "guogai",
       "name": "Pot Lid",
       "cells": 1,
-      "cell": 1,
+      "cell": 1.0,
       "tier": 0,
       "tier_name": "Level 1",
       "tags": [],
@@ -484,7 +484,7 @@
         "limit": ""
        },
        {
-        "on": "When the item on the right unfreezes: that item drops its last piece again, up to 124.",
+        "on": "When the item on the right unfreezes: it drops its last piece again, up to 124.",
         "do": "",
         "to": "",
         "limit": ""
@@ -492,7 +492,7 @@
       ],
       "star": {
        "tier": 2,
-       "text": "At level 3, every 10s: freeze the items next to it for 3.1s. When the item on the right unfreezes: that item drops its last piece again, up to 241. When an item next to it unfreezes: each item next to it drops its last piece again, up to 241.",
+       "text": "At level 3, every 10s: freeze the items next to it for 3.1s. When the item on the right unfreezes: it drops its last piece again, up to 241. When an item next to it unfreezes: each item next to it drops its last piece again, up to 241.",
        "on": false
       },
       "flavor": "No peeking!",
@@ -505,8 +505,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 3,
-      "sell": 1,
+      "price": 3.0,
+      "sell": 1.0,
       "twin": false,
       "terms": [
        "封住",
@@ -537,7 +537,7 @@
         ]
        },
        {
-        "text": "When the item on the right unfreezes: that item drops its last piece again, up to 124.",
+        "text": "When the item on the right unfreezes: it drops its last piece again, up to 124.",
         "marks": [
          {
           "at": 27,
@@ -546,13 +546,13 @@
           "key": "封住"
          },
          {
-          "at": 48,
+          "at": 41,
           "len": 5,
           "kind": "term",
           "key": "放"
          },
          {
-          "at": 82,
+          "at": 75,
           "len": 3,
           "kind": "num"
          }
@@ -560,15 +560,15 @@
        }
       ],
       "every": "Every 10s",
-      "every_secs": 10,
+      "every_secs": 10.0,
       "badges": []
      },
      {
-      "uid": 911,
+      "uid": 911.0,
       "id": "pingsai",
       "name": "Cork",
       "cells": 1,
-      "cell": 2,
+      "cell": 2.0,
       "tier": 1,
       "tier_name": "Level 2",
       "tags": [
@@ -595,8 +595,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 5,
-      "sell": 2,
+      "price": 5.0,
+      "sell": 2.0,
       "twin": false,
       "terms": [
        "封住",
@@ -634,7 +634,7 @@
        }
       ],
       "every": "Every 8s",
-      "every_secs": 8,
+      "every_secs": 8.0,
       "badges": [
        {
         "text": "No Slow",
@@ -646,11 +646,11 @@
     ],
     "loot": [
      {
-      "uid": 0,
+      "uid": 0.0,
       "id": "louqiqiu",
       "name": "Leaky Ball",
       "cells": 1,
-      "cell": 0,
+      "cell": 0.0,
       "tier": 0,
       "tier_name": "Level 1",
       "tags": [
@@ -668,7 +668,7 @@
       ],
       "star": {
        "tier": 1,
-       "text": "At level 2, instead add a 26 bubble under their heaviest pile.",
+       "text": "At level 2: add a 26 bubble under their heaviest pile instead.",
        "on": false
       },
       "flavor": "Psssss.",
@@ -681,8 +681,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 3,
-      "sell": 1,
+      "price": 3.0,
+      "sell": 1.0,
       "twin": false,
       "terms": [
        "气泡",
@@ -721,23 +721,23 @@
        }
       ],
       "every": "Every 4s",
-      "every_secs": 4,
+      "every_secs": 4.0,
       "badges": []
      }
     ],
-    "money": 3
+    "money": 3.0
    },
    {
-    "i": 1,
+    "i": 1.0,
     "name": "Stuck Raft",
     "line": "One side is up, waiting for water.",
     "shelf": [
      {
-      "uid": 913,
+      "uid": 913.0,
       "id": "yacangshi",
       "name": "Boat Stone",
       "cells": 3,
-      "cell": 1,
+      "cell": 1.0,
       "tier": 0,
       "tier_name": "Level 1",
       "tags": [
@@ -768,8 +768,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 9,
-      "sell": 4,
+      "price": 9.0,
+      "sell": 4.0,
       "twin": false,
       "terms": [
        "放",
@@ -815,15 +815,15 @@
        }
       ],
       "every": "Every 10s",
-      "every_secs": 10,
+      "every_secs": 10.0,
       "badges": []
      },
      {
-      "uid": 914,
+      "uid": 914.0,
       "id": "yiluowan",
       "name": "Bowl Stack",
       "cells": 1,
-      "cell": 2,
+      "cell": 2.0,
       "tier": 1,
       "tier_name": "Level 2",
       "tags": [
@@ -841,7 +841,7 @@
       ],
       "star": {
        "tier": 2,
-       "text": "At level 3, instead drop a 29 block by your heaviest pile.",
+       "text": "At level 3: drop a 29 block by your heaviest pile instead.",
        "on": false
       },
       "flavor": "Please. No more bowls.",
@@ -854,8 +854,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 5,
-      "sell": 2,
+      "price": 5.0,
+      "sell": 2.0,
       "twin": false,
       "terms": [
        "放",
@@ -894,17 +894,17 @@
        }
       ],
       "every": "Every 4s",
-      "every_secs": 4,
+      "every_secs": 4.0,
       "badges": []
      }
     ],
     "loot": [
      {
-      "uid": 0,
+      "uid": 0.0,
       "id": "langtou",
       "name": "Hammer",
       "cells": 1,
-      "cell": 0,
+      "cell": 0.0,
       "tier": 1,
       "tier_name": "Level 2",
       "tags": [
@@ -922,7 +922,7 @@
       ],
       "star": {
        "tier": 2,
-       "text": "At level 3, also split 18 of their heaviest pile in and out.",
+       "text": "At level 3, also split 18 of their heaviest pile, half in and half out.",
        "on": false
       },
       "flavor": "Tall pile? Not for long.",
@@ -935,8 +935,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 5,
-      "sell": 2,
+      "price": 5.0,
+      "sell": 2.0,
       "twin": false,
       "terms": [
        "削掉",
@@ -974,23 +974,23 @@
        }
       ],
       "every": "Every 7s",
-      "every_secs": 7,
+      "every_secs": 7.0,
       "badges": []
      }
     ],
-    "money": 2
+    "money": 2.0
    },
    {
-    "i": 2,
+    "i": 2.0,
     "name": "Mosquitoes",
     "line": "Small, loud and all over the place.",
     "shelf": [
      {
-      "uid": 916,
+      "uid": 916.0,
       "id": "danzhu",
       "name": "Marbles",
       "cells": 1,
-      "cell": 1,
+      "cell": 1.0,
       "tier": 0,
       "tier_name": "Level 1",
       "tags": [
@@ -1008,7 +1008,7 @@
       ],
       "star": {
        "tier": 2,
-       "text": "At level 3, also push 11 of your inner balls out.",
+       "text": "At level 3, also push out 11 of your inner balls.",
        "on": false
       },
       "flavor": "Oh no. Not on the floor.",
@@ -1021,8 +1021,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 3,
-      "sell": 1,
+      "price": 3.0,
+      "sell": 1.0,
       "twin": false,
       "terms": [
        "放",
@@ -1067,15 +1067,15 @@
        }
       ],
       "every": "Every 5s",
-      "every_secs": 5,
+      "every_secs": 5.0,
       "badges": []
      },
      {
-      "uid": 917,
+      "uid": 917.0,
       "id": "xiangjiaopi",
       "name": "Banana Peel",
       "cells": 1,
-      "cell": 2,
+      "cell": 2.0,
       "tier": 1,
       "tier_name": "Level 2",
       "tags": [
@@ -1091,7 +1091,7 @@
         "limit": ""
        },
        {
-        "on": "Then push 8 of their heaviest middle pile in.",
+        "on": "Then push in 8 of their heaviest middle pile.",
         "do": "",
         "to": "",
         "limit": ""
@@ -1108,8 +1108,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 5,
-      "sell": 2,
+      "price": 5.0,
+      "sell": 2.0,
       "twin": false,
       "terms": [
        "推",
@@ -1160,7 +1160,7 @@
         ]
        },
        {
-        "text": "Then push 8 of their heaviest middle pile in.",
+        "text": "Then push in 8 of their heaviest middle pile.",
         "marks": [
          {
           "at": 5,
@@ -1169,18 +1169,18 @@
           "key": "推"
          },
          {
-          "at": 10,
+          "at": 13,
           "len": 1,
           "kind": "num"
          },
          {
-          "at": 30,
+          "at": 33,
           "len": 6,
           "kind": "term",
           "key": "中间"
          },
          {
-          "at": 37,
+          "at": 40,
           "len": 4,
           "kind": "term",
           "key": "一堆"
@@ -1189,17 +1189,17 @@
        }
       ],
       "every": "Every 6s",
-      "every_secs": 6,
+      "every_secs": 6.0,
       "badges": []
      }
     ],
     "loot": [
      {
-      "uid": 0,
+      "uid": 0.0,
       "id": "chuancuoxie",
       "name": "Wrong Shoes",
       "cells": 1,
-      "cell": 0,
+      "cell": 0.0,
       "tier": 0,
       "tier_name": "Level 1",
       "tags": [
@@ -1230,8 +1230,8 @@
        "mouth": "",
        "bottom": ""
       },
-      "price": 3,
-      "sell": 1,
+      "price": 3.0,
+      "sell": 1.0,
       "twin": false,
       "terms": [
        "一堆",
@@ -1263,11 +1263,11 @@
        }
       ],
       "every": "Every 8s",
-      "every_secs": 8,
+      "every_secs": 8.0,
       "badges": []
      }
     ],
-    "money": 6
+    "money": 6.0
    }
   ]
  },

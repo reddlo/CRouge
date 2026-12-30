@@ -176,9 +176,9 @@ static func unit_cases() -> Array:
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
 	if RegEx.create_from_string("up to \\+[0-9]+(\\.[0-9])?s").search(oil) == null:
 		out.append("5 大衣夹的「至多」没写杯：%s" % oil)
-	out.append_array(_both("wutan", [2], ["if it has saved weight"], [], "5"))   # 卡面第二批：换算率去掉，攒着东西就固定多封几秒
+	out.append_array(_both("wutan", [2], ["if this item saved weight"], [], "5"))   # 卡面第二批：换算率去掉，攒着东西就固定多封几秒
 	var jar := _static("wutan", 2)
-	if RegEx.create_from_string("\\+[0-9]+(\\.[0-9])?s if it has saved weight").search(jar) == null:
+	if RegEx.create_from_string("\\+[0-9]+(\\.[0-9])?s if this item saved weight").search(jar) == null:
 		out.append("5 暖水瓶的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["all fight"], ["400s", "40s"], "5"))
 	return out
@@ -321,7 +321,7 @@ static func star_cases() -> Array:
 				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
 		if not Star.star_line(id, st).is_empty():
 			out.append("5试 %s 到了★档还单列★那行" % it["name"])
-	var want := {"mopan": ["At level 3, "], "poshuipen": ["instead ", "their heaviest outer pile"], "fengtiao": ["(was "], "biandan": ["pin "]}
+	var want := {"mopan": ["At level 3, "], "poshuipen": [" instead", "their heaviest outer pile"], "fengtiao": ["(was "], "biandan": ["pin "]}
 	for name in want:
 		var t := str(Star.star_line(_id(name), 0).get("text", ""))
 		for w in want[name]:

@@ -35,7 +35,7 @@
         "coin",
         "coins"
       ],
-      "text": "Coins you still have at the start of a fight add 4 weight each, for up to 20 coins.",
+      "text": "Coins you still have at the start of a fight add 4 weight each, up to 20 coins.",
       "pic": "一摞金币压在板上",
       "group": "胜负",
       "rules": [
@@ -290,7 +290,7 @@
         "pins",
         "pinned"
       ],
-      "text": "It can't roll or be pushed, only cut. Pinned weight doesn't count for picking the heaviest pile.",
+      "text": "It can't roll or be pushed, only cut. Pinned weight doesn't count toward the heaviest pile.",
       "pic": "钉子钉住",
       "group": "动作",
       "list": "物品说明"
@@ -342,7 +342,7 @@
       "forms": [
         "bait"
       ],
-      "text": "They pick this item first.",
+      "text": "Rival items pick this first.",
       "pic": "举旗",
       "group": "标签",
       "list": "其他"
@@ -412,7 +412,7 @@
         "perk",
         "perks"
       ],
-      "text": "A bonus an item gets from something it went through. An item can have 3.",
+      "text": "A bonus an item earns along the way. An item can have 3.",
       "pic": "物品上三道印",
       "group": "物品",
       "list": "其他"
@@ -445,7 +445,7 @@
         "water rises",
         "the water"
       ],
-      "text": "After 8s the water rises every 2s. The higher it is, the easier it is to fill.",
+      "text": "After 8s the water rises every 2s. The higher it is, the easier buckets fill.",
       "pic": "水面线往上走",
       "group": "胜负",
       "rules": [
@@ -476,7 +476,7 @@
       "forms": [
         "counts"
       ],
-      "text": "Weight counts x1 in Inner, x2 in Middle and x3 in Outer. One more time or one less time changes that by 1.",
+      "text": "Weight counts x1 in Inner, x2 in Middle and x3 in Outer. If a card says 1 more time, x2 becomes x3.",
       "pic": "三段标着 ×1 ×2 ×3",
       "group": "位置",
       "list": "物品说明"
@@ -488,7 +488,7 @@
         "pushed",
         "pushes"
       ],
-      "text": "Moves a piece one zone, and past the outer zone it falls in the water. Most pushes stop at the center.",
+      "text": "Moves a piece one zone. Push it past Outer and it falls in the water. Most pushes stop at the center.",
       "pic": "箭头推一堆",
       "group": "块",
       "list": "物品说明"

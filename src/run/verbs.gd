@@ -210,7 +210,7 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 			var key := str(v).trim_prefix("$")
 			# 按存档绑的那位（旧提手的 receiver）：bind 里另记了 名字.who
 			var who := str(bind.get(key + ".who", bind.get(key, ""))) if str(v).begins_with("$") else str(v)
-			return "" if who != "" and RunPeople.available(state, who) else "%s isn't here this run" % (RunWords.who_show(who) if who != "" and not who.is_valid_int() else "The receiver")
+			return "" if who != "" and RunPeople.available(state, who) else "%s isn't here this run" % (RunWords.who_show(who) if who != "" and not who.is_valid_int() else "Who it's for")
 		"arch_free":
 			return "You're already carrying a flaw" if state["flags"].has("你.拱.占着") else ""
 		"flag":

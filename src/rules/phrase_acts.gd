@@ -230,7 +230,7 @@ static func target(act: Dictionary) -> String:
 
 ## 动作说成什么。live 是 PhraseLive 算好的「现在真会是多少」（n、resolved、why、tpl、shape、kk、k10、cells）。
 ## 返回 {text, paren, tail, pre, after}：paren 写进这个动作后面的括号，tail 用逗号接在后面（up to 40），
-## pre 是「每被快进 1 秒」这种句首，more 是同一个动作的第二件事，after 是跟在这一句后面的整句（When the slow ends, ……）。
+## pre 是「每被快进 1 秒」这种句首，more 是同一个动作的第二件事，after 是跟在这一句后面的整句（When that slow ends, ……）。
 static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	var kind: String = act["a"]
 	var who: String = act.get("who", default_who(kind))
@@ -276,7 +276,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if kind == "goo":
 		text = _goo_text(text, act, n, n_text, has_per, out)
 	if kind == "pour" and not has_per and int(cx.get("cap", 0)) > 0 and int(act.get("n", 0)) >= int(cx["cap"]) * CatalogT.POUR_MAX_PCT / 100:
-		out["paren"].append("the max")                # 一次快进不超过自己容量的九成：再升级、装配件也不会多（第五轮试玩）
+		out["paren"].append("max")                # 一次快进不超过自己容量的九成：再升级、装配件也不会多（第五轮试玩）
 	if kind == "push" and act.get("over", 0) and str(act.get("pile", {}).get("seg", "any")) != "near":
 		out["paren"].append("even past the center")   # 别的推到中心就停，这几件能一直推到另一边
 	if act.get("slip", 0):
@@ -304,8 +304,6 @@ static func _template(act: Dictionary, live: Dictionary, pa: Dictionary, n: int,
 		key = "card_sink"                            # 外侧再往外推就掉水（校尺念读：「推向外侧」读不懂）
 	elif kind == "push" and act.get("over", 0) and str(act.get("pile", {}).get("seg", "")) == "near":
 		key = "card_over"                            # 内侧的再往里推，就过中心到另一边了
-	elif kind == "push" and str(act.get("pile", {}).get("seg", "") if act.get("pile", {}) is Dictionary else "") == "here":
-		key = "card_far"                             # 「below in」连着读不通：方向写在前面
 	elif act.get("side", "") == "opp" and pa.has("card_opp"):
 		key = "card_opp"
 	elif act.get("pull", 0):
@@ -320,8 +318,6 @@ static func _template(act: Dictionary, live: Dictionary, pa: Dictionary, n: int,
 		key = "card_all"                             # v 9999 就是全部
 	elif kind == "dump" and who != "self":
 		key = "card_other"
-	elif kind == "dump" and cx.get("saves", false):
-		key = "card_it"                              # 卡上写着 save、eat 的：全放下来就说 drop it all（22 第 2 节）
 	elif who == "self" and pa.has("card_self"):
 		key = "card_self"
 	elif has_per and not act.has("k10") and not act.has("top") and act["per"] != "cups":
@@ -342,8 +338,8 @@ static func _fill(tpl: String, act: Dictionary, live: Dictionary, n: int, n_text
 	if kind in ["gas", "puff"] and act.get("seg", "") == "spread":
 		var sides := "your" if act.get("side", "opp") == "own" else "their"
 		if n_text.is_valid_float() and kind == "gas":
-			return "add 3 bubbles under all 3 of %s zones, %s total" % [sides, n_text]
-		return "add 3 bubbles worth %s under all 3 of %s zones" % ["all saved weight" if kind == "puff" else n_text, sides]
+			return "add 3 bubbles, one under each of %s zones, %s total" % [sides, n_text]
+		return "add 3 bubbles worth %s, one under each of %s zones" % ["all saved weight" if kind == "puff" else n_text, sides]
 	var many := is_many(who)
 	var from: String = act.get("from", "front")
 	var subject := item_mine(who) if kind == "drain" else item_name(who)
@@ -389,7 +385,7 @@ static func _goo_text(text: String, act: Dictionary, n: int, n_text: String, has
 		if n >= cap:                                  # 底数已经到顶：再按攒的、按金币加也不会更久
 			out["paren"].clear()
 			out["tail"].clear()
-			out["paren"].append("the max")
+			out["paren"].append("max")
 		else:
 			out["paren"].append("%ss at most, the rest drops as mud" % cap_text)
 		return text
@@ -398,11 +394,11 @@ static func _goo_text(text: String, act: Dictionary, n: int, n_text: String, has
 		if spill > 0:
 			out["more"] = "drop %d mud" % spill
 		else:
-			out["paren"].append("the max")
+			out["paren"].append("max")
 	if act.get("keep", 0):                           # 写了 keep 的：减速结束时在我方放一团（统筹 12-27）
 		var w := T.fdiv(rule("goo_w_per_sec") * mini(n, cap) * tier_pct, 100 * 10)
 		if w > 0:
-			out["after"].append("When the slow ends, drop %d mud" % w)
+			out["after"].append("When that slow ends, drop %d mud" % w)
 	return text
 
 
@@ -457,7 +453,7 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int, pa: Dicti
 	if act.has("k10"):
 		out["paren"].append(str(words["k"]).replace("{k}", _k_text(act, live, u)))
 	elif act.has("top") and per_key == "stash" and int(act["take_pct"]) >= FLAT_TAKE:
-		out["paren"].append("+%s%s if it has saved weight" % [unit(int(act["top"]), u), unit_word(u)])
+		out["paren"].append("+%s%s if this item saved weight" % [unit(int(act["top"]), u), unit_word(u)])
 		return out
 	elif act.has("top"):
 		out["paren"].append(_take_text(words, int(act["take_pct"]), u))

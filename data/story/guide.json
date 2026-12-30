@@ -21,7 +21,7 @@
       "when": "hooks",
       "point": "shelf.last",
       "note": true,
-      "text": "{n} hooks today. You get one more each day.",
+      "text": "{n} slots today. You get one more each day.",
       "done": [
         "go"
       ]
@@ -51,7 +51,7 @@
       "when": "can_buy",
       "point": "goods",
       "then": "buy",
-      "text": "Tap an item to read it, then buy it.",
+      "text": "Click an item to read it, then buy it.",
       "done": [
         "buy"
       ],
@@ -86,7 +86,7 @@
       "when": "always",
       "point": "tonight",
       "seen": "panel:tonight",
-      "text": "Tap Rival to see who you fight tonight.",
+      "text": "Click Rival to see who you fight tonight.",
       "done": [
         "go"
       ],
@@ -117,7 +117,7 @@
       "when": "foe_items",
       "point": "foe",
       "seen": "zone:foe",
-      "text": "Tonight's rival. Tap its item to read it.",
+      "text": "Tonight's rival. Click its item to read it.",
       "done": [
         "fight"
       ],
@@ -219,7 +219,7 @@
       "when": "has_delivery",
       "point": "quests",
       "seen": "panel:quests",
-      "text": "Tap Deliveries to see where it goes.",
+      "text": "Click Deliveries to see where it goes.",
       "done": [
         "go"
       ],
@@ -281,9 +281,9 @@
   "lesson": {
     "about": "开场小课（23-tutorial 第一节）里 Mat 说的话，按出现的先后。{n} 是那一段的倍数。",
     "say": {
-      "hang": "I'm stuck under here. Drag that up to a hook for me.",
+      "hang": "I'm stuck under here. Drag that up to a slot for me.",
       "wait": "Now don't touch it. Watch it fill up.",
-      "works": "See? It works by itself. All you do is pick the hook.",
+      "works": "See? It works by itself. All you do is pick the slot.",
       "same": "I had one more. It's on the other side now.",
       "even": "Same weight on both sides, so the board stays flat. Now drag yours to the far end.",
       "still_even": "Still even. Go farther out.",
@@ -297,7 +297,7 @@
       "watch_bucket": "Now watch your bucket.",
       "two": "That's two. One more.",
       "three": "That's three. You win.",
-      "miss": "Drop it on a hook."
+      "miss": "Drop it in a slot."
     }
   },
   "coach": {

@@ -3,7 +3,7 @@ class_name RunMorning
 ## 存在状态的 morning 里，界面看完发 {"do":"morning_read"} 才清（契约四第三轮补充）。
 
 const LINES := {
-	"merge": ["Merge", "Put two of the same together to make one, a level higher."],
+	"merge": ["Merge", "Put two of the same together to make one a level higher."],
 	"nest": ["Put inside", "A big item can hold a small one. Deliveries go there too."],
 	"plank": ["Planks", "Pick one in the morning. It stays for the whole run."],
 	"lining": ["Parts", "Fit it on an item to change what it does."],

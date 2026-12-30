@@ -2,9 +2,63 @@ class_name RunOldText
 ## 中文版存下来的一局里还躺着整句中文（路口卡、店里那句、往局的自己说的话……）。
 ## 读档时过一遍：凡是带中文的句子，按编号重新拼；拼不出就去掉那一句（22 号第 6 节：存档里只认编号）。
 ## 编号字段（who、place、kind、flags、fams……）照旧是中文，一个不动，判断「带不带中文」也不看它们。不动随机数。
-## 只改中文版存的档（content 末尾没有 RunFlow.LANG_MARK）；新版存的一个字不动。
+## 中文那一套只改中文版存的档（content 末尾没有 RunFlow.LANG_MARK）。
+## 英文版早几版存的整句按 RESTATE 换成现在的句式：只认那几种句子，别的字、编号、数一个不动。
 
 static var _cjk: RegEx = RegEx.create_from_string("[\\x{3000}-\\x{303f}\\x{3400}-\\x{9fff}\\x{ff00}-\\x{ffef}]")
+
+
+## 换过的英文句式：旧写法 → 现在的写法（卡片、木板、对手的招、店铺特色、排着的话）。
+const RESTATE := [
+	["\\b([Pp])ush ([0-9]+ of [^.:()]*?)(?: (in|out))(?=[.,) ]|$)(?! the)", "$1ush $3 $2"],
+	["\\b(pushes|pulls) (your [a-z ]*?pile) in\\b(?! the)", "$1 in $2"],
+	["\\bdrop it all as ", "drop all saved weight as "],
+	["\\b(split [0-9]+ of [^.:()]*?),? in and out\\b", "$1, half in and half out"],
+	["half goes in and half goes out", "half in and half out"],
+	["add 3 bubbles under all 3 of (their|your) zones", "add 3 bubbles, one under each of $1 zones"],
+	["(add 3 bubbles worth [a-z ]+?) under all 3 of (their|your) zones", "$1, one under each of $2 zones"],
+	["^(At level [0-9]), instead ((?:when|every|for|at the) [^:]*: .*?)(?= \\(|, up to |, once per fight|\\.$)", "$1, $2 instead"],
+	["^(At level [0-9]), instead ([a-z0-9][^:]*?)(?= \\(|, up to |, once per fight|\\.$)", "$1: $2 instead"],
+	["\\bper 1s of it\\b", "for each second of it"],
+	["\\(the max\\)", "(max)"],
+	["[Ii]f your heaviest pile is big enough", "If that pile is big enough"],
+	["When the slow ends", "When that slow ends"],
+	["piece shaped like the heaviest", "piece matching the heaviest"],
+	["s if it has saved weight\\)", "s if this item saved weight)"],
+	["(At level [0-9], )by day, (get 1 coin the next morning)", "$1$2"],
+	["By day: get 1 coin the next morning", "Get 1 coin the next morning"],
+	["^(Has more|More) Skipping items", "$1 Time Skips items"],
+	["^(Has more|More) Big Hits items", "$1 Saving Up items"],
+	["It's (.+?) that we stayed because we LIKE rain", "We voted $1 that we stayed because we LIKE rain"],
+]
+static var _restate_rx: Array = RESTATE.map(func(p): return [RegEx.create_from_string(p[0]), p[1]])
+
+
+static func restate(t: String) -> String:
+	for p in _restate_rx:
+		t = (p[0] as RegEx).sub(t, p[1], true)
+	return t
+
+
+## 整份存档走一遍；带标色的那种 {text, marks}，字变了标色跟着重算。
+static func _restate_all(v: Variant) -> void:
+	if v is Array:
+		for i in v.size():
+			if v[i] is String:
+				v[i] = restate(v[i])
+			else:
+				_restate_all(v[i])
+	elif v is Dictionary:
+		for k in v:
+			if v[k] is String:
+				if not ID_KEYS.has(str(k)):
+					var now := restate(v[k])
+					if now != v[k]:
+						v[k] = now
+						if str(k) == "text" and v.get("marks") is Array and (v["marks"] as Array).all(func(m): return m is Dictionary and m.has("at")):
+							v["marks"] = Phrase.marks_of(now)
+			else:
+				_restate_all(v[k])
 
 
 static func has_cjk(v: Variant) -> bool:
@@ -48,6 +102,7 @@ static func past_name(who: String) -> String:
 
 ## 一局。就地改。改过一回就记上标记，下回不再动。
 static func run(s: Dictionary) -> void:
+	_restate_all(s)
 	if not is_old(s):
 		return
 	s["content"] = str(s.get("content", "")) + RunFlow.LANG_MARK
@@ -80,6 +135,7 @@ static func run(s: Dictionary) -> void:
 
 ## 跨局记录里的往局阵容、带到下一局的话。
 static func meta(m: Dictionary) -> void:
+	_restate_all(m)
 	if not is_old(m):
 		return
 	m["content"] = str(m.get("content", "")) + RunFlow.LANG_MARK

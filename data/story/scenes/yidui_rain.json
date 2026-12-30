@@ -104,7 +104,7 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "Remember the rain last night? None of us rolled away! It's {vote:21} that we stayed because we LIKE rain!"
+            "text": "Remember the rain last night? None of us rolled away! We voted {vote:21} that we stayed because we LIKE rain!"
           }
         }
       ]

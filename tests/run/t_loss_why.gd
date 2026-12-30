@@ -110,4 +110,4 @@ func _wording() -> void:
 		h["cell"] = cell
 		s["shelf"].append(h)
 	var text := str(RunLossTip._merge(s).get("text", ""))
-	ok(text == "Try this: you have Flat Stone twice. Merge them.", "合成那条的说法：%s" % text)
+	ok(text == "Try this: you have a second Flat Stone. Merge them.", "合成那条的说法：%s" % text)

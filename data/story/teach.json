@@ -34,7 +34,7 @@
     "margin": {
       "rule": true,
       "name": "Filling buckets",
-      "text": "Your buckets only reach the water if you're heavier by enough. As the water rises, you need less and less.",
+      "text": "Your buckets only reach the water if you lead by enough. As the water rises, you need less and less.",
       "pic": "One side of the seesaw is down and its bucket just touches the water",
       "try": ""
     },
@@ -49,7 +49,7 @@
     "help": {
       "rule": true,
       "name": "Helping neighbors",
-      "text": "Help a neighbor and its shop is 1 coin cheaper until tomorrow night. By Night 3, the one you help most picks a new kind of item.",
+      "text": "Help a neighbor and its shop is 1 coin cheaper until tomorrow night. By Night 3, the one you help most picks a new kind of item for the shops.",
       "pic": "Neighbors with marks next to them, and the one with the most is lit up",
       "try": ""
     }

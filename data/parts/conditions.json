@@ -15,7 +15,7 @@
 "seg_tip":{"cn":"自己在外侧时","card":"if it's in the outer zone"},
 "opp_heavier":{"cn":"对方比我方重时","card":"if they weigh more"},
 "front_stuck":{"cn":"正对面的物品被减速或封住时","from":"物品一","card":"if the item across is slowed or frozen"},
-"tall":{"cn":"我方最重的一堆够高时","from":"物品一","card":"if your heaviest pile is big enough"},
+"tall":{"cn":"我方最重的一堆够高时","from":"物品一","card":"if that pile is big enough"},
 "front_light":{"cn":"正对面的物品离触发还早时","from":"物品二","card":"if the item across is less than half ready"},
 "counting_me":{"cn":"我方正在装水时","from":"物品二","card":"while you fill a bucket"},
 "belly_item":{"cn":"里面装着物品时","from":"物品三","card":"if an item is inside"},

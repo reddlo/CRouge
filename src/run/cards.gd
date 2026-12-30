@@ -19,7 +19,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"belly": null, "dents": dents(h), "patched": {"mouth": null, "bottom": null, "lining": null},
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),
 		"sell": int(extra.get("sell", RunEconomy.sell_value(h))),
-		"sell_note": "You get back %s from inside" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
+		"sell_note": "You get %s back from inside" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
 		"partners": extra.get("partners", []),
 	}
 	# 没上架的卡也走引擎同一个出口（Phrase.card_of），说法和 terms 跟架上实算卡一致（契约四 2.3 补充）

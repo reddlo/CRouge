@@ -58,7 +58,7 @@
       "person": "天快黑了才办事",
       "daodao": {
         "who": "倒倒",
-        "text": "Late Riser. It only works when it's almost night. Say the word and I take it off. Tell me who gets it."
+        "text": "Late Riser. It only works when it's almost night. Say the word and I'll take it off. Tell me who gets it."
       }
     },
     {
@@ -108,7 +108,7 @@
       "person": "得有人先给，它才有话",
       "daodao": {
         "who": "倒倒",
-        "text": "No Timer. Somebody has to skip it ahead first. Give me two coins first, and I'll say you got it going."
+        "text": "No Timer. Something has to skip it ahead first. Give me two coins, and I'll say you got it going."
       }
     },
     {
@@ -134,11 +134,11 @@
     {
       "n": 14,
       "nick": "Every Third Off",
-      "clause": "Rests after every 3 triggers.",
+      "clause": "Rests every 3rd time it triggers.",
       "person": "每见三面，失约一面",
       "daodao": {
         "who": "倒倒",
-        "text": "Every Third Off. Three triggers, then a rest. Whoever gets it skips every third visit. You remember that."
+        "text": "Every Third Off. Two triggers, then a rest. Whoever gets it skips every third visit. You remember that."
       }
     }
   ]

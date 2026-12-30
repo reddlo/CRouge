@@ -49,7 +49,7 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "At level 3, instead freeze their 2 fastest items for 6.6s.",
+      "text": "At level 3: freeze their 2 fastest items for 6.6s instead.",
       "on": false
      },
      "flavor": "Closed. Don't look.",
@@ -202,7 +202,7 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "At level 2, instead drop a 20 ball (one zone out if you're heavier).",
+     "text": "At level 2: drop a 20 ball instead (one zone out if you're heavier).",
      "on": false
     },
     "flavor": "Tell it to go. It goes.",

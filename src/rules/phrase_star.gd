@@ -2,7 +2,7 @@
 ## 差别只有一处的写一句短的：
 ## - 多出来的口：「At level 3, also every 2s: freeze ……」
 ## - 原有的口多了动作：「At level 3, also pin ……」
-## - 原有的动作换了对象或做法：「At level 3, instead push ……」
+## - 原有的动作换了对象或做法：「At level 3: push in …… instead.」
 ## - 做法一样、力道另给了的：「At level 3, drop a 101 block (was 72)」
 ## - 原有的数变小、但多了同样的事：「At level 3, every 5s in total: freeze …… for 1.8s」（按一轮算，每 2 秒那条算进去）
 ## 差别不止一处，或者有去掉的：直接写那一级的完整效果「At level 3, every 8s: ……」。
@@ -47,10 +47,12 @@ static func star_line(id: String, tier: int) -> Dictionary:
 		var full := " ".join(PhraseT.item_card(id, st).get("says", []).map(func(x): return str(x["text"])))
 		text = head + full.substr(0, 1).to_lower() + full.substr(1)
 	elif uniq.size() == 1:
-		text = head + uniq[0]
+		text = head + uniq[0] if not uniq[0].contains(" instead") or uniq[0].contains(": ") else "At level %d: %s" % [st + 1, uniq[0]]
 	else:                                               # 打的时候一模一样：★是白天的事，只有物品表那句
-		var day: String = load("res://src/systems/day.gd").card_line(id, st).trim_prefix("By day: ")
-		text = (head + "by day, " + day) if day != "" else ""
+		var day: String = load("res://src/systems/day.gd").card_line(id, st)
+		if day.begins_with("By day: "):
+			day = "by day, " + day.trim_prefix("By day: ")
+		text = (head + day.substr(0, 1).to_lower() + day.substr(1)) if day != "" else ""
 	return {"tier": st, "text": text, "terms": PhraseT.term_hits([{"on": text}])}
 
 
@@ -105,7 +107,7 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 			if not taken.has(m):
 				gone.append(a.acts[m])
 		if not changed.is_empty():
-			out.append("instead " + _say(ab, changed, false))
+			out.append(_instead(_say(ab, changed, false)))
 		if not extra.is_empty():
 			out.append(_also(_say(ab, extra, false)))
 		if not gone.is_empty():
@@ -125,7 +127,7 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 				break
 		if twin != null:
 			old.erase(twin)
-			out.append("instead " + _say(ab, ab.acts, true))
+			out.append(_instead(_say(ab, ab.acts, true)))
 		else:
 			out.append(_also(_say(ab, ab.acts, true)))
 	if not old.is_empty():
@@ -144,6 +146,12 @@ static func _no_num(t: String) -> String:
 ## 「also drop a 44 block」；「the item on the right ……」这种换了主语的不加 also。
 static func _also(t: String) -> String:
 	return "also " + t if A.is_order(t) else t
+
+
+## 换了对象或做法：instead 放在这句话的末尾，括号和次数限制的前面。
+static func _instead(t: String) -> String:
+	var m := RegEx.create_from_string(" \\(|, up to |, once per fight|\\.$").search(t)
+	return t + " instead" if m == null else t.substr(0, m.get_start()) + " instead" + t.substr(m.get_start())
 
 
 ## 「(was 49)」：前面已经是括号收尾的，接在逗号后面，不再开第二个括号。

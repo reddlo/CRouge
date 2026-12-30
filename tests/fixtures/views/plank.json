@@ -429,7 +429,7 @@
      ],
      "lines": [
       {
-       "on": "Every 9s: push 150 of their heaviest middle or outer pile in.",
+       "on": "Every 9s: push in 150 of their heaviest middle or outer pile.",
        "do": "",
        "to": "",
        "limit": ""
@@ -444,7 +444,7 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "At level 3, instead push 297 of their heaviest pile in.",
+      "text": "At level 3: push in 297 of their heaviest pile instead.",
       "on": false
      },
      "flavor": "No brakes!",
@@ -461,7 +461,7 @@
      "partners": [],
      "says": [
       {
-       "text": "Every 9s: push 150 of their heaviest middle or outer pile in.",
+       "text": "Every 9s: push in 150 of their heaviest middle or outer pile.",
        "marks": [
         {
          "at": 6,
@@ -475,24 +475,24 @@
          "key": "推"
         },
         {
-         "at": 15,
+         "at": 18,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 37,
+         "at": 40,
          "len": 6,
          "kind": "term",
          "key": "中间"
         },
         {
-         "at": 47,
+         "at": 50,
          "len": 5,
          "kind": "term",
          "key": "外侧"
         },
         {
-         "at": 53,
+         "at": 56,
          "len": 4,
          "kind": "term",
          "key": "一堆"
@@ -841,7 +841,7 @@
     {
      "says": [
       {
-       "text": "Every 9s: push 150 of their heaviest middle or outer pile in.",
+       "text": "Every 9s: push in 150 of their heaviest middle or outer pile.",
        "marks": [
         {
          "at": 6,
@@ -855,24 +855,24 @@
          "key": "推"
         },
         {
-         "at": 15,
+         "at": 18,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 37,
+         "at": 40,
          "len": 6,
          "kind": "term",
          "key": "中间"
         },
         {
-         "at": 47,
+         "at": 50,
          "len": 5,
          "kind": "term",
          "key": "外侧"
         },
         {
-         "at": 53,
+         "at": 56,
          "len": 4,
          "kind": "term",
          "key": "一堆"
@@ -904,7 +904,7 @@
      ],
      "lines": [
       {
-       "on": "Every 9s: push 150 of their heaviest middle or outer pile in.",
+       "on": "Every 9s: push in 150 of their heaviest middle or outer pile.",
        "do": "",
        "to": "",
        "limit": ""
@@ -1348,7 +1348,7 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "At level 2, instead freeze their next item to trigger for 4.9s.",
+     "text": "At level 2: freeze their next item to trigger for 4.9s instead.",
      "on": false
     },
     "flavor": "Fits any big mouth.",

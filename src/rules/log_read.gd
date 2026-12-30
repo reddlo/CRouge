@@ -170,6 +170,8 @@ static func _say_board(ev: Dictionary, k: String, n: int, o: String) -> String:
 	var x: Dictionary = ev.get("x", {})
 	if k == "减" and str(x.get("how", "")) == "漏" and n > 0:
 		return ("Your bubbles leaked, so you're %d heavier." if o.get_slice("/", 0) == "0" else "Their bubbles leaked, so they're %d heavier.") % n
+	if k == "移" and str(x.get("how", "")) == "滚" and n > 0:   # 跷跷板歪了，球自己滚
+		return _rolled(o, str(x.get("to", "")), n)
 	if k == "离":                                       # 装满的桶不会丢（第四轮试玩）
 		var t := "%s bucket left the water and spilled." % ("Your" if o == "0" else "Their")
 		return t if n <= 0 else t + (" The full one is safe." if n == 1 else " The %d full ones are safe." % n)
@@ -188,6 +190,14 @@ static func _say_board(ev: Dictionary, k: String, n: int, o: String) -> String:
 		"钉子没崩完":
 			return "The nails held. They win."
 	return ""
+
+
+## 「Your balls rolled out, 24 weight.」
+static func _rolled(from: String, to: String, n: int) -> String:
+	var whose := "Your" if from.get_slice("/", 0) == "0" else "Their"
+	if from.get_slice("/", 0) != to.get_slice("/", 0):
+		return "%s balls rolled over to %s side, %d weight." % [whose, "your" if to.get_slice("/", 0) == "0" else "their", n]
+	return "%s balls rolled %s, %d weight." % [whose, _way(from, to, false), n]
 
 
 static func _say_drop(log: Array, i: int, who: String, actor: String) -> String:

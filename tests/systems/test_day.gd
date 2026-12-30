@@ -128,7 +128,7 @@ func test_deliver_echo(t) -> void:
 
 func test_card_line(t) -> void:
 	t.eq(DY.card_line("cunqianguan", 0), "By day: get 1 coin every morning.", "固定的")
-	t.eq(DY.card_line("jishugun", 0), "By day: get 1 coin the next morning for every 2 times the seesaw tips, up to 3 coins.", "按数算的")
+	t.eq(DY.card_line("jishugun", 0), "Get 1 coin the next morning for every 2 times the seesaw tips, up to 3 coins.", "按数算的")
 	t.eq(DY.card_line("taojinpan", 0), "", "没到★不写")
 	t.eq(DY.card_line("gundan", 0), "", "没有白天的事")
 	t.ok(DY.card_line("tiegongji", 3).contains("first reroll each day is free"), "★那条")

@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "Drip, the leaky dish, stares at your shelf. You kept two deliveries all night, and you didn't lose any of them.",
+  "stage": "Drip, the leaky dish, stares at your shelf. You kept two deliveries all night, and you didn't lose either of them.",
   "bind": {
     "held": {
       "pick": "first",

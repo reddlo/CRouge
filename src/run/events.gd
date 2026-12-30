@@ -96,13 +96,16 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid, state)
+	# 挂在外面的（竹筏多接的那件）写 off，装在里面的写 out of
+	var off: bool = state.get("quests", []).any(func(r): return int(r.get("uid", -1)) == uid and str(r.get("id", "")) == qid and bool(r.get("hook", false)))
+	var take := "Take it off {x}" if off else "Take it out of {x}"
 	var keep := {"text": "Keep it and deliver later", "need": [], "now": [], "reply": null, "help": false, "mark": "(You keep the delivery)"}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
 		var cs: Array = []
 		for who in state.get("cast", []):
 			if RunPeople.available(state, str(who)):
-				cs.append({"text": "Take it off {x} and give it to %s" % RunWords.who_show(str(who)), "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
+				cs.append({"text": take + " and give it to %s" % RunWords.who_show(str(who)), "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
 		return {"id": "deliver", "title": "Delivery", "cast": [""], "stage": "Anyone here can take this: %s." % q.get("name", ""),
 			"lines": [], "choices": cs + [keep]}
 	var to := str(recipient(state, q, "")["to"])
@@ -110,7 +113,7 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 		"stage": "%s is at the door. It spots your delivery: %s." % [RunWords.who_show(to), q.get("name", "")],
 		"lines": [],  # 路上说的 carry 不拿来开场：人站在收件人门口，先开口的该是收件人（剧情线第三轮）
 		"choices": [
-			{"text": "Take it off {x} and hand it over", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
+			{"text": take + " and hand it over", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
 
 
 ## 收件人：任选时用玩家挑的那位；否则 RunMap.recipient（不在场按 to_else 换人，用他那份话）。

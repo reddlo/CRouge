@@ -1,12 +1,12 @@
 {
  "phase": "shop",
  "top": {
-  "day": 6,
-  "step": 2,
-  "steps": 3,
-  "money": 37,
-  "high": 2,
-  "high_max": 3,
+  "day": 6.0,
+  "step": 2.0,
+  "steps": 3.0,
+  "money": 37.0,
+  "high": 2.0,
+  "high_max": 3.0,
   "sky": 0.71,
   "tonight": {
    "name": "You, run 2",
@@ -15,14 +15,14 @@
   }
  },
  "shelf": {
-  "cells": 9,
+  "cells": 9.0,
   "items": [
    {
-    "uid": 11,
+    "uid": 11.0,
     "id": "menkan",
     "name": "Mouse Trap",
     "cells": 1,
-    "cell": 1,
+    "cell": 1.0,
     "tier": 2,
     "tier_name": "Level 3",
     "tags": [
@@ -62,8 +62,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 7,
-    "sell": 3,
+    "price": 7.0,
+    "sell": 3.0,
     "twin": false,
     "terms": [
      "放",
@@ -130,7 +130,7 @@
      }
     ],
     "every": "Every 5s",
-    "every_secs": 5,
+    "every_secs": 5.0,
     "badges": [
      {
       "text": "Wall",
@@ -140,11 +140,11 @@
     ]
    },
    {
-    "uid": 12,
+    "uid": 12.0,
     "id": "gundan",
     "name": "Wooden Egg",
     "cells": 1,
-    "cell": 2,
+    "cell": 2.0,
     "tier": 3,
     "tier_name": "Level 4",
     "tags": [
@@ -171,8 +171,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 9,
-    "sell": 4,
+    "price": 9.0,
+    "sell": 4.0,
     "twin": false,
     "terms": [
      "放",
@@ -209,15 +209,15 @@
      }
     ],
     "every": "Every 3s",
-    "every_secs": 3,
+    "every_secs": 3.0,
     "badges": []
    },
    {
-    "uid": 13,
+    "uid": 13.0,
     "id": "yaxiangdi",
     "name": "Treasure Chest",
     "cells": 2,
-    "cell": 3,
+    "cell": 3.0,
     "tier": 1,
     "tier_name": "Level 2",
     "tags": [
@@ -233,7 +233,7 @@
       "limit": ""
      },
      {
-      "on": "When they fill bucket 2: drop it all as a block in the outer zone.",
+      "on": "When they fill bucket 2: drop all saved weight as a block in the outer zone.",
       "do": "",
       "to": "",
       "limit": ""
@@ -241,7 +241,7 @@
     ],
     "star": {
      "tier": 2,
-     "text": "At level 3, every 5s: save 75 weight. When they fill bucket 1: drop it all as a block in the outer zone.",
+     "text": "At level 3, every 5s: save 75 weight. When they fill bucket 1: drop all saved weight as a block in the outer zone.",
      "on": false
     },
     "flavor": "Only for big trouble.",
@@ -270,8 +270,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 8,
-    "sell": 4,
+    "price": 8.0,
+    "sell": 4.0,
     "twin": false,
     "terms": [
      "攒",
@@ -312,7 +312,7 @@
       ]
      },
      {
-      "text": "When they fill bucket 2: drop it all as a block in the outer zone.",
+      "text": "When they fill bucket 2: drop all saved weight as a block in the outer zone.",
       "marks": [
        {
         "at": 15,
@@ -332,13 +332,25 @@
         "key": "放"
        },
        {
-        "at": 42,
+        "at": 34,
+        "len": 5,
+        "kind": "term",
+        "key": "攒"
+       },
+       {
+        "at": 40,
+        "len": 6,
+        "kind": "term",
+        "key": "重量"
+       },
+       {
+        "at": 52,
         "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 55,
+        "at": 65,
         "len": 5,
         "kind": "term",
         "key": "外侧"
@@ -347,15 +359,15 @@
      }
     ],
     "every": "Every 5s",
-    "every_secs": 5,
+    "every_secs": 5.0,
     "badges": []
    },
    {
-    "uid": 14,
+    "uid": 14.0,
     "id": "hulupiao",
     "name": "Easel",
     "cells": 2,
-    "cell": 5,
+    "cell": 5.0,
     "tier": 1,
     "tier_name": "Level 2",
     "tags": [
@@ -373,7 +385,7 @@
     ],
     "star": {
      "tier": 2,
-     "text": "At level 3, instead copy the item across from it at 130% power.",
+     "text": "At level 3: copy the item across from it at 130% power instead.",
      "on": false
     },
     "flavor": "Hold still, please.",
@@ -386,8 +398,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 8,
-    "sell": 4,
+    "price": 8.0,
+    "sell": 4.0,
     "twin": false,
     "terms": [
      "复制",
@@ -438,15 +450,15 @@
      }
     ],
     "every": "Every 7s",
-    "every_secs": 7,
+    "every_secs": 7.0,
     "badges": []
    },
    {
-    "uid": 15,
+    "uid": 15.0,
     "id": "jixingzi",
     "name": "Big Bell",
     "cells": 2,
-    "cell": 7,
+    "cell": 7.0,
     "tier": 2,
     "tier_name": "Level 3",
     "tags": [
@@ -479,8 +491,8 @@
      "mouth": "Mouse Trap trigger",
      "bottom": "Leaky Bucket effect"
     },
-    "price": 10,
-    "sell": 5,
+    "price": 10.0,
+    "sell": 5.0,
     "twin": false,
     "terms": [
      "放",
@@ -545,15 +557,15 @@
      }
     ],
     "every": "Every 7s",
-    "every_secs": 7,
+    "every_secs": 7.0,
     "badges": []
    },
    {
-    "uid": 16,
+    "uid": 16.0,
     "id": "qiaomenzhuan",
     "name": "Bricks",
     "cells": 1,
-    "cell": 9,
+    "cell": 9.0,
     "tier": 1,
     "tier_name": "Level 2",
     "tags": [
@@ -586,8 +598,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 5,
-    "sell": 2,
+    "price": 5.0,
+    "sell": 2.0,
     "twin": false,
     "terms": [
      "放",
@@ -653,20 +665,20 @@
      }
     ],
     "every": "Every 6s",
-    "every_secs": 6,
+    "every_secs": 6.0,
     "badges": []
    }
   ]
  },
  "bag": {
-  "cells": 5,
+  "cells": 5.0,
   "items": [
    {
-    "uid": 21,
+    "uid": 21.0,
     "id": "danzhu",
     "name": "Marbles",
     "cells": 1,
-    "cell": 0,
+    "cell": 0.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -684,7 +696,7 @@
     ],
     "star": {
      "tier": 2,
-     "text": "At level 3, also push 11 of your inner balls out.",
+     "text": "At level 3, also push out 11 of your inner balls.",
      "on": false
     },
     "flavor": "Oh no. Not on the floor.",
@@ -697,8 +709,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 3.0,
+    "sell": 1.0,
     "twin": false,
     "terms": [
      "放",
@@ -743,15 +755,15 @@
      }
     ],
     "every": "Every 5s",
-    "every_secs": 5,
+    "every_secs": 5.0,
     "badges": []
    },
    {
-    "uid": 22,
+    "uid": 22.0,
     "id": "danzhu",
     "name": "Marbles",
     "cells": 1,
-    "cell": 0,
+    "cell": 0.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -769,7 +781,7 @@
     ],
     "star": {
      "tier": 2,
-     "text": "At level 3, also push 11 of your inner balls out.",
+     "text": "At level 3, also push out 11 of your inner balls.",
      "on": false
     },
     "flavor": "Oh no. Not on the floor.",
@@ -782,8 +794,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 3.0,
+    "sell": 1.0,
     "twin": true,
     "terms": [
      "放",
@@ -828,15 +840,15 @@
      }
     ],
     "every": "Every 5s",
-    "every_secs": 5,
+    "every_secs": 5.0,
     "badges": []
    },
    {
-    "uid": 23,
+    "uid": 23.0,
     "id": "zhugao",
     "name": "Long Pole",
     "cells": 1,
-    "cell": 0,
+    "cell": 0.0,
     "tier": 1,
     "tier_name": "Level 2",
     "tags": [
@@ -846,7 +858,7 @@
     "fam": "晃",
     "lines": [
      {
-      "on": "Every 6s: push 58 of their heaviest middle or outer pile in.",
+      "on": "Every 6s: push in 58 of their heaviest middle or outer pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -854,7 +866,7 @@
     ],
     "star": {
      "tier": 3,
-     "text": "At level 4, instead push 111 of their heaviest pile in.",
+     "text": "At level 4: push in 111 of their heaviest pile instead (even past the center).",
      "on": false
     },
     "flavor": "One push. Come on over.",
@@ -867,8 +879,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 5,
-    "sell": 2,
+    "price": 5.0,
+    "sell": 2.0,
     "twin": false,
     "terms": [
      "推",
@@ -880,7 +892,7 @@
     "day_line": "",
     "says": [
      {
-      "text": "Every 6s: push 58 of their heaviest middle or outer pile in.",
+      "text": "Every 6s: push in 58 of their heaviest middle or outer pile.",
       "marks": [
        {
         "at": 6,
@@ -894,24 +906,24 @@
         "key": "推"
        },
        {
-        "at": 15,
+        "at": 18,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 36,
+        "at": 39,
         "len": 6,
         "kind": "term",
         "key": "中间"
        },
        {
-        "at": 46,
+        "at": 49,
         "len": 5,
         "kind": "term",
         "key": "外侧"
        },
        {
-        "at": 52,
+        "at": 55,
         "len": 4,
         "kind": "term",
         "key": "一堆"
@@ -920,15 +932,15 @@
      }
     ],
     "every": "Every 6s",
-    "every_secs": 6,
+    "every_secs": 6.0,
     "badges": []
    },
    {
-    "uid": 24,
+    "uid": 24.0,
     "id": "youhu",
     "name": "Oil Can",
     "cells": 1,
-    "cell": 0,
+    "cell": 0.0,
     "tier": 0,
     "tier_name": "Level 1",
     "tags": [
@@ -946,7 +958,7 @@
     ],
     "star": {
      "tier": 2,
-     "text": "At level 3, instead the items next to it get 51% faster for the fight.",
+     "text": "At level 3: the items next to it get 51% faster for the fight instead.",
      "on": false
     },
     "flavor": "Always a bit drippy.",
@@ -959,8 +971,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 3.0,
+    "sell": 1.0,
     "twin": false,
     "terms": [
      "加速",
@@ -991,15 +1003,15 @@
      }
     ],
     "every": "Every 6s",
-    "every_secs": 6,
+    "every_secs": 6.0,
     "badges": []
    },
    {
-    "uid": 25,
+    "uid": 25.0,
     "id": "guogai",
     "name": "Pot Lid",
     "cells": 1,
-    "cell": 0,
+    "cell": 0.0,
     "tier": 2,
     "tier_name": "Level 3",
     "tags": [],
@@ -1013,7 +1025,7 @@
       "limit": ""
      },
      {
-      "on": "When the item on the right unfreezes: that item drops its last piece again, up to 241.",
+      "on": "When the item on the right unfreezes: it drops its last piece again, up to 241.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1036,8 +1048,8 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 7,
-    "sell": 3,
+    "price": 7.0,
+    "sell": 3.0,
     "twin": false,
     "terms": [
      "封住",
@@ -1068,7 +1080,7 @@
       ]
      },
      {
-      "text": "When the item on the right unfreezes: that item drops its last piece again, up to 241.",
+      "text": "When the item on the right unfreezes: it drops its last piece again, up to 241.",
       "marks": [
        {
         "at": 27,
@@ -1077,13 +1089,13 @@
         "key": "封住"
        },
        {
-        "at": 48,
+        "at": 41,
         "len": 5,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 82,
+        "at": 75,
         "len": 3,
         "kind": "num"
        }
@@ -1113,7 +1125,7 @@
      }
     ],
     "every": "Every 10s",
-    "every_secs": 10,
+    "every_secs": 10.0,
     "badges": [
      {
       "text": "No Slow",
@@ -1130,11 +1142,11 @@
   "goods": [
    {
     "card": {
-     "uid": 200,
+     "uid": 200.0,
      "id": "cunqianguan",
      "name": "Piggy Bank",
      "cells": 1,
-     "cell": 0,
+     "cell": 0.0,
      "tier": 3,
      "tier_name": "Level 4",
      "tags": [
@@ -1167,8 +1179,8 @@
       "mouth": "",
       "bottom": ""
      },
-     "price": 9,
-     "sell": 4,
+     "price": 9.0,
+     "sell": 4.0,
      "twin": false,
      "terms": [
       "放",
@@ -1177,7 +1189,7 @@
       "金币",
       "防减速"
      ],
-     "day_line": "Earn 1 extra coin each night. Collect it in the morning.",
+     "day_line": "By day: get 1 coin every morning.",
      "says": [
       {
        "text": "Every 6s: drop a 42 block.",
@@ -1252,7 +1264,7 @@
       }
      ],
      "every": "Every 6s",
-     "every_secs": 6,
+     "every_secs": 6.0,
      "badges": [
       {
        "text": "No Slow",
@@ -1261,17 +1273,17 @@
       }
      ]
     },
-    "price": 9,
+    "price": 9.0,
     "sold": false,
     "lock": false
    },
    {
     "card": {
-     "uid": 201,
+     "uid": 201.0,
      "id": "jiuzhangben",
      "name": "Big Couch",
      "cells": 2,
-     "cell": 0,
+     "cell": 0.0,
      "tier": 2,
      "tier_name": "Level 3",
      "tags": [
@@ -1298,8 +1310,8 @@
       "mouth": "",
       "bottom": ""
      },
-     "price": 10,
-     "sell": 5,
+     "price": 10.0,
+     "sell": 5.0,
      "twin": false,
      "terms": [
       "放",
@@ -1348,20 +1360,20 @@
       }
      ],
      "every": "Every 7s",
-     "every_secs": 7,
+     "every_secs": 7.0,
      "badges": []
     },
-    "price": 10,
+    "price": 10.0,
     "sold": false,
     "lock": false
    },
    {
     "card": {
-     "uid": 202,
+     "uid": 202.0,
      "id": "zhuangmenmu",
      "name": "Iron Ball",
      "cells": 3,
-     "cell": 0,
+     "cell": 0.0,
      "tier": 3,
      "tier_name": "Level 4",
      "tags": [
@@ -1371,7 +1383,7 @@
      "fam": "晃",
      "lines": [
       {
-       "on": "Every 9s: push 449 of their heaviest pile in and drop a 336 ball.",
+       "on": "Every 9s: push in 449 of their heaviest pile (even past the center) and drop a 336 ball.",
        "do": "",
        "to": "",
        "limit": ""
@@ -1388,8 +1400,8 @@
       "mouth": "",
       "bottom": ""
      },
-     "price": 15,
-     "sell": 7,
+     "price": 15.0,
+     "sell": 7.0,
      "twin": false,
      "terms": [
       "推",
@@ -1400,7 +1412,7 @@
      "day_line": "",
      "says": [
       {
-       "text": "Every 9s: push 449 of their heaviest pile in and drop a 336 ball.",
+       "text": "Every 9s: push in 449 of their heaviest pile (even past the center) and drop a 336 ball.",
        "marks": [
         {
          "at": 6,
@@ -1414,29 +1426,29 @@
          "key": "推"
         },
         {
-         "at": 15,
+         "at": 18,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 37,
+         "at": 40,
          "len": 4,
          "kind": "term",
          "key": "一堆"
         },
         {
-         "at": 49,
+         "at": 72,
          "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 56,
+         "at": 79,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 60,
+         "at": 83,
          "len": 4,
          "kind": "term",
          "key": "圆球"
@@ -1445,20 +1457,20 @@
       }
      ],
      "every": "Every 9s",
-     "every_secs": 9,
+     "every_secs": 9.0,
      "badges": []
     },
-    "price": 15,
+    "price": 15.0,
     "sold": false,
     "lock": false
    },
    {
     "card": {
-     "uid": 203,
+     "uid": 203.0,
      "id": "damenguo",
      "name": "Big Pot",
      "cells": 3,
-     "cell": 0,
+     "cell": 0.0,
      "tier": 2,
      "tier_name": "Level 3",
      "tags": [
@@ -1468,7 +1480,7 @@
      "fam": "憋",
      "lines": [
       {
-       "on": "Every 9s: freeze their next item to trigger for 12.4s and drop a 301 block, both once per fight.",
+       "on": "Every 9s: freeze their next item to trigger for 12.4s and drop a 301 block (each once per fight).",
        "do": "",
        "to": "",
        "limit": ""
@@ -1485,8 +1497,8 @@
       "mouth": "",
       "bottom": ""
      },
-     "price": 13,
-     "sell": 6,
+     "price": 13.0,
+     "sell": 6.0,
      "twin": false,
      "terms": [
       "封住",
@@ -1498,7 +1510,7 @@
      "day_line": "",
      "says": [
       {
-       "text": "Every 9s: freeze their next item to trigger for 12.4s and drop a 301 block, both once per fight.",
+       "text": "Every 9s: freeze their next item to trigger for 12.4s and drop a 301 block (each once per fight).",
        "marks": [
         {
          "at": 6,
@@ -1543,7 +1555,7 @@
       }
      ],
      "every": "Every 9s",
-     "every_secs": 9,
+     "every_secs": 9.0,
      "badges": [
       {
        "text": "No Slow",
@@ -1552,17 +1564,17 @@
       }
      ]
     },
-    "price": 13,
+    "price": 13.0,
     "sold": false,
     "lock": false
    },
    {
     "card": {
-     "uid": 204,
+     "uid": 204.0,
      "id": "geqianchuan",
      "name": "Old Boat",
      "cells": 3,
-     "cell": 0,
+     "cell": 0.0,
      "tier": 3,
      "tier_name": "Level 4",
      "tags": [
@@ -1584,7 +1596,7 @@
        "limit": ""
       },
       {
-       "on": "Then it clears its own Slow.",
+       "on": "Then this item clears its own Slow.",
        "do": "",
        "to": "",
        "limit": ""
@@ -1601,8 +1613,8 @@
       "mouth": "",
       "bottom": ""
      },
-     "price": 15,
-     "sell": 7,
+     "price": 15.0,
+     "sell": 7.0,
      "twin": false,
      "terms": [
       "水位",
@@ -1662,10 +1674,10 @@
        ]
       },
       {
-       "text": "Then it clears its own Slow.",
+       "text": "Then this item clears its own Slow.",
        "marks": [
         {
-         "at": 23,
+         "at": 30,
          "len": 4,
          "kind": "term",
          "key": "减速"
@@ -1674,15 +1686,15 @@
       }
      ],
      "every": "Every 8s",
-     "every_secs": 8,
+     "every_secs": 8.0,
      "badges": []
     },
-    "price": 15,
+    "price": 15.0,
     "sold": false,
     "lock": false
    }
   ],
-  "reroll": 4,
+  "reroll": 4.0,
   "parts": [],
   "service": null
  },

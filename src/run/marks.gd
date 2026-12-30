@@ -286,7 +286,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 				return ""
 			var to := str(x.get("to", "arch")) if x is Dictionary else "arch"
 			if to == "arch":
-				return "Remove the flaw on %s. You carry it now, so no holding the plank or extra deliveries." % fw  # 拱占着：need arch_free 的选项都选不了
+				return "Remove the flaw on %s. You carry it now, so no holding the board or extra deliveries." % fw  # 拱占着：need arch_free 的选项都选不了
 			return "Move the flaw on %s to %s" % [fw, RunWords.who_show(to)]
 		"off_tonight", "bench":
 			return _with(_n(state, bind, x), "%s sits out tonight")
@@ -298,7 +298,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			if str(x) == "carry":
 				return "You can carry 1 more delivery"
 			var parts: Array = RunVerbs.arch_switches(str(x)).map(func(w): return _switch(state, w, bind, "")).filter(func(t): return t != "")
-			return "You hold the plank tonight" + (". " + ". ".join(parts) if not parts.is_empty() else "")
+			return "You hold the board tonight" + (". " + ". ".join(parts) if not parts.is_empty() else "")
 		"foe":
 			return "It becomes tonight's rival"
 		"person":

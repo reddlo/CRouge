@@ -18,9 +18,9 @@
 {"id":"xiaosheng","name":"Hidden","src":"交货","fx":{"eng":{"quiet":true}},"text":"They can't pick it when they go for your fastest item, your next item to trigger or your outermost item."},
 {"id":"tiantou","name":"Growing","src":"交货","fx":{"add_abil":[{"on":"full","max":4,"do":[{"a":"boost_all","who":"self","share":6}]}]},"text":"Each of the first 4 times it triggers, its later pieces get heavier."},
 {"id":"men","name":"Early Bird","src":"输一晚","fx":{"set":{"start_water":"half"}},"text":"It never got to trigger on a night you lost. Now it skips ahead a bit at the start of each fight. Big items skip more."},
-{"id":"aishu","name":"Fight Back","src":"输一晚","fx":{"add_abil":[{"on":"call_opp","nth":2,"max":1,"do":[{"a":"$main","pct":60}]}]},"text":"It lost to somebody who filled 3 buckets. Now, when they fill bucket 2, it triggers right away at 60% power, once per fight."},
+{"id":"aishu","name":"Fight Back","src":"输一晚","fx":{"add_abil":[{"on":"call_opp","nth":2,"max":1,"do":[{"a":"$main","pct":60}]}]},"text":"It lost to a rival who filled 3 buckets. Now, when they fill bucket 2, it triggers right away at 60% power, once per fight."},
 {"id":"duban","name":"Rising Water","src":"输一晚","fx":{"add_abil":[{"on":"rise","mod":[3,0],"do":[{"a":"$main","pct":40}]}]},"text":"It held on to the very end and still lost. Now it triggers at 40% power every 3rd time the water rises."},
 {"id":"shu","name":"Best Friends","src":"挨满三晚","fx_beside":{"set":{"speed":12}},"fx_apart":{},"text":"It triggers 12% faster next to its old friend."},
-{"id":"rang","name":"Big Brother","src":"挨满三晚","fx_beside":{"by_size":{"big":{"tags":"招"},"small":{"tags":"滑"}}},"fx_apart":{},"text":"When these two are next to each other, they pick the big one first, and the small one can't be slowed."},
+{"id":"rang","name":"Big Brother","src":"挨满三晚","fx_beside":{"by_size":{"big":{"tags":"招"},"small":{"tags":"滑"}}},"fx_apart":{},"text":"When these two are next to each other, rivals pick the big one first, and the small one can't be slowed."},
 {"id":"nian","name":"Miss You","src":"挨满三晚","fx_beside":{},"fx_apart":{"steal":{"pct":20}},"text":"Its old friend is gone, so it learned its friend's first effect, at 20% power."}
 ]

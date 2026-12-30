@@ -122,7 +122,7 @@ func old_save_rule() -> void:
 	t.ok(Guide.hint(s).is_empty(), "没有引导状态的局：一条不出")
 	s["guide"] = Guide.fresh(1)
 	t.ok(str(Guide.hint(s).get("id", "")) == "g00", "带引导的新局第一屏：先说今天几个钩子")
-	t.ok(str(Guide.hint(s).get("text", "")).begins_with("%d hooks today" % RunRules.shelf_cells(s)), "钩子数照规则表真数：%s" % Guide.hint(s).get("text", ""))
+	t.ok(str(Guide.hint(s).get("text", "")).begins_with("%d slots today" % RunRules.shelf_cells(s)), "钩子数照规则表真数：%s" % Guide.hint(s).get("text", ""))
 	s["guide"]["off"] = true
 	t.ok(Guide.hint(s).is_empty(), "关掉以后一条不出")
 

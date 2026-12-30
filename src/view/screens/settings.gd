@@ -51,7 +51,7 @@ const NOTES := {
 ## 下面次按钮「重看引导」、主按钮「回去」。设置和这一局无关，不画我的区，左右都铺到底；
 ## 「按住三秒清掉存档」放在说明栏最下面，离主按钮远一点，免得误按。
 func paint() -> void:
-	Parts.page_bar(self,"Settings","Changes apply now")
+	Parts.page_bar(self,"Settings","Updates right away")
 	Parts.side_column(self)
 	words(Rect2(40,104,560,60),"Sound",40,INK,true)
 	draw_line(Vector2(40,168),Vector2(600,168),INK,3)

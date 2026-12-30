@@ -1,7 +1,7 @@
 {
 "_说明":"物品白天的事。物品数据的 day 字段是一串 {\"v\":动词, ...参数}；写 \"star\":true 的只在★档起生效。只有挂在架上的（cell>0）才算，背囊里的不算。结算在 src/systems/day.gd，一局的骨架在 when 写的那个时刻调。cn 是卡片上白天那一行的说法，{n} {max} {at} 换成参数。所有进账都有上限，所有省钱都一天一次，卖出的零头不让「买进卖出」净赚。",
 "list":[
-{"v":"pay_morning","when":"晚上压完记账，第二天清早到手","cn":"By day: get {n} coins every morning.","cn_per":{"sunk_own":"By day: get 1 coin the next morning for every {div} weight of yours that falls in the water, up to {max} coins.","flips":"By day: get 1 coin the next morning for every {div} times the seesaw tips, up to {max} coins.","sinks":"By day: get 1 coin the next morning for each piece that falls in the water, yours or theirs, up to {max} coins."},
+{"v":"pay_morning","when":"晚上压完记账，第二天清早到手","cn":"By day: get {n} coins every morning.","cn_per":{"sunk_own":"Get 1 coin the next morning for every {div} weight of yours that falls in the water, up to {max} coins.","flips":"Get 1 coin the next morning for every {div} times the seesaw tips, up to {max} coins.","sinks":"Get 1 coin the next morning for each piece that falls in the water, yours or theirs, up to {max} coins."},
  "params":{"n":"固定给几块（和 per 二选一）","per":"按这一晚的什么数：sunk_own 我掉进水里的分量、flips 板子变姿态的次数、sinks 谁的块掉进水里的次数","div":"每多少算一块","max":"一晚至多几块"},
  "rule":"night 事件里按这一晚的日志算好记进 day_fx.pending，morning 事件加进 money。按 per 算的向下取整、封顶 max；没封顶写法的一律至多 3 块。这一晚没压（没上场）不给。","cap":"每件每晚至多 max（缺省 3）块"},
 {"v":"cut_price","when":"付钱的那一下（Day.pay）","cn":{"buy":"By day: the first item you buy each day costs {n} coins less.","reroll":"By day: your first reroll each day is free.","service":"By day: the day after a loss, Flip's work costs {n} coins less."},

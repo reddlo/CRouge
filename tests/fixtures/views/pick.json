@@ -992,7 +992,7 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "At level 2, instead freeze their next item to trigger for 4.9s.",
+     "text": "At level 2: freeze their next item to trigger for 4.9s instead.",
      "on": false
     },
     "flavor": "Fits any big mouth.",

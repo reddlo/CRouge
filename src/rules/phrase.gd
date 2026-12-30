@@ -63,7 +63,6 @@ static func begin_cx(c: T.Compiled, cx: Dictionary) -> void:
 		A.cx["tags"] = c.tags
 	A.cx["cells"] = c.cells
 	A.cx["cap"] = c.cap
-	A.cx["saves"] = c.abils.any(func(a): return a.acts.any(func(x): return x["a"] in ["stash", "swallow", "lend"] or (x["a"] == "hand" and x.get("pull", 0))))
 
 
 ## 唯一的出口：静态卡（物品表、现拼的定义）和实算卡（PhraseLive）都从这里拼，写法只有一种。
@@ -208,7 +207,7 @@ static func _line_count(rows: Array) -> int:
 	return rows.reduce(func(n, r): return n + 1 + r["after"].size(), 0)
 
 
-## 一行只说一件事：跟在后面的整句（When the slow ends……）有空就另起一行，没空接在同一行；还多就把最后两行并成一行。
+## 一行只说一件事：跟在后面的整句（When that slow ends……）有空就另起一行，没空接在同一行；还多就把最后两行并成一行。
 static func _to_lines(rows: Array) -> Array:
 	var roomy := _line_count(rows) <= MAX_LINES
 	var out: Array = []
@@ -254,7 +253,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		var x: Dictionary = said[k]
 		var t: String = x["text"]
 		if x["pre"] != "" and lead == "":
-			t += " per 1s of it"
+			t += " for each second of it"
 		var who := A.target(ab.acts[k])
 		var many := A.is_many(ab.acts[k].get("who", A.default_who(ab.acts[k]["a"])))
 		if who.contains(" item") and head.contains(who):   # 冒号前面刚说过的那件：it（when the item on the right drops a piece: it skips ahead 2s）
@@ -264,7 +263,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			t = t.replace(who, "those items" if many else "that item")
 		elif head.contains(" item ") and not head.contains("item of yours"):   # 前面刚说的是别的物品：说自己时写 this item，不写 it
 			t = RegEx.create_from_string("^it(?= )").sub(t, "this item").replace(" its next piece", " this item's next piece")
-		if head.contains("your heaviest pile"):
+		if head.contains("that pile is big enough"):
 			t = t.replace("your heaviest pile", "it")
 		prev = who
 		acts.append(_with_notes(t, x["paren"], x["tail"]))
@@ -321,7 +320,7 @@ static func trigger_text(ab: T.Ability) -> String:
 ## 太长的把「across from it」缩成「across」。
 static func sentence(r: Dictionary) -> String:
 	var s := _sentence(r)
-	return s if core_len(s) <= MAX_CHARS else RegEx.create_from_string(" across from it(?! in and out)").sub(s, " across", true)
+	return s if core_len(s) <= MAX_CHARS else s.replace(" across from it", " across")
 
 
 static func _sentence(r: Dictionary) -> String:
@@ -496,7 +495,7 @@ static func _add_times(act: String, times: String) -> String:
 ## 同一下先放下攒的、再吃新的：按人想的顺序说「eat 44 of ... Next time, drop it as a ball.」（统筹 12-27）
 static func _stash_order(r: Dictionary) -> void:
 	var acts: PackedStringArray = r["acts"]
-	var head := "drop it all as "                     # 又吃又放的，卡上一定有 save 或 eat，说的是 drop it all
+	var head := "drop all saved weight as "
 	var at := -1
 	for i in acts.size():
 		if acts[i].begins_with(head) and not acts[i].contains("("):
@@ -535,7 +534,7 @@ static func _join_sides(acts: PackedStringArray) -> PackedStringArray:
 static func _join_dumps(acts: PackedStringArray) -> PackedStringArray:
 	var out := PackedStringArray(acts)
 	for shape in A.SHAPE_Q:
-		var said := ["drop it all as " + shape if A.cx.get("saves", false) else "drop all saved weight as " + shape, "all items on the left drop all saved weight as " + shape, "all items on the right drop all saved weight as " + shape]
+		var said := ["drop all saved weight as " + shape, "all items on the left drop all saved weight as " + shape, "all items on the right drop all saved weight as " + shape]
 		if said.all(func(t): return out.has(t)):
 			var at: int = said.map(func(t): return out.find(t)).min()
 			out = PackedStringArray(Array(out).filter(func(t): return not t in said))
@@ -665,6 +664,10 @@ static func _split_long(rows: Array) -> bool:
 	for i in rows.size():
 		var r: Dictionary = rows[i]
 		var acts: PackedStringArray = r["acts"]
+		var far := _split_land(r)
+		if not far.is_empty():
+			rows[i] = far
+			return true
 		if acts.size() < 2 or core_len(sentence(r)) <= MAX_CHARS or not r["notes"].is_empty() or not _mod_notes(r).is_empty():
 			continue
 		var keep := acts.size() - 1
@@ -683,6 +686,19 @@ static func _split_long(rows: Array) -> bool:
 		rows.insert(i + 1, rest)
 		return true
 	return false
+
+
+## 只有「全部放下来」一件事、还是太长的：放到哪一段另起一句。
+## 「When you stop filling a bucket: drop all saved weight as a block.」「It lands in the outer zone.」
+static func _split_land(r: Dictionary) -> Dictionary:
+	if r["acts"].size() != 1 or core_len(sentence(r)) <= MAX_CHARS:
+		return {}
+	var m := RegEx.create_from_string("^(drop all saved weight as [a-z ]+?)( in the (?:inner|middle|outer) zone)$").search(r["acts"][0])
+	if m == null:
+		return {}
+	var out := _with_acts(r, PackedStringArray([m.get_string(1)]))
+	out["after"] = PackedStringArray([("It lands" if not m.get_string(1).ends_with("s") else "They land") + m.get_string(2)]) + r["after"]
+	return out
 
 
 static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:

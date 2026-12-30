@@ -292,7 +292,7 @@ static func _merge(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		var ps: Array = RunSys.merge_partners(s, int(h["uid"]))
 		if not ps.is_empty() and _pays(s, ctx, func(t): return RunSys.merge(t, int(h["uid"]), int(ps[0]), [])):
 			return {"kind": "merge", "a": int(h["uid"]), "b": int(ps[0]) if not ps[0] is Dictionary else int(ps[0]["uid"]),
-				"text": "Try this: you have %s twice. Merge them." % _name(h)}
+				"text": "Try this: you have a second %s. Merge them." % _name(h)}
 	return {}
 
 
@@ -317,7 +317,7 @@ static func _unused(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	for p in s.get("loose", []):
 		var part: Dictionary = SysData.db().get("parts", {}).get(str(p.get("part", "")), {})
 		if not part.is_empty():
-			return {"kind": "part", "text": "Try this: fit the %s part.\nTap Parts above your bag, then tap an item." % str(part.get("name", ""))}
+			return {"kind": "part", "text": "Try this: fit the %s part.\nClick Parts above your bag, then click an item." % str(part.get("name", ""))}
 	for host in s["shelf"]:
 		if RunScenesData.belly_kind(host) != "空":
 			continue
